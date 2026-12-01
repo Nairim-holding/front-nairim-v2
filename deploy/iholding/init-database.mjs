@@ -25,6 +25,7 @@ export async function loadInitialSchema(schemaSql) {
   const reportingIndexes = migrations.find(item => item.name === '20261006010000_reporting_indexes')?.sql;
   const completeAudit = migrations.find(item => item.name === '20261007000000_complete_audit_coverage')?.sql;
   const statementOrder = migrations.find(item => item.name === '20261025000000_transaction_statement_order')?.sql;
+  const openFinance = migrations.find(item => item.name === '20261130000000_open_finance_connection')?.sql;
   // A coluna e o índice já vêm do schema atual; sequência/função/trigger são SQL próprio.
   const statementObjects = statementOrder?.match(/CREATE SEQUENCE[\s\S]*?(?=\nCREATE INDEX)/)?.[0];
   if (!statementObjects) throw new Error('Definicoes da sequencia do extrato nao encontradas.');
@@ -44,7 +45,13 @@ export async function loadInitialSchema(schemaSql) {
   if (!snapshot || !writer || !triggers || repairTriggers?.length !== 2 || checks.length !== 5 || itemTriggers?.length !== 2 || itemChecks.length !== 3) {
     throw new Error('Definicoes SQL de auditoria/reparos mudaram. Revise a inicializacao antes de publicar.');
   }
-  return { schemaSql, auditSql: [snapshot, writer, triggers, ...repairTriggers, ...checks, ...itemTriggers, ...itemChecks, reportingIndexes, completeAudit, statementObjects].join('\n'), migrations };
+  const openFinanceChecks = [...(openFinance?.matchAll(/CONSTRAINT "(OpenFinanceConnection_(?:profile|account)_check)" (CHECK \([^\r\n]+\)),/g) ?? [])]
+    .map(([, name, check]) => `ALTER TABLE "OpenFinanceConnection" ADD CONSTRAINT "${name}" ${check};`);
+  const openFinanceTrigger = openFinance?.match(/CREATE TRIGGER nairim_audit_changes AFTER INSERT OR UPDATE OR DELETE ON "OpenFinanceConnection"\s+FOR EACH ROW EXECUTE FUNCTION nairim_write_audit_log\('OpenFinanceConnection'\);/)?.[0];
+  if (openFinanceChecks.length !== 2 || !openFinanceTrigger) {
+    throw new Error('Definicoes SQL de Open Finance mudaram. Revise a inicializacao antes de publicar.');
+  }
+  return { schemaSql, auditSql: [snapshot, writer, triggers, ...repairTriggers, ...checks, ...itemTriggers, ...itemChecks, reportingIndexes, completeAudit, statementObjects, ...openFinanceChecks, openFinanceTrigger].join('\n'), migrations };
 }
 
 export async function initializeDatabase(client, artifacts) {

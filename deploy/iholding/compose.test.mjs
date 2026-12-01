@@ -13,7 +13,8 @@ const composeFile = join(root, 'docker-compose.iholding.yml');
 const dummyEnv = readFileSync(join(root, '.env.iholding.example'), 'utf8')
   .replace(/^MINIO_IMAGE=.*$/m, 'MINIO_IMAGE=minio/minio:validation-only')
   .replace(/^MINIO_MC_IMAGE=.*$/m, 'MINIO_MC_IMAGE=iholding-mc:2025-08-13')
-  .replace(/^(POSTGRES_PASSWORD|MONGODB_LOGS_PASSWORD|JWT_SECRET|CRON_SECRET|MINIO_ROOT_PASSWORD|MINIO_SECRET_KEY)=$/gm, '$1=validation_only_0123456789');
+  .replace(/^(POSTGRES_PASSWORD|MONGODB_LOGS_PASSWORD|JWT_SECRET|CRON_SECRET|MINIO_ROOT_PASSWORD|MINIO_SECRET_KEY|PLUGGY_CLIENT_ID|PLUGGY_CLIENT_SECRET)=$/gm, '$1=validation_only_0123456789')
+  .replace(/^PLUGGY_OAUTH_REDIRECT_URL=$/m, 'PLUGGY_OAUTH_REDIRECT_URL="https://iholding.com.br/dashboard/instituicoes-financeiras?openFinance=1"');
 writeFileSync(join(temp, 'config.json'), '{}');
 writeFileSync(envFile, dummyEnv);
 const args = ['--config', temp, 'compose', '--env-file', envFile, '-f', composeFile, 'config'];
@@ -40,6 +41,9 @@ test('Compose resolve isolamento, conexoes internas, rotas e volumes sem motor D
     const front = config.services['iholding-front'];
     assert.equal(front.build.args.NEXT_PUBLIC_COMPANY_SLUG, 'iholding');
     assert.equal(front.environment.BASE_URL, 'https://iholding.com.br');
+    assert.equal(front.environment.PLUGGY_CLIENT_ID, 'validation_only_0123456789');
+    assert.equal(front.environment.PLUGGY_CLIENT_SECRET, 'validation_only_0123456789');
+    assert.equal(front.environment.PLUGGY_OAUTH_REDIRECT_URL, 'https://iholding.com.br/dashboard/instituicoes-financeiras?openFinance=1');
     assert.equal(front.environment.MINIO_PUBLIC_URL, 'https://cdn.iholding.com.br');
     assert.equal(new URL(front.environment.DATABASE_URL).hostname, 'iholding-postgres');
     assert.equal(new URL(front.environment.MONGODB_LOGS_URI).hostname, 'iholding-mongodb');
@@ -48,6 +52,7 @@ test('Compose resolve isolamento, conexoes internas, rotas e volumes sem motor D
     assert.equal(front.labels['traefik.http.routers.iholding-front.rule'], 'Host(`iholding.com.br`)');
     assert.equal(front.depends_on['iholding-migrate'].condition, 'service_completed_successfully');
     const worker = config.services['iholding-logs-worker'];
+    assert.ok(!('PLUGGY_CLIENT_SECRET' in worker.environment));
     assert.equal(worker.environment.DATABASE_URL, front.environment.DATABASE_URL);
     assert.equal(worker.environment.MONGODB_LOGS_URI, front.environment.MONGODB_LOGS_URI);
     assert.equal(worker.environment.MONGODB_LOGS_DATABASE, 'iholding_logs');

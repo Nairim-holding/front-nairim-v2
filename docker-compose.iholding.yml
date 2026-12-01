@@ -39,6 +39,9 @@ services:
       JWT_SECRET: ${JWT_SECRET:?Configure JWT_SECRET}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
       BASE_URL: https://${APP_DOMAIN:-iholding.com.br}
+      PLUGGY_CLIENT_ID: ${PLUGGY_CLIENT_ID:-}
+      PLUGGY_CLIENT_SECRET: ${PLUGGY_CLIENT_SECRET:-}
+      PLUGGY_OAUTH_REDIRECT_URL: ${PLUGGY_OAUTH_REDIRECT_URL:-}
       MINIO_ENDPOINT: http://iholding-minio:9000
       MINIO_PUBLIC_URL: https://${CDN_DOMAIN:-cdn.iholding.com.br}
       MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:?Configure MINIO_ACCESS_KEY}

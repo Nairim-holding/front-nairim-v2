@@ -6,7 +6,10 @@ import Section from '@/components/layout/PageSection';
 import InlineEditableTable, { type InlineEditableTableHandle } from '@/components/table/InlineEditableTable';
 import TransferDestinationModal from '@/components/domain/financial/TransferDestinationModal';
 import LeaseCreditReconciliationModal from '@/components/domain/financial/LeaseCreditReconciliationModal';
-import { SearchCheck } from 'lucide-react';
+import { Landmark, SearchCheck } from 'lucide-react';
+import OpenFinanceStatementDialog from '@/components/domain/financial/OpenFinance/OpenFinanceStatementDialog';
+import { openFinanceButtonClass } from '@/components/domain/financial/OpenFinance/OpenFinanceDialog';
+import { usePermissions } from '@/contexts/PermissionsContext';
 import type { ColumnDef } from '@/types/types';
 import { useMessageContext } from '@/contexts/MessageContext';
 import { isQuickCreateSentinel, extractQuickCreateName } from '@/components/ui/QuickCreateAutocomplete';
@@ -127,6 +130,8 @@ export default function LancamentosPage() {
   const [isLoadingColumns, setIsLoadingColumns] = useState(true);
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [isCreditReconciliationOpen, setIsCreditReconciliationOpen] = useState(false);
+  const [showBankStatement, setShowBankStatement] = useState(false);
+  const { can } = usePermissions();
   const tableRef = useRef<InlineEditableTableHandle>(null);
 
   // Categorias internas de transferência (is_system + nome). Quando o lançamento
@@ -667,7 +672,11 @@ const stateToRawListParams = (state: any): Record<string, unknown> => {
   }
 
   return (
-    <Section title={pageTitle} fill>
+    <Section title={pageTitle} fill action={
+      <button type="button" className={openFinanceButtonClass} onClick={() => setShowBankStatement(true)}>
+        <Landmark size={16} /> Extrato bancário
+      </button>
+    }>
       <InlineEditableTable
         ref={tableRef}
         resource="financial-transaction"
@@ -729,6 +738,9 @@ const stateToRawListParams = (state: any): Record<string, unknown> => {
             showMessage(`${updated} lançamento${updated === 1 ? '' : 's'} concluído${updated === 1 ? '' : 's'} com sucesso.`, 'success');
           }}
         />
+      )}
+      {showBankStatement && (
+        <OpenFinanceStatementDialog canViewSettings={can('financial-institutions', 'view')} onClose={() => setShowBankStatement(false)} />
       )}
     </Section>
   );

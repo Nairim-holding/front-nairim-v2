@@ -3872,6 +3872,70 @@
       }
     ]
   },
+  "OpenFinanceConnection": {
+    "fields": [
+      {
+        "name": "id",
+        "type": "String",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "company_id",
+        "type": "String",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "profile",
+        "type": "String",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "item_id",
+        "type": "String",
+        "list": false,
+        "required": false,
+        "nullable": true
+      },
+      {
+        "name": "account_id",
+        "type": "String",
+        "list": false,
+        "required": false,
+        "nullable": true
+      },
+      {
+        "name": "created_at",
+        "type": "DateTime",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "updated_at",
+        "type": "DateTime",
+        "list": false,
+        "required": false,
+        "nullable": false
+      }
+    ],
+    "relations": [
+      {
+        "model": "Company",
+        "fields": [
+          "company_id"
+        ],
+        "references": [
+          "id"
+        ]
+      }
+    ]
+  },
   "Category": {
     "fields": [
       {

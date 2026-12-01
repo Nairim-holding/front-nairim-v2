@@ -29,10 +29,10 @@ test('banco vazio recebe schema atual, auditoria e administrador autenticavel', 
     client = new pg.Client({ connectionString });
     await client.connect();
     assert.equal(await initializeDatabase(client, artifacts), true);
-    for (const constraint of ['Repair_problem_types_check', 'RepairItem_kind_check', 'RepairItem_amount_check']) {
+    for (const constraint of ['Repair_problem_types_check', 'RepairItem_kind_check', 'RepairItem_amount_check', 'OpenFinanceConnection_profile_check', 'OpenFinanceConnection_account_check']) {
       assert.equal((await db.query('SELECT COUNT(*)::int AS n FROM pg_constraint WHERE conname=$1', [constraint])).rows[0].n, 1);
     }
-    for (const table of ['Repair', 'RepairMedia', 'RepairItem', 'RepairProfessional', 'AdjustmentIndexValue', 'LeaseNotification', 'LeaseExpiryReminder', 'Favorite', 'UserColumnPreference', 'UserDashboardLayout']) {
+    for (const table of ['Repair', 'RepairMedia', 'RepairItem', 'RepairProfessional', 'AdjustmentIndexValue', 'LeaseNotification', 'LeaseExpiryReminder', 'Favorite', 'UserColumnPreference', 'UserDashboardLayout', 'OpenFinanceConnection']) {
       assert.equal((await db.query("SELECT COUNT(*)::int AS n FROM pg_trigger t JOIN pg_proc p ON p.oid=t.tgfoid WHERE p.proname='nairim_write_audit_log' AND t.tgrelid=$1::regclass", [`"${table}"`])).rows[0].n, 1, table);
     }
     assert.equal((await db.query("SELECT COUNT(*)::int AS n FROM pg_enum e JOIN pg_type t ON t.oid=e.enumtypid WHERE t.typname='AuditAction' AND e.enumlabel IN ('EXPORT', 'IMPORT')")).rows[0].n, 2);

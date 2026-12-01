@@ -21,7 +21,7 @@ import { injectReportingRead } from './reporting-context';
 // PlanningMonth, Company e CompanyBranding são excluídos intencionalmente.
 const TENANT_MODELS = new Set([
   'Agency', 'Property', 'PropertyType', 'User', 'UserColumnPreference', 'UserDashboardLayout',
-  'Document', 'Owner', 'Tenant', 'Lease', 'FinancialInstitution',
+  'Document', 'Owner', 'Tenant', 'Lease', 'FinancialInstitution', 'OpenFinanceConnection',
   'Category', 'Subcategory', 'Card', 'Center', 'Supplier',
   'Transaction', 'Invoice', 'RecurringConfig', 'Planning', 'Favorite',
   // Grupos de rota portados posteriormente ao mapeamento original (ver

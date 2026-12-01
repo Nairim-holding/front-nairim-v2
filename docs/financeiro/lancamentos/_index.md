@@ -24,3 +24,4 @@ Lançamentos financeiros (receitas, despesas, transferências, parcelamentos e r
 6. A validação recusa lançamentos que repetem parcela gerada da mesma natureza e competência. Créditos descritos como entrada a maior ou complemento de aluguel podem ser vinculados ao contrato como avulsos.
 7. Conciliação de crédito de locação (`searchLeaseCreditCandidatesAction`, `completeLeaseCreditReconciliationAction`) inclui o condomínio no líquido e na quitação dos repasses.
 8. Feriados (`Holiday`, escopo por estado) alimentam dias úteis dos alertas de atraso. Cadastro rápido de categoria, subcategoria, centro, cartão, contato.
+9. **Extrato bancário** consulta os movimentos efetivados da conta vinculada via [Open Finance](../instituicoes-financeiras/open-finance.md).

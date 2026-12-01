@@ -76,6 +76,7 @@ Esse cadastro recebe `SUPER_ADMIN` somente no ambiente da iholding.
 | `NEXT_PUBLIC_COMPANY_SLUG`, `NEXT_PUBLIC_COMPANY_NAME` | Padroes `iholding` e `I Holding`; personalize o nome se necessario |
 | `TRAEFIK_NETWORK`, `TRAEFIK_CERTRESOLVER` | Confirme os padroes `traefik-public` e `myresolver` na VPS |
 | `NEXT_PUBLIC_CARTO_API_KEY`, `GEOAPIFY_API_KEY` | Opcionais; necessarios para as integracoes correspondentes |
+| `PLUGGY_CLIENT_ID`, `PLUGGY_CLIENT_SECRET`, `PLUGGY_OAUTH_REDIRECT_URL` | Opcionais para Open Finance. Use as credenciais da aplicação da iholding e o retorno `https://iholding.com.br/dashboard/instituicoes-financeiras?openFinance=1` |
 
 Nao e preciso preencher `DATABASE_URL`, `MONGODB_LOGS_URI`, `BASE_URL` ou
 `MINIO_ENDPOINT`: o Compose monta os enderecos corretos dos servicos internos.

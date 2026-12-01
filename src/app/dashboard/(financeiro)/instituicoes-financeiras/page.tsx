@@ -2,7 +2,10 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import Section from '@/components/layout/PageSection';
-import { Plus, Trash2, Edit2, X, Search, Landmark } from 'lucide-react';
+import { Plus, Trash2, Edit2, X, Search, Landmark, Link2 } from 'lucide-react';
+import OpenFinanceConnectionDialog from '@/components/domain/financial/OpenFinance/OpenFinanceConnectionDialog';
+import { openFinanceButtonClass } from '@/components/domain/financial/OpenFinance/OpenFinanceDialog';
+import { usePermissions } from '@/contexts/PermissionsContext';
 import { useMessageContext } from '@/contexts/MessageContext';
 import { usePopupContext } from '@/contexts/PopupContext';
 import DynamicFormManager from '@/components/form/DynamicForm';
@@ -100,6 +103,14 @@ export default function InstituicoesFinanceirasPage() {
   const [search, setSearch] = useState('');
   const [formMode, setFormMode] = useState<FormMode>('IDLE');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [showOpenFinance, setShowOpenFinance] = useState(false);
+  const { can } = usePermissions();
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('openFinance') !== '1') return;
+    const frame = requestAnimationFrame(() => setShowOpenFinance(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   // ─── Data fetching ──────────────────────────────────────────────────────────
 
@@ -185,7 +196,11 @@ export default function InstituicoesFinanceirasPage() {
   }
 
   return (
-    <Section title="Gerenciar Instituições Financeiras">
+    <Section title="Gerenciar Instituições Financeiras" action={
+      <button type="button" className={openFinanceButtonClass} onClick={() => setShowOpenFinance(true)}>
+        <Link2 size={16} /> Open Finance
+      </button>
+    }>
       <div className="bg-surface p-6 rounded-xl shadow-sm border border-ui-border w-full">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
@@ -318,6 +333,9 @@ export default function InstituicoesFinanceirasPage() {
 
         </div>
       </div>
+      {showOpenFinance && (
+        <OpenFinanceConnectionDialog canEdit={can('financial-institutions', 'edit')} onClose={() => setShowOpenFinance(false)} />
+      )}
     </Section>
   );
 }

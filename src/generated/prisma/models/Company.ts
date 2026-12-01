@@ -255,6 +255,7 @@ export type CompanyWhereInput = {
   suppliers?: Prisma.SupplierListRelationFilter
   leases?: Prisma.LeaseListRelationFilter
   financial_institutions?: Prisma.FinancialInstitutionListRelationFilter
+  open_finance_connection?: Prisma.XOR<Prisma.OpenFinanceConnectionNullableScalarRelationFilter, Prisma.OpenFinanceConnectionWhereInput> | null
   cards?: Prisma.CardListRelationFilter
   transactions?: Prisma.TransactionListRelationFilter
   invoices?: Prisma.InvoiceListRelationFilter
@@ -304,6 +305,7 @@ export type CompanyOrderByWithRelationInput = {
   suppliers?: Prisma.SupplierOrderByRelationAggregateInput
   leases?: Prisma.LeaseOrderByRelationAggregateInput
   financial_institutions?: Prisma.FinancialInstitutionOrderByRelationAggregateInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionOrderByWithRelationInput
   cards?: Prisma.CardOrderByRelationAggregateInput
   transactions?: Prisma.TransactionOrderByRelationAggregateInput
   invoices?: Prisma.InvoiceOrderByRelationAggregateInput
@@ -356,6 +358,7 @@ export type CompanyWhereUniqueInput = Prisma.AtLeast<{
   suppliers?: Prisma.SupplierListRelationFilter
   leases?: Prisma.LeaseListRelationFilter
   financial_institutions?: Prisma.FinancialInstitutionListRelationFilter
+  open_finance_connection?: Prisma.XOR<Prisma.OpenFinanceConnectionNullableScalarRelationFilter, Prisma.OpenFinanceConnectionWhereInput> | null
   cards?: Prisma.CardListRelationFilter
   transactions?: Prisma.TransactionListRelationFilter
   invoices?: Prisma.InvoiceListRelationFilter
@@ -435,6 +438,7 @@ export type CompanyCreateInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -484,6 +488,7 @@ export type CompanyUncheckedCreateInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -533,6 +538,7 @@ export type CompanyUpdateInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -582,6 +588,7 @@ export type CompanyUncheckedUpdateInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -1004,6 +1011,20 @@ export type CompanyUpdateOneRequiredWithoutFinancial_institutionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CompanyUpdateToOneWithWhereWithoutFinancial_institutionsInput, Prisma.CompanyUpdateWithoutFinancial_institutionsInput>, Prisma.CompanyUncheckedUpdateWithoutFinancial_institutionsInput>
 }
 
+export type CompanyCreateNestedOneWithoutOpen_finance_connectionInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutOpen_finance_connectionInput, Prisma.CompanyUncheckedCreateWithoutOpen_finance_connectionInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutOpen_finance_connectionInput
+  connect?: Prisma.CompanyWhereUniqueInput
+}
+
+export type CompanyUpdateOneRequiredWithoutOpen_finance_connectionNestedInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutOpen_finance_connectionInput, Prisma.CompanyUncheckedCreateWithoutOpen_finance_connectionInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutOpen_finance_connectionInput
+  upsert?: Prisma.CompanyUpsertWithoutOpen_finance_connectionInput
+  connect?: Prisma.CompanyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CompanyUpdateToOneWithWhereWithoutOpen_finance_connectionInput, Prisma.CompanyUpdateWithoutOpen_finance_connectionInput>, Prisma.CompanyUncheckedUpdateWithoutOpen_finance_connectionInput>
+}
+
 export type CompanyCreateNestedOneWithoutCategoriesInput = {
   create?: Prisma.XOR<Prisma.CompanyCreateWithoutCategoriesInput, Prisma.CompanyUncheckedCreateWithoutCategoriesInput>
   connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutCategoriesInput
@@ -1265,6 +1286,7 @@ export type CompanyCreateWithoutPublic_site_settingsInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -1313,6 +1335,7 @@ export type CompanyUncheckedCreateWithoutPublic_site_settingsInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -1377,6 +1400,7 @@ export type CompanyUpdateWithoutPublic_site_settingsInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -1425,6 +1449,7 @@ export type CompanyUncheckedUpdateWithoutPublic_site_settingsInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -1473,6 +1498,7 @@ export type CompanyCreateWithoutBrandingInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -1521,6 +1547,7 @@ export type CompanyUncheckedCreateWithoutBrandingInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -1585,6 +1612,7 @@ export type CompanyUpdateWithoutBrandingInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -1633,6 +1661,7 @@ export type CompanyUncheckedUpdateWithoutBrandingInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -1681,6 +1710,7 @@ export type CompanyCreateWithoutAgenciesInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -1729,6 +1759,7 @@ export type CompanyUncheckedCreateWithoutAgenciesInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -1793,6 +1824,7 @@ export type CompanyUpdateWithoutAgenciesInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -1841,6 +1873,7 @@ export type CompanyUncheckedUpdateWithoutAgenciesInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -1889,6 +1922,7 @@ export type CompanyCreateWithoutPropertiesInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -1937,6 +1971,7 @@ export type CompanyUncheckedCreateWithoutPropertiesInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -2001,6 +2036,7 @@ export type CompanyUpdateWithoutPropertiesInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -2049,6 +2085,7 @@ export type CompanyUncheckedUpdateWithoutPropertiesInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -2097,6 +2134,7 @@ export type CompanyCreateWithoutRepairsInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -2145,6 +2183,7 @@ export type CompanyUncheckedCreateWithoutRepairsInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -2209,6 +2248,7 @@ export type CompanyUpdateWithoutRepairsInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -2257,6 +2297,7 @@ export type CompanyUncheckedUpdateWithoutRepairsInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -2305,6 +2346,7 @@ export type CompanyCreateWithoutRepair_professionalsInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -2353,6 +2395,7 @@ export type CompanyUncheckedCreateWithoutRepair_professionalsInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -2417,6 +2460,7 @@ export type CompanyUpdateWithoutRepair_professionalsInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -2465,6 +2509,7 @@ export type CompanyUncheckedUpdateWithoutRepair_professionalsInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -2513,6 +2558,7 @@ export type CompanyCreateWithoutRepair_itemsInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -2561,6 +2607,7 @@ export type CompanyUncheckedCreateWithoutRepair_itemsInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -2625,6 +2672,7 @@ export type CompanyUpdateWithoutRepair_itemsInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -2673,6 +2721,7 @@ export type CompanyUncheckedUpdateWithoutRepair_itemsInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -2721,6 +2770,7 @@ export type CompanyCreateWithoutRepair_mediaInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -2769,6 +2819,7 @@ export type CompanyUncheckedCreateWithoutRepair_mediaInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -2833,6 +2884,7 @@ export type CompanyUpdateWithoutRepair_mediaInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -2881,6 +2933,7 @@ export type CompanyUncheckedUpdateWithoutRepair_mediaInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -2929,6 +2982,7 @@ export type CompanyCreateWithoutUsersInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -2977,6 +3031,7 @@ export type CompanyUncheckedCreateWithoutUsersInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -3041,6 +3096,7 @@ export type CompanyUpdateWithoutUsersInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -3089,6 +3145,7 @@ export type CompanyUncheckedUpdateWithoutUsersInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -3138,6 +3195,7 @@ export type CompanyCreateWithoutUser_access_schedulesInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -3186,6 +3244,7 @@ export type CompanyUncheckedCreateWithoutUser_access_schedulesInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -3250,6 +3309,7 @@ export type CompanyUpdateWithoutUser_access_schedulesInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -3298,6 +3358,7 @@ export type CompanyUncheckedUpdateWithoutUser_access_schedulesInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -3346,6 +3407,7 @@ export type CompanyCreateWithoutUser_groupsInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -3394,6 +3456,7 @@ export type CompanyUncheckedCreateWithoutUser_groupsInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -3458,6 +3521,7 @@ export type CompanyUpdateWithoutUser_groupsInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -3506,6 +3570,7 @@ export type CompanyUncheckedUpdateWithoutUser_groupsInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -3554,6 +3619,7 @@ export type CompanyCreateWithoutUser_group_permissionsInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -3602,6 +3668,7 @@ export type CompanyUncheckedCreateWithoutUser_group_permissionsInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -3666,6 +3733,7 @@ export type CompanyUpdateWithoutUser_group_permissionsInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -3714,6 +3782,7 @@ export type CompanyUncheckedUpdateWithoutUser_group_permissionsInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -3762,6 +3831,7 @@ export type CompanyCreateWithoutUser_column_preferencesInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -3810,6 +3880,7 @@ export type CompanyUncheckedCreateWithoutUser_column_preferencesInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -3874,6 +3945,7 @@ export type CompanyUpdateWithoutUser_column_preferencesInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -3922,6 +3994,7 @@ export type CompanyUncheckedUpdateWithoutUser_column_preferencesInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -3970,6 +4043,7 @@ export type CompanyCreateWithoutUser_dashboard_layoutsInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -4018,6 +4092,7 @@ export type CompanyUncheckedCreateWithoutUser_dashboard_layoutsInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -4082,6 +4157,7 @@ export type CompanyUpdateWithoutUser_dashboard_layoutsInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -4130,6 +4206,7 @@ export type CompanyUncheckedUpdateWithoutUser_dashboard_layoutsInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -4178,6 +4255,7 @@ export type CompanyCreateWithoutDocumentsInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -4226,6 +4304,7 @@ export type CompanyUncheckedCreateWithoutDocumentsInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -4290,6 +4369,7 @@ export type CompanyUpdateWithoutDocumentsInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -4338,6 +4418,7 @@ export type CompanyUncheckedUpdateWithoutDocumentsInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -4385,6 +4466,7 @@ export type CompanyCreateWithoutOwnersInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -4433,6 +4515,7 @@ export type CompanyUncheckedCreateWithoutOwnersInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -4497,6 +4580,7 @@ export type CompanyUpdateWithoutOwnersInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -4545,6 +4629,7 @@ export type CompanyUncheckedUpdateWithoutOwnersInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -4593,6 +4678,7 @@ export type CompanyCreateWithoutTenantsInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -4641,6 +4727,7 @@ export type CompanyUncheckedCreateWithoutTenantsInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -4705,6 +4792,7 @@ export type CompanyUpdateWithoutTenantsInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -4753,6 +4841,7 @@ export type CompanyUncheckedUpdateWithoutTenantsInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -4801,6 +4890,7 @@ export type CompanyCreateWithoutLeasesInput = {
   tenants?: Prisma.TenantCreateNestedManyWithoutCompanyInput
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -4849,6 +4939,7 @@ export type CompanyUncheckedCreateWithoutLeasesInput = {
   tenants?: Prisma.TenantUncheckedCreateNestedManyWithoutCompanyInput
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -4913,6 +5004,7 @@ export type CompanyUpdateWithoutLeasesInput = {
   tenants?: Prisma.TenantUpdateManyWithoutCompanyNestedInput
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -4961,6 +5053,7 @@ export type CompanyUncheckedUpdateWithoutLeasesInput = {
   tenants?: Prisma.TenantUncheckedUpdateManyWithoutCompanyNestedInput
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -5009,6 +5102,7 @@ export type CompanyCreateWithoutProperty_typesInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -5057,6 +5151,7 @@ export type CompanyUncheckedCreateWithoutProperty_typesInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -5121,6 +5216,7 @@ export type CompanyUpdateWithoutProperty_typesInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -5169,6 +5265,7 @@ export type CompanyUncheckedUpdateWithoutProperty_typesInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -5218,6 +5315,7 @@ export type CompanyCreateWithoutFavoritesInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -5266,6 +5364,7 @@ export type CompanyUncheckedCreateWithoutFavoritesInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -5330,6 +5429,7 @@ export type CompanyUpdateWithoutFavoritesInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -5378,6 +5478,7 @@ export type CompanyUncheckedUpdateWithoutFavoritesInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -5425,6 +5526,7 @@ export type CompanyCreateWithoutFinancial_institutionsInput = {
   tenants?: Prisma.TenantCreateNestedManyWithoutCompanyInput
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -5473,6 +5575,7 @@ export type CompanyUncheckedCreateWithoutFinancial_institutionsInput = {
   tenants?: Prisma.TenantUncheckedCreateNestedManyWithoutCompanyInput
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -5537,6 +5640,7 @@ export type CompanyUpdateWithoutFinancial_institutionsInput = {
   tenants?: Prisma.TenantUpdateManyWithoutCompanyNestedInput
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -5585,6 +5689,219 @@ export type CompanyUncheckedUpdateWithoutFinancial_institutionsInput = {
   tenants?: Prisma.TenantUncheckedUpdateManyWithoutCompanyNestedInput
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
+  cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutCompanyNestedInput
+  subcategories?: Prisma.SubcategoryUncheckedUpdateManyWithoutCompanyNestedInput
+  centers?: Prisma.CenterUncheckedUpdateManyWithoutCompanyNestedInput
+  recurring_configs?: Prisma.RecurringConfigUncheckedUpdateManyWithoutCompanyNestedInput
+  plannings?: Prisma.PlanningUncheckedUpdateManyWithoutCompanyNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutCompanyNestedInput
+  investment_settings?: Prisma.InvestmentSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  adjustment_indexes?: Prisma.AdjustmentIndexUncheckedUpdateManyWithoutCompanyNestedInput
+  holidays?: Prisma.HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+  lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedUpdateManyWithoutCompanyNestedInput
+  lease_notifications?: Prisma.LeaseNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutCompanyNestedInput
+  user_column_preferences?: Prisma.UserColumnPreferenceUncheckedUpdateManyWithoutCompanyNestedInput
+  user_dashboard_layouts?: Prisma.UserDashboardLayoutUncheckedUpdateManyWithoutCompanyNestedInput
+  user_groups?: Prisma.UserGroupUncheckedUpdateManyWithoutCompanyNestedInput
+  user_group_permissions?: Prisma.UserGroupPermissionUncheckedUpdateManyWithoutCompanyNestedInput
+  user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+  iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+}
+
+export type CompanyCreateWithoutOpen_finance_connectionInput = {
+  id?: string
+  name: string
+  slug: string
+  is_active?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+  db_quota_mb?: number | null
+  branding?: Prisma.CompanyBrandingCreateNestedOneWithoutCompanyInput
+  public_site_settings?: Prisma.PublicSiteSettingsCreateNestedOneWithoutCompanyInput
+  users?: Prisma.UserCreateNestedManyWithoutCompanyInput
+  properties?: Prisma.PropertyCreateNestedManyWithoutCompanyInput
+  repairs?: Prisma.RepairCreateNestedManyWithoutCompanyInput
+  repair_media?: Prisma.RepairMediaCreateNestedManyWithoutCompanyInput
+  repair_professionals?: Prisma.RepairProfessionalCreateNestedManyWithoutCompanyInput
+  repair_items?: Prisma.RepairItemCreateNestedManyWithoutCompanyInput
+  property_types?: Prisma.PropertyTypeCreateNestedManyWithoutCompanyInput
+  owners?: Prisma.OwnerCreateNestedManyWithoutCompanyInput
+  agencies?: Prisma.AgencyCreateNestedManyWithoutCompanyInput
+  tenants?: Prisma.TenantCreateNestedManyWithoutCompanyInput
+  suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
+  leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
+  financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutCompanyInput
+  subcategories?: Prisma.SubcategoryCreateNestedManyWithoutCompanyInput
+  centers?: Prisma.CenterCreateNestedManyWithoutCompanyInput
+  recurring_configs?: Prisma.RecurringConfigCreateNestedManyWithoutCompanyInput
+  plannings?: Prisma.PlanningCreateNestedManyWithoutCompanyInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutCompanyInput
+  investment_settings?: Prisma.InvestmentSettingsCreateNestedOneWithoutCompanyInput
+  adjustment_indexes?: Prisma.AdjustmentIndexCreateNestedManyWithoutCompanyInput
+  holidays?: Prisma.HolidayCreateNestedManyWithoutCompanyInput
+  lease_expiry_reminders?: Prisma.LeaseExpiryReminderCreateNestedManyWithoutCompanyInput
+  lease_notifications?: Prisma.LeaseNotificationCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutCompanyInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutCompanyInput
+  user_column_preferences?: Prisma.UserColumnPreferenceCreateNestedManyWithoutCompanyInput
+  user_dashboard_layouts?: Prisma.UserDashboardLayoutCreateNestedManyWithoutCompanyInput
+  user_groups?: Prisma.UserGroupCreateNestedManyWithoutCompanyInput
+  user_group_permissions?: Prisma.UserGroupPermissionCreateNestedManyWithoutCompanyInput
+  user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
+  iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
+  roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+}
+
+export type CompanyUncheckedCreateWithoutOpen_finance_connectionInput = {
+  id?: string
+  name: string
+  slug: string
+  is_active?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+  db_quota_mb?: number | null
+  branding?: Prisma.CompanyBrandingUncheckedCreateNestedOneWithoutCompanyInput
+  public_site_settings?: Prisma.PublicSiteSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutCompanyInput
+  properties?: Prisma.PropertyUncheckedCreateNestedManyWithoutCompanyInput
+  repairs?: Prisma.RepairUncheckedCreateNestedManyWithoutCompanyInput
+  repair_media?: Prisma.RepairMediaUncheckedCreateNestedManyWithoutCompanyInput
+  repair_professionals?: Prisma.RepairProfessionalUncheckedCreateNestedManyWithoutCompanyInput
+  repair_items?: Prisma.RepairItemUncheckedCreateNestedManyWithoutCompanyInput
+  property_types?: Prisma.PropertyTypeUncheckedCreateNestedManyWithoutCompanyInput
+  owners?: Prisma.OwnerUncheckedCreateNestedManyWithoutCompanyInput
+  agencies?: Prisma.AgencyUncheckedCreateNestedManyWithoutCompanyInput
+  tenants?: Prisma.TenantUncheckedCreateNestedManyWithoutCompanyInput
+  suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
+  leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
+  financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutCompanyInput
+  subcategories?: Prisma.SubcategoryUncheckedCreateNestedManyWithoutCompanyInput
+  centers?: Prisma.CenterUncheckedCreateNestedManyWithoutCompanyInput
+  recurring_configs?: Prisma.RecurringConfigUncheckedCreateNestedManyWithoutCompanyInput
+  plannings?: Prisma.PlanningUncheckedCreateNestedManyWithoutCompanyInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutCompanyInput
+  investment_settings?: Prisma.InvestmentSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  adjustment_indexes?: Prisma.AdjustmentIndexUncheckedCreateNestedManyWithoutCompanyInput
+  holidays?: Prisma.HolidayUncheckedCreateNestedManyWithoutCompanyInput
+  lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedCreateNestedManyWithoutCompanyInput
+  lease_notifications?: Prisma.LeaseNotificationUncheckedCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCompanyInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutCompanyInput
+  user_column_preferences?: Prisma.UserColumnPreferenceUncheckedCreateNestedManyWithoutCompanyInput
+  user_dashboard_layouts?: Prisma.UserDashboardLayoutUncheckedCreateNestedManyWithoutCompanyInput
+  user_groups?: Prisma.UserGroupUncheckedCreateNestedManyWithoutCompanyInput
+  user_group_permissions?: Prisma.UserGroupPermissionUncheckedCreateNestedManyWithoutCompanyInput
+  user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
+  iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+}
+
+export type CompanyCreateOrConnectWithoutOpen_finance_connectionInput = {
+  where: Prisma.CompanyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutOpen_finance_connectionInput, Prisma.CompanyUncheckedCreateWithoutOpen_finance_connectionInput>
+}
+
+export type CompanyUpsertWithoutOpen_finance_connectionInput = {
+  update: Prisma.XOR<Prisma.CompanyUpdateWithoutOpen_finance_connectionInput, Prisma.CompanyUncheckedUpdateWithoutOpen_finance_connectionInput>
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutOpen_finance_connectionInput, Prisma.CompanyUncheckedCreateWithoutOpen_finance_connectionInput>
+  where?: Prisma.CompanyWhereInput
+}
+
+export type CompanyUpdateToOneWithWhereWithoutOpen_finance_connectionInput = {
+  where?: Prisma.CompanyWhereInput
+  data: Prisma.XOR<Prisma.CompanyUpdateWithoutOpen_finance_connectionInput, Prisma.CompanyUncheckedUpdateWithoutOpen_finance_connectionInput>
+}
+
+export type CompanyUpdateWithoutOpen_finance_connectionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  db_quota_mb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  branding?: Prisma.CompanyBrandingUpdateOneWithoutCompanyNestedInput
+  public_site_settings?: Prisma.PublicSiteSettingsUpdateOneWithoutCompanyNestedInput
+  users?: Prisma.UserUpdateManyWithoutCompanyNestedInput
+  properties?: Prisma.PropertyUpdateManyWithoutCompanyNestedInput
+  repairs?: Prisma.RepairUpdateManyWithoutCompanyNestedInput
+  repair_media?: Prisma.RepairMediaUpdateManyWithoutCompanyNestedInput
+  repair_professionals?: Prisma.RepairProfessionalUpdateManyWithoutCompanyNestedInput
+  repair_items?: Prisma.RepairItemUpdateManyWithoutCompanyNestedInput
+  property_types?: Prisma.PropertyTypeUpdateManyWithoutCompanyNestedInput
+  owners?: Prisma.OwnerUpdateManyWithoutCompanyNestedInput
+  agencies?: Prisma.AgencyUpdateManyWithoutCompanyNestedInput
+  tenants?: Prisma.TenantUpdateManyWithoutCompanyNestedInput
+  suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
+  leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
+  financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutCompanyNestedInput
+  subcategories?: Prisma.SubcategoryUpdateManyWithoutCompanyNestedInput
+  centers?: Prisma.CenterUpdateManyWithoutCompanyNestedInput
+  recurring_configs?: Prisma.RecurringConfigUpdateManyWithoutCompanyNestedInput
+  plannings?: Prisma.PlanningUpdateManyWithoutCompanyNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutCompanyNestedInput
+  investment_settings?: Prisma.InvestmentSettingsUpdateOneWithoutCompanyNestedInput
+  adjustment_indexes?: Prisma.AdjustmentIndexUpdateManyWithoutCompanyNestedInput
+  holidays?: Prisma.HolidayUpdateManyWithoutCompanyNestedInput
+  lease_expiry_reminders?: Prisma.LeaseExpiryReminderUpdateManyWithoutCompanyNestedInput
+  lease_notifications?: Prisma.LeaseNotificationUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutCompanyNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutCompanyNestedInput
+  user_column_preferences?: Prisma.UserColumnPreferenceUpdateManyWithoutCompanyNestedInput
+  user_dashboard_layouts?: Prisma.UserDashboardLayoutUpdateManyWithoutCompanyNestedInput
+  user_groups?: Prisma.UserGroupUpdateManyWithoutCompanyNestedInput
+  user_group_permissions?: Prisma.UserGroupPermissionUpdateManyWithoutCompanyNestedInput
+  user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
+  iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
+  roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+}
+
+export type CompanyUncheckedUpdateWithoutOpen_finance_connectionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  db_quota_mb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  branding?: Prisma.CompanyBrandingUncheckedUpdateOneWithoutCompanyNestedInput
+  public_site_settings?: Prisma.PublicSiteSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutCompanyNestedInput
+  properties?: Prisma.PropertyUncheckedUpdateManyWithoutCompanyNestedInput
+  repairs?: Prisma.RepairUncheckedUpdateManyWithoutCompanyNestedInput
+  repair_media?: Prisma.RepairMediaUncheckedUpdateManyWithoutCompanyNestedInput
+  repair_professionals?: Prisma.RepairProfessionalUncheckedUpdateManyWithoutCompanyNestedInput
+  repair_items?: Prisma.RepairItemUncheckedUpdateManyWithoutCompanyNestedInput
+  property_types?: Prisma.PropertyTypeUncheckedUpdateManyWithoutCompanyNestedInput
+  owners?: Prisma.OwnerUncheckedUpdateManyWithoutCompanyNestedInput
+  agencies?: Prisma.AgencyUncheckedUpdateManyWithoutCompanyNestedInput
+  tenants?: Prisma.TenantUncheckedUpdateManyWithoutCompanyNestedInput
+  suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
+  leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
+  financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -5634,6 +5951,7 @@ export type CompanyCreateWithoutCategoriesInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -5682,6 +6000,7 @@ export type CompanyUncheckedCreateWithoutCategoriesInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -5746,6 +6065,7 @@ export type CompanyUpdateWithoutCategoriesInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -5794,6 +6114,7 @@ export type CompanyUncheckedUpdateWithoutCategoriesInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -5842,6 +6163,7 @@ export type CompanyCreateWithoutSubcategoriesInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -5890,6 +6212,7 @@ export type CompanyUncheckedCreateWithoutSubcategoriesInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -5954,6 +6277,7 @@ export type CompanyUpdateWithoutSubcategoriesInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -6002,6 +6326,7 @@ export type CompanyUncheckedUpdateWithoutSubcategoriesInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -6050,6 +6375,7 @@ export type CompanyCreateWithoutIptu_audit_settingsInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -6098,6 +6424,7 @@ export type CompanyUncheckedCreateWithoutIptu_audit_settingsInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -6162,6 +6489,7 @@ export type CompanyUpdateWithoutIptu_audit_settingsInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -6210,6 +6538,7 @@ export type CompanyUncheckedUpdateWithoutIptu_audit_settingsInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -6258,6 +6587,7 @@ export type CompanyCreateWithoutRoi_settingsInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -6306,6 +6636,7 @@ export type CompanyUncheckedCreateWithoutRoi_settingsInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -6370,6 +6701,7 @@ export type CompanyUpdateWithoutRoi_settingsInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -6418,6 +6750,7 @@ export type CompanyUncheckedUpdateWithoutRoi_settingsInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -6466,6 +6799,7 @@ export type CompanyCreateWithoutCardsInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
   categories?: Prisma.CategoryCreateNestedManyWithoutCompanyInput
@@ -6514,6 +6848,7 @@ export type CompanyUncheckedCreateWithoutCardsInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -6578,6 +6913,7 @@ export type CompanyUpdateWithoutCardsInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
   categories?: Prisma.CategoryUpdateManyWithoutCompanyNestedInput
@@ -6626,6 +6962,7 @@ export type CompanyUncheckedUpdateWithoutCardsInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -6674,6 +7011,7 @@ export type CompanyCreateWithoutCentersInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -6722,6 +7060,7 @@ export type CompanyUncheckedCreateWithoutCentersInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -6786,6 +7125,7 @@ export type CompanyUpdateWithoutCentersInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -6834,6 +7174,7 @@ export type CompanyUncheckedUpdateWithoutCentersInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -6881,6 +7222,7 @@ export type CompanyCreateWithoutSuppliersInput = {
   tenants?: Prisma.TenantCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -6929,6 +7271,7 @@ export type CompanyUncheckedCreateWithoutSuppliersInput = {
   tenants?: Prisma.TenantUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -6993,6 +7336,7 @@ export type CompanyUpdateWithoutSuppliersInput = {
   tenants?: Prisma.TenantUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -7041,6 +7385,7 @@ export type CompanyUncheckedUpdateWithoutSuppliersInput = {
   tenants?: Prisma.TenantUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -7090,6 +7435,7 @@ export type CompanyCreateWithoutTransactionsInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
   categories?: Prisma.CategoryCreateNestedManyWithoutCompanyInput
@@ -7138,6 +7484,7 @@ export type CompanyUncheckedCreateWithoutTransactionsInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -7202,6 +7549,7 @@ export type CompanyUpdateWithoutTransactionsInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
   categories?: Prisma.CategoryUpdateManyWithoutCompanyNestedInput
@@ -7250,6 +7598,7 @@ export type CompanyUncheckedUpdateWithoutTransactionsInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -7298,6 +7647,7 @@ export type CompanyCreateWithoutInvoicesInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   categories?: Prisma.CategoryCreateNestedManyWithoutCompanyInput
@@ -7346,6 +7696,7 @@ export type CompanyUncheckedCreateWithoutInvoicesInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutCompanyInput
@@ -7410,6 +7761,7 @@ export type CompanyUpdateWithoutInvoicesInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   categories?: Prisma.CategoryUpdateManyWithoutCompanyNestedInput
@@ -7458,6 +7810,7 @@ export type CompanyUncheckedUpdateWithoutInvoicesInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutCompanyNestedInput
@@ -7506,6 +7859,7 @@ export type CompanyCreateWithoutRecurring_configsInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -7554,6 +7908,7 @@ export type CompanyUncheckedCreateWithoutRecurring_configsInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -7618,6 +7973,7 @@ export type CompanyUpdateWithoutRecurring_configsInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -7666,6 +8022,7 @@ export type CompanyUncheckedUpdateWithoutRecurring_configsInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -7714,6 +8071,7 @@ export type CompanyCreateWithoutPlanningsInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -7762,6 +8120,7 @@ export type CompanyUncheckedCreateWithoutPlanningsInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -7826,6 +8185,7 @@ export type CompanyUpdateWithoutPlanningsInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -7874,6 +8234,7 @@ export type CompanyUncheckedUpdateWithoutPlanningsInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -7922,6 +8283,7 @@ export type CompanyCreateWithoutInvestmentsInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -7970,6 +8332,7 @@ export type CompanyUncheckedCreateWithoutInvestmentsInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -8034,6 +8397,7 @@ export type CompanyUpdateWithoutInvestmentsInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -8082,6 +8446,7 @@ export type CompanyUncheckedUpdateWithoutInvestmentsInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -8130,6 +8495,7 @@ export type CompanyCreateWithoutInvestment_settingsInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -8178,6 +8544,7 @@ export type CompanyUncheckedCreateWithoutInvestment_settingsInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -8242,6 +8609,7 @@ export type CompanyUpdateWithoutInvestment_settingsInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -8290,6 +8658,7 @@ export type CompanyUncheckedUpdateWithoutInvestment_settingsInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -8338,6 +8707,7 @@ export type CompanyCreateWithoutAdjustment_indexesInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -8386,6 +8756,7 @@ export type CompanyUncheckedCreateWithoutAdjustment_indexesInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -8450,6 +8821,7 @@ export type CompanyUpdateWithoutAdjustment_indexesInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -8498,6 +8870,7 @@ export type CompanyUncheckedUpdateWithoutAdjustment_indexesInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -8546,6 +8919,7 @@ export type CompanyCreateWithoutHolidaysInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -8594,6 +8968,7 @@ export type CompanyUncheckedCreateWithoutHolidaysInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -8658,6 +9033,7 @@ export type CompanyUpdateWithoutHolidaysInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -8706,6 +9082,7 @@ export type CompanyUncheckedUpdateWithoutHolidaysInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -8754,6 +9131,7 @@ export type CompanyCreateWithoutLease_notificationsInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -8802,6 +9180,7 @@ export type CompanyUncheckedCreateWithoutLease_notificationsInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -8866,6 +9245,7 @@ export type CompanyUpdateWithoutLease_notificationsInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -8914,6 +9294,7 @@ export type CompanyUncheckedUpdateWithoutLease_notificationsInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -8962,6 +9343,7 @@ export type CompanyCreateWithoutLease_expiry_remindersInput = {
   suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
@@ -9010,6 +9392,7 @@ export type CompanyUncheckedCreateWithoutLease_expiry_remindersInput = {
   suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
   leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
   cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
@@ -9074,6 +9457,7 @@ export type CompanyUpdateWithoutLease_expiry_remindersInput = {
   suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
@@ -9122,6 +9506,7 @@ export type CompanyUncheckedUpdateWithoutLease_expiry_remindersInput = {
   suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
   leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
   financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
   cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
@@ -9489,6 +9874,7 @@ export type CompanySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   suppliers?: boolean | Prisma.Company$suppliersArgs<ExtArgs>
   leases?: boolean | Prisma.Company$leasesArgs<ExtArgs>
   financial_institutions?: boolean | Prisma.Company$financial_institutionsArgs<ExtArgs>
+  open_finance_connection?: boolean | Prisma.Company$open_finance_connectionArgs<ExtArgs>
   cards?: boolean | Prisma.Company$cardsArgs<ExtArgs>
   transactions?: boolean | Prisma.Company$transactionsArgs<ExtArgs>
   invoices?: boolean | Prisma.Company$invoicesArgs<ExtArgs>
@@ -9565,6 +9951,7 @@ export type CompanyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   suppliers?: boolean | Prisma.Company$suppliersArgs<ExtArgs>
   leases?: boolean | Prisma.Company$leasesArgs<ExtArgs>
   financial_institutions?: boolean | Prisma.Company$financial_institutionsArgs<ExtArgs>
+  open_finance_connection?: boolean | Prisma.Company$open_finance_connectionArgs<ExtArgs>
   cards?: boolean | Prisma.Company$cardsArgs<ExtArgs>
   transactions?: boolean | Prisma.Company$transactionsArgs<ExtArgs>
   invoices?: boolean | Prisma.Company$invoicesArgs<ExtArgs>
@@ -9611,6 +9998,7 @@ export type $CompanyPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     suppliers: Prisma.$SupplierPayload<ExtArgs>[]
     leases: Prisma.$LeasePayload<ExtArgs>[]
     financial_institutions: Prisma.$FinancialInstitutionPayload<ExtArgs>[]
+    open_finance_connection: Prisma.$OpenFinanceConnectionPayload<ExtArgs> | null
     cards: Prisma.$CardPayload<ExtArgs>[]
     transactions: Prisma.$TransactionPayload<ExtArgs>[]
     invoices: Prisma.$InvoicePayload<ExtArgs>[]
@@ -10056,6 +10444,7 @@ export interface Prisma__CompanyClient<T, Null = never, ExtArgs extends runtime.
   suppliers<T extends Prisma.Company$suppliersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$suppliersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupplierPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   leases<T extends Prisma.Company$leasesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$leasesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   financial_institutions<T extends Prisma.Company$financial_institutionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$financial_institutionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FinancialInstitutionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  open_finance_connection<T extends Prisma.Company$open_finance_connectionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$open_finance_connectionArgs<ExtArgs>>): Prisma.Prisma__OpenFinanceConnectionClient<runtime.Types.Result.GetResult<Prisma.$OpenFinanceConnectionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   cards<T extends Prisma.Company$cardsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$cardsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CardPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   transactions<T extends Prisma.Company$transactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invoices<T extends Prisma.Company$invoicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$invoicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -10856,6 +11245,25 @@ export type Company$financial_institutionsArgs<ExtArgs extends runtime.Types.Ext
   take?: number
   skip?: number
   distinct?: Prisma.FinancialInstitutionScalarFieldEnum | Prisma.FinancialInstitutionScalarFieldEnum[]
+}
+
+/**
+ * Company.open_finance_connection
+ */
+export type Company$open_finance_connectionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OpenFinanceConnection
+   */
+  select?: Prisma.OpenFinanceConnectionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OpenFinanceConnection
+   */
+  omit?: Prisma.OpenFinanceConnectionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OpenFinanceConnectionInclude<ExtArgs> | null
+  where?: Prisma.OpenFinanceConnectionWhereInput
 }
 
 /**
