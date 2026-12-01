@@ -35,6 +35,7 @@ model Company {
   suppliers               Supplier[]
   leases                  Lease[]
   financial_institutions  FinancialInstitution[]
+  open_finance_connection OpenFinanceConnection?
   cards                   Card[]
   transactions            Transaction[]
   invoices                Invoice[]
@@ -864,6 +865,17 @@ model FinancialInstitution {
   company           Company          @relation(fields: [company_id], references: [id])
 
   @@index([company_id])
+}
+
+model OpenFinanceConnection {
+  id         String   @id @default(uuid())
+  company_id String   @unique
+  profile    String
+  item_id    String?  @unique
+  account_id String?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  company    Company  @relation(fields: [company_id], references: [id])
 }
 
 model Category {

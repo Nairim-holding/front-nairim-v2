@@ -13,7 +13,7 @@ Cadastro das contas e instituições financeiras (bancos, caixas) usadas nos lan
 | Infra | `infra/repositories/prisma-financial-institutions-repository.ts` |
 
 ## Arquivos desta pasta
-[domain.md](domain.md) · [actions.md](actions.md) · [queries.md](queries.md) · [telas.md](telas.md) · [patterns.md](patterns.md) · [changelog.md](changelog.md)
+[domain.md](domain.md) · [actions.md](actions.md) · [queries.md](queries.md) · [telas.md](telas.md) · [patterns.md](patterns.md) · [open-finance.md](open-finance.md) · [changelog.md](changelog.md)
 
 ## Para mexer neste módulo, saiba que
 1. Excluir uma instituição com lançamentos relacionados é recusado (`ConflictError`). Exclusão é lógica (`deleted_at`); restaurar só funciona em registro excluído.

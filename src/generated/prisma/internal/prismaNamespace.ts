@@ -427,6 +427,7 @@ export const ModelName = {
   OwnerAddress: 'OwnerAddress',
   TenantAddress: 'TenantAddress',
   FinancialInstitution: 'FinancialInstitution',
+  OpenFinanceConnection: 'OpenFinanceConnection',
   Category: 'Category',
   Subcategory: 'Subcategory',
   IptuAuditSettings: 'IptuAuditSettings',
@@ -465,7 +466,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "company" | "companyBranding" | "agency" | "property" | "repair" | "repairProfessional" | "repairItem" | "repairMedia" | "propertyIptu" | "user" | "userAccessSchedule" | "userGroup" | "userGroupPermission" | "auditLogOutbox" | "userColumnPreference" | "userDashboardLayout" | "document" | "owner" | "tenant" | "lease" | "propertyValue" | "propertyType" | "address" | "contact" | "favorite" | "agencyAddress" | "propertyAddress" | "ownerAddress" | "tenantAddress" | "financialInstitution" | "category" | "subcategory" | "iptuAuditSettings" | "roiSettings" | "card" | "center" | "supplier" | "supplierAddress" | "transaction" | "invoice" | "recurringConfig" | "planning" | "planningMonth" | "investment" | "investmentTransaction" | "investmentMonthBalance" | "investmentSettings" | "contactChannel" | "adjustmentIndex" | "adjustmentIndexValue" | "holiday" | "leaseNotification" | "leaseExpiryReminder"
+    modelProps: "company" | "companyBranding" | "agency" | "property" | "repair" | "repairProfessional" | "repairItem" | "repairMedia" | "propertyIptu" | "user" | "userAccessSchedule" | "userGroup" | "userGroupPermission" | "auditLogOutbox" | "userColumnPreference" | "userDashboardLayout" | "document" | "owner" | "tenant" | "lease" | "propertyValue" | "propertyType" | "address" | "contact" | "favorite" | "agencyAddress" | "propertyAddress" | "ownerAddress" | "tenantAddress" | "financialInstitution" | "openFinanceConnection" | "category" | "subcategory" | "iptuAuditSettings" | "roiSettings" | "card" | "center" | "supplier" | "supplierAddress" | "transaction" | "invoice" | "recurringConfig" | "planning" | "planningMonth" | "investment" | "investmentTransaction" | "investmentMonthBalance" | "investmentSettings" | "contactChannel" | "adjustmentIndex" | "adjustmentIndexValue" | "holiday" | "leaseNotification" | "leaseExpiryReminder"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2686,6 +2687,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.FinancialInstitutionCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.FinancialInstitutionCountAggregateOutputType> | number
+        }
+      }
+    }
+    OpenFinanceConnection: {
+      payload: Prisma.$OpenFinanceConnectionPayload<ExtArgs>
+      fields: Prisma.OpenFinanceConnectionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OpenFinanceConnectionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceConnectionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OpenFinanceConnectionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceConnectionPayload>
+        }
+        findFirst: {
+          args: Prisma.OpenFinanceConnectionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceConnectionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OpenFinanceConnectionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceConnectionPayload>
+        }
+        findMany: {
+          args: Prisma.OpenFinanceConnectionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceConnectionPayload>[]
+        }
+        create: {
+          args: Prisma.OpenFinanceConnectionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceConnectionPayload>
+        }
+        createMany: {
+          args: Prisma.OpenFinanceConnectionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OpenFinanceConnectionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceConnectionPayload>[]
+        }
+        delete: {
+          args: Prisma.OpenFinanceConnectionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceConnectionPayload>
+        }
+        update: {
+          args: Prisma.OpenFinanceConnectionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceConnectionPayload>
+        }
+        deleteMany: {
+          args: Prisma.OpenFinanceConnectionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OpenFinanceConnectionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OpenFinanceConnectionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceConnectionPayload>[]
+        }
+        upsert: {
+          args: Prisma.OpenFinanceConnectionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceConnectionPayload>
+        }
+        aggregate: {
+          args: Prisma.OpenFinanceConnectionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOpenFinanceConnection>
+        }
+        groupBy: {
+          args: Prisma.OpenFinanceConnectionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OpenFinanceConnectionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OpenFinanceConnectionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OpenFinanceConnectionCountAggregateOutputType> | number
         }
       }
     }
@@ -5030,6 +5105,19 @@ export const FinancialInstitutionScalarFieldEnum = {
 export type FinancialInstitutionScalarFieldEnum = (typeof FinancialInstitutionScalarFieldEnum)[keyof typeof FinancialInstitutionScalarFieldEnum]
 
 
+export const OpenFinanceConnectionScalarFieldEnum = {
+  id: 'id',
+  company_id: 'company_id',
+  profile: 'profile',
+  item_id: 'item_id',
+  account_id: 'account_id',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type OpenFinanceConnectionScalarFieldEnum = (typeof OpenFinanceConnectionScalarFieldEnum)[keyof typeof OpenFinanceConnectionScalarFieldEnum]
+
+
 export const CategoryScalarFieldEnum = {
   id: 'id',
   company_id: 'company_id',
@@ -6016,6 +6104,7 @@ export type GlobalOmitConfig = {
   ownerAddress?: Prisma.OwnerAddressOmit
   tenantAddress?: Prisma.TenantAddressOmit
   financialInstitution?: Prisma.FinancialInstitutionOmit
+  openFinanceConnection?: Prisma.OpenFinanceConnectionOmit
   category?: Prisma.CategoryOmit
   subcategory?: Prisma.SubcategoryOmit
   iptuAuditSettings?: Prisma.IptuAuditSettingsOmit

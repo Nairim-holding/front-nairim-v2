@@ -29,6 +29,16 @@ Referência das variáveis usadas pelo `front-nairim-v2`. O modelo sem segredos 
 | `MONGODB_LOGS_URI` | — | Conexão do MongoDB de logs de auditoria. | `infra/database/mongodb.ts`, worker, scripts de logs |
 | `MONGODB_LOGS_DATABASE` | — | Database dos logs (`audit_logs`). Deve ser exclusivo por ambiente. | idem |
 
+## Open Finance (opcional)
+
+| Variável | Uso |
+|---|---|
+| `PLUGGY_CLIENT_ID` | Client ID da aplicação de Dados no Dashboard da Pluggy. |
+| `PLUGGY_CLIENT_SECRET` | Client Secret da aplicação. Configure somente no servidor. |
+| `PLUGGY_OAUTH_REDIRECT_URL` | URL HTTPS pública de retorno. Exemplo `https://app.exemplo.com.br/dashboard/instituicoes-financeiras?openFinance=1`. |
+
+Veja a [configuração e o fluxo da conta](docs/financeiro/instituicoes-financeiras/open-finance.md).
+
 ## Cliente (`NEXT_PUBLIC_*`, embutidas no build)
 
 São resolvidas **no build** da imagem (ARG no `Dockerfile`, `deploy.yml`); alterar exige novo build.

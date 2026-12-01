@@ -174,6 +174,11 @@ export type TenantAddress = Prisma.TenantAddressModel
  */
 export type FinancialInstitution = Prisma.FinancialInstitutionModel
 /**
+ * Model OpenFinanceConnection
+ * 
+ */
+export type OpenFinanceConnection = Prisma.OpenFinanceConnectionModel
+/**
  * Model Category
  * 
  */

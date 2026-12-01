@@ -2,6 +2,14 @@
 
 Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 
+### 2026-11-30 — Extrato bancário via Open Finance
+
+**Arquivos** `src/app/dashboard/(financeiro)/lancamentos/page.tsx`, `src/components/domain/financial/OpenFinance/OpenFinanceStatementDialog.tsx` e `src/server/actions/open-finance.ts`.
+
+**Razão** Consultar os movimentos bancários da conta vinculada à empresa.
+
+**Impacto** O botão **Extrato bancário** carrega os movimentos efetivados dos últimos 30 dias e permite consultar outro período. O extrato é de leitura e mantém o vínculo bancário fora das tabelas de lançamentos.
+
 ### 2026-11-15 — Resumo Financeiro e crédito a maior (correções 56)
 
 **Arquivos**  `src/components/domain/financial/SummaryPanel/index.tsx`, `src/components/table/InlineEditableTable/index.tsx` e `src/infra/repositories/prisma-financial-transactions-repository.ts`.

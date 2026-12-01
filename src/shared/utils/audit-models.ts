@@ -56,6 +56,7 @@ export const MODEL_LABELS: Record<string, string> = {
   Tenant: 'Inquilino',
   Lease: 'Locação',
   FinancialInstitution: 'Instituição Financeira',
+  OpenFinanceConnection: 'Conexão Open Finance',
   Category: 'Categoria',
   Subcategory: 'Subcategoria',
   Card: 'Cartão',
