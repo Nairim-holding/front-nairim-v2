@@ -2,6 +2,11 @@
 
 Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 
+### 2026-12-02 — Colunas financeiras na lista de imóveis
+- **Arquivos** — página de imóveis, `DataTable` e `prisma-properties-repository.ts`.
+- **Razão** — consultar os vínculos financeiros diretamente na lista.
+- **Impacto** — seis colunas exibem e ordenam os nomes cadastrados, inclusive em listas com personalização anterior.
+
 ### 2026-10-17 — Vínculos financeiros e cadastros rápidos
 - Formulários de imóvel e imobiliária exigem os campos financeiros; zero é aceito como comissão explícita.
 - Cadastro rápido de proprietário, tipo e imobiliária no imóvel.

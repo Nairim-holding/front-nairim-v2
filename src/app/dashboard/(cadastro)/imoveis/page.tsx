@@ -28,6 +28,12 @@ const COLUMNS: ColumnDef[] = [
   { field: 'floor_number',    label: 'Número de Andar',   sortParam: 'floor_number',        type: 'number' },
   { field: 'tax_registration',label: 'Inscrição fiscal',  sortParam: 'tax_registration',    type: 'text' },
   { field: 'notes',           label: 'Observações',       sortParam: 'notes',               type: 'text' },
+  { field: 'category', label: 'Categoria Aluguel (Financeiro)', sortParam: 'category.name', nestedField: 'category.name', type: 'text', width: '230px' },
+  { field: 'subcategory', label: 'SubCategoria Aluguel (Financeiro)', sortParam: 'subcategory.name', nestedField: 'subcategory.name', type: 'text', width: '250px' },
+  { field: 'center', label: 'Centro de Custo (Crédito)', sortParam: 'center.name', nestedField: 'center.name', type: 'text', width: '200px' },
+  { field: 'debit_center', label: 'Centro de Custo (Débito)', sortParam: 'debit_center.name', nestedField: 'debit_center.name', type: 'text', width: '200px' },
+  { field: 'iptu_refund_category', label: 'Categoria (Restituição IPTU)', sortParam: 'iptu_refund_category.name', nestedField: 'iptu_refund_category.name', type: 'text', width: '220px' },
+  { field: 'iptu_refund_subcategory', label: 'SubCategoria (Restituição IPTU)', sortParam: 'iptu_refund_subcategory.name', nestedField: 'iptu_refund_subcategory.name', type: 'text', width: '240px' },
   { field: 'actions',         label: 'Ação',                                                type: 'custom' },
 ];
 
@@ -41,6 +47,7 @@ export default function ImoveisPage() {
           columns={COLUMNS}
           basePath="/dashboard/imoveis"
           autoFocusSearch
+          showNewColumns
         />
       </Suspense>
     </Section>

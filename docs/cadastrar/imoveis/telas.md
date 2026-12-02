@@ -7,8 +7,9 @@ Arquivo: `src/app/dashboard/(cadastro)/imoveis/cadastrar/page.tsx` (10 linhas)
 Arquivo: `src/app/dashboard/(cadastro)/imoveis/editar/[id]/page.tsx` (19 linhas)
 
 ## `/dashboard/imoveis` — Imóveis
-Arquivo: `src/app/dashboard/(cadastro)/imoveis/page.tsx` (49 linhas)
+Arquivo da lista em `src/app/dashboard/(cadastro)/imoveis/page.tsx`.
 - Colunas da lista: Nome, Proprietário, CEP, Endereço, Bairro, Cidade, UF, Tipo do imóvel, Disponibilidade, Quartos, Banheiros, Lavabos, Vagas na Garagem, Área Total (m²), Área Privativa (m²), Fachada, Mobiliado, Número de Andar, Inscrição fiscal, Observações, Ação
+- Colunas financeiras: Categoria Aluguel (Financeiro), SubCategoria Aluguel (Financeiro), Centro de Custo (Crédito), Centro de Custo (Débito), Categoria (Restituição IPTU) e SubCategoria (Restituição IPTU). As células mostram o nome do vínculo e exibem `-` quando ele está ausente.
 - Componentes: `layout/PageSection`, `table/DataTable`, `table/TableSkeleton`
 
 ## Formulário em etapas (cadastrar, editar e visualizar)
