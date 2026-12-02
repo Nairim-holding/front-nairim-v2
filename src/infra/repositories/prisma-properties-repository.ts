@@ -1,5 +1,6 @@
 import { releaseExpiredProperties } from './property-occupancy';
 import prisma from '@/infra/database/prisma';
+import { getCurrentCompanyId } from '@/infra/database/tenant-context';
 import { resolveLocation, type LocationAddress } from '@/shared/utils/property-location';
 import { buildDateTimeCondition } from '@/shared/utils/date-utils';
 import type { PropertiesRepository } from '@/core/repositories/properties-repository';
@@ -27,6 +28,12 @@ const RELATION_FIELD_MAP: Record<string, { type: 'relation' | 'address'; relatio
   owner_name: { type: 'relation', relationPath: 'owner.name' },
   type_description: { type: 'relation', relationPath: 'type.description' },
   agency_trade_name: { type: 'relation', relationPath: 'agency.trade_name' },
+  'category.name': { type: 'relation', relationPath: 'category.name' },
+  'subcategory.name': { type: 'relation', relationPath: 'subcategory.name' },
+  'center.name': { type: 'relation', relationPath: 'center.name' },
+  'debit_center.name': { type: 'relation', relationPath: 'debit_center.name' },
+  'iptu_refund_category.name': { type: 'relation', relationPath: 'iptu_refund_category.name' },
+  'iptu_refund_subcategory.name': { type: 'relation', relationPath: 'iptu_refund_subcategory.name' },
   status: { type: 'relation', relationPath: 'values.0.status' },
   'values.status': { type: 'relation', relationPath: 'values.0.status' },
   city: { type: 'address', relationPath: 'addresses.0.address.city' },
@@ -41,8 +48,6 @@ const LIST_INCLUDE = {
   owner: { select: { id: true, name: true, internal_code: true } },
   type: { select: { id: true, description: true } },
   agency: { select: { id: true, trade_name: true } },
-  center: { select: { id: true, name: true } },
-  debit_center: { select: { id: true, name: true } },
   documents: { where: { deleted_at: null } },
   values: { where: { deleted_at: null }, orderBy: { created_at: 'desc' as const } },
   iptus: { orderBy: { year: 'desc' as const } },
@@ -311,12 +316,24 @@ export class PrismaPropertiesRepository implements PropertiesRepository {
     const sortField = sortEntries[0]?.[0] ?? '';
     const sortDirection = sortEntries[0] ? normalizeDirection(sortEntries[0][1]) : 'asc';
     const sortFieldIsDirect = DIRECT_FIELDS.includes(sortField);
+    const companyId = getCurrentCompanyId();
+    const financialName = { select: { name: true }, ...(companyId && { where: { company_id: companyId } }) } as const;
+    const financialCenter = { ...financialName, select: { id: true, name: true } } as const;
+    const include = {
+      ...LIST_INCLUDE,
+      category: financialName,
+      subcategory: financialName,
+      center: financialCenter,
+      debit_center: financialCenter,
+      iptu_refund_category: financialName,
+      iptu_refund_subcategory: financialName,
+    };
 
     let properties: any[] = [];
     let total = 0;
 
     if (params.search?.trim() || statusFilter || (sortField && !sortFieldIsDirect && RELATION_FIELD_MAP[sortField])) {
-      const all = await prisma.property.findMany({ where: where as never, include: LIST_INCLUDE });
+      const all = await prisma.property.findMany({ where: where as never, include });
       let filtered = params.search?.trim() ? filterBySearch(all, params.search) : all;
 
       if (statusFilter) {
@@ -334,7 +351,7 @@ export class PrismaPropertiesRepository implements PropertiesRepository {
       properties = properties.slice(skip, skip + take);
     } else {
       const [data, count] = await Promise.all([
-        prisma.property.findMany({ where: where as never, skip, take, orderBy: buildOrderBy(params.sortOptions) as never, include: LIST_INCLUDE }),
+        prisma.property.findMany({ where: where as never, skip, take, orderBy: buildOrderBy(params.sortOptions) as never, include }),
         prisma.property.count({ where: where as never }),
       ]);
       properties = data;

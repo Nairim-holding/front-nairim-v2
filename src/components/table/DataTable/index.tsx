@@ -37,6 +37,7 @@ interface DynamicTableManagerProps {
   columns: ColumnDef[];
   basePath: string;
   autoFocusSearch?: boolean;
+  showNewColumns?: boolean;
   defaultSort?: Record<string, any>;
   defaultLimit?: number;
   enableCreate?: boolean;
@@ -86,6 +87,7 @@ export default function DynamicTableManager({
   columns,
   basePath,
   autoFocusSearch = true,
+  showNewColumns = false,
   defaultSort = {},
   defaultLimit = 150,
   enableCreate = true,
@@ -168,16 +170,22 @@ export default function DynamicTableManager({
           columnWidthsRef.current = result.data.columnWidths;
         }
 
-        if (result.data.visibleColumns && Array.isArray(result.data.visibleColumns) && result.data.visibleColumns.length > 0) {
-          setVisibleColumns(result.data.visibleColumns);
+        const { columnOrder: savedOrder, visibleColumns: savedVisibility } = result.data;
+        if (Array.isArray(savedVisibility) && savedVisibility.length > 0) {
+          if (showNewColumns && Array.isArray(savedOrder) && savedOrder.length > 0) {
+            const knownFields = new Set([...savedOrder, ...savedVisibility]);
+            const newFields = columns.filter(col => !knownFields.has(col.field)).map(col => col.field);
+            setVisibleColumns([...savedVisibility, ...newFields]);
+          } else {
+            setVisibleColumns(savedVisibility);
+          }
         }
 
-        if (result.data.columnOrder && Array.isArray(result.data.columnOrder)) {
-          setColumnOrder(result.data.columnOrder);
+        if (Array.isArray(savedOrder)) {
           const orderedColumns: ColumnDef[] = [];
           const remainingColumns = [...columns];
 
-          result.data.columnOrder.forEach((field: string) => {
+          savedOrder.forEach((field: string) => {
             const colIndex = remainingColumns.findIndex(c => c.field === field);
             if (colIndex >= 0) {
               orderedColumns.push(remainingColumns[colIndex]);
@@ -185,7 +193,9 @@ export default function DynamicTableManager({
             }
           });
 
-          setDisplayColumns([...orderedColumns, ...remainingColumns]);
+          const mergedColumns = [...orderedColumns, ...remainingColumns];
+          setDisplayColumns(mergedColumns);
+          setColumnOrder(showNewColumns ? mergedColumns.map(col => col.field).filter(field => field !== 'actions') : savedOrder);
         } else {
           // Sem columnOrder salvo: usa as colunas atuais (inclui dinâmicas como vencimento*)
           setDisplayColumns(columns);
@@ -199,7 +209,7 @@ export default function DynamicTableManager({
     } finally {
       setIsLoadingColumns(false);
     }
-  }, [resource, columns]);
+  }, [resource, columns, showNewColumns]);
 
   // Salvar preferências de colunas no servidor
   const saveColumnPreferences = useCallback(async (widths: Record<string, number>, visibleCols?: string[], orderedCols?: string[]) => {
@@ -300,9 +310,12 @@ export default function DynamicTableManager({
     dataColumns.forEach(col => {
       if (!columnWidths[col.field]) {
         const fieldName = col.field.toLowerCase();
+        const defaultWidth = Number.parseFloat(col.width ?? '');
         
         // Aumentado para 320 para dar espaço suficiente para e-mails e nomes grandes
-        if (fieldName.includes('email') || fieldName.includes('name') || fieldName.includes('contact') || fieldName.includes('street') || fieldName.includes('address')) {
+        if (defaultWidth > 0) {
+          initialWidths[col.field] = defaultWidth;
+        } else if (fieldName.includes('email') || fieldName.includes('name') || fieldName.includes('contact') || fieldName.includes('street') || fieldName.includes('address')) {
           initialWidths[col.field] = 320; 
         } else if (fieldName.includes('phone') || fieldName.includes('cellphone') || fieldName.includes('telephone')) {
           initialWidths[col.field] = 160;
@@ -320,18 +333,6 @@ export default function DynamicTableManager({
 
   const isResizingRef = useRef<{field: string, startX: number, startWidth: number} | null>(null);
 
-  const handleMouseDownResize = useCallback((e: React.MouseEvent, field: string) => {
-    e.preventDefault();
-    e.stopPropagation();
-    isResizingRef.current = {
-      field,
-      startX: e.pageX,
-      startWidth: columnWidthsRef.current[field] || 150
-    };
-    document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseup', handleMouseUp);
-  }, []);
-
   const handleMouseMove = useCallback((e: MouseEvent) => {
     if (!isResizingRef.current) return;
     const { field, startX, startWidth } = isResizingRef.current;
@@ -341,17 +342,21 @@ export default function DynamicTableManager({
     setColumnWidths(prev => ({ ...prev, [field]: newWidth }));
   }, []);
 
-  const handleMouseUp = useCallback(() => {
-    if (isResizingRef.current) {
-      const currentWidths = { ...columnWidthsRef.current };
-      console.log('[DataTable] handleMouseUp - columnWidths:', currentWidths);
-      console.log('[DataTable] Campo redimensionado:', isResizingRef.current.field);
-      saveColumnPreferences(currentWidths);
-    }
-    isResizingRef.current = null;
-    document.removeEventListener('mousemove', handleMouseMove);
-    document.removeEventListener('mouseup', handleMouseUp);
-  }, [handleMouseMove, saveColumnPreferences]);
+  const handleMouseDownResize = useCallback((e: React.MouseEvent, field: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    isResizingRef.current = {
+      field,
+      startX: e.pageX,
+      startWidth: columnWidthsRef.current[field] || 150
+    };
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', () => {
+      isResizingRef.current = null;
+      document.removeEventListener('mousemove', handleMouseMove);
+      saveColumnPreferences(columnWidthsRef.current, showNewColumns ? visibleColumns : undefined);
+    }, { once: true });
+  }, [handleMouseMove, saveColumnPreferences, showNewColumns, visibleColumns]);
 
   const handleColumnsChange = useCallback((newColumns: ColumnDef[]) => {
     setDisplayColumns(newColumns);
