@@ -1,5 +1,11 @@
 # Relatórios de locações — Histórico
 
+### 2026-12-04 — Colunas do Relatório de Atrasos
+
+- **Arquivos** `src/app/dashboard/(cadastro)/locacoes/relatorios/atrasadas/content.tsx`, `src/components/table/ColumnCustomizer/index.tsx`.
+- **Razão** Permitir que cada usuário escolha as informações que deseja incluir.
+- **Impacto** A seleção e a ordem das colunas ficam salvas por usuário e empresa. Excel, PDF e impressão seguem a configuração da tela. O personalizador mantém a ordem provisória durante o arraste.
+
 ### 2026-10-31 — Total trimestral consistente na tela e impressão
 - **Arquivos:** `src/app/dashboard/(cadastro)/locacoes/relatorios/_components/TaxPanels.tsx`, `_lib/tax-panels.test.ts`.
 - **Razão:** o layout impresso do commit `881fd81` incluía o imposto da aplicação, mas o quadro da tela mostrava somente o DARF dos aluguéis após retenção.

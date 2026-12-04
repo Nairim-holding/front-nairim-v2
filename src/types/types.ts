@@ -26,7 +26,7 @@ export interface ColumnDef {
   label: string;
   sortParam?: string;
   type?: ColumnType;
-  formatter?: 'currency' | 'date' | 'datetime' | 'cpfCnpj' | 'rg' | 'phone' | 'boolean' | 'gender' | 'address' | 'propertyStatus' | 'cep';
+  formatter?: 'currency' | 'percent' | 'date' | 'datetime' | 'cpfCnpj' | 'rg' | 'phone' | 'boolean' | 'gender' | 'address' | 'propertyStatus' | 'cep';
   nestedField?: string;
   width?: string;
   align?: 'left' | 'center' | 'right';

@@ -35,8 +35,8 @@ export default function ColumnCustomizer({
     visibleColumns !== undefined ? new Set(visibleColumns) : new Set(columns.map(c => c.field))
   );
 
-  // Update local columns when props change
-  if (JSON.stringify(localColumns.map(c => c.field)) !== JSON.stringify(columns.map(c => c.field))) {
+  // Mantém a ordem provisória até o fim do arraste, quando onReorder a aplica.
+  if (draggedIndex === null && JSON.stringify(localColumns.map(c => c.field)) !== JSON.stringify(columns.map(c => c.field))) {
     setLocalColumns(columns);
   }
 

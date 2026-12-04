@@ -13,9 +13,12 @@ Arquivo: `src/app/dashboard/(cadastro)/locacoes/editar/[id]/page.tsx` (861 linha
 - Componentes: `ui/QuickRecordField`, `ui/QuickCreateAutocomplete`, `form/DynamicForm`, `domain/guarantors/GuarantorManager`, `domain/leases/LeaseCancellationModal`, `domain/leases/LeaseFinancialHistoryModal/LeaseFinancialHistoryButton`
 
 ## `/dashboard/locacoes` — Locações
-Arquivo: `src/app/dashboard/(cadastro)/locacoes/page.tsx` (42 linhas)
-- Colunas da lista: Contrato, Status, Data Início, Data Final, Nome do Imóvel, Tipo Imóvel, Proprietário, Inquilino, Valor Aluguel, Valor Condomínio, Valor IPTU, Condição Pagamento, Valor Taxas Extras, Desconto / Despesa, Valor Comissão, Vencimento Aluguel, Vencimento IPTU, Vencimento Condomínio, Criado em, Ação
-- Componentes: `layout/PageSection`, `table/TableSkeleton`
+Arquivo `src/app/dashboard/(cadastro)/locacoes/page.tsx`.
+
+- A lista exibe contrato, status, datas, imóvel, tipo, proprietário, inquilino, valores, condição de pagamento, vencimentos, data de criação e ações.
+- A personalização também inclui Categoria do Imóvel, Subcategoria do Imóvel, Centro de Custo, Categoria de Comissão, Instituição Financeira, Índice de Reajuste, Imobiliária e % Comissão da Imobiliária. Para contratos sem percentual salvo, a grade calcula a taxa a partir dos valores de comissão e aluguel, quando disponíveis.
+- O rodapé soma aluguel, condomínio, IPTU, taxas extras, descontos/despesas e comissão em todas as páginas da busca e dos filtros atuais. Os totais acompanham a posição e a visibilidade das colunas.
+- Componentes `layout/PageSection`, `table/TableSkeleton`, `LocacoesTable` e `table/DataTable`.
 
 ## `/dashboard/locacoes/visualizar/[id]` — Dados da Locação
 Arquivo: `src/app/dashboard/(cadastro)/locacoes/visualizar/[id]/page.tsx` (699 linhas)

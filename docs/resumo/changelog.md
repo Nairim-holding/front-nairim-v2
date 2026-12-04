@@ -2,6 +2,11 @@
 
 Atualize aqui a cada alteração no Resumo. Mais recente primeiro.
 
+### 2026-12-04 — Altura do gráfico por centro (correções 57)
+- **Arquivos** `CenterIncomeExpenseChart/index.tsx` e `scripts/test-center-income-expense-ui.mjs`.
+- **Razão** O gráfico mostrava até 12 centros mesmo quando havia espaço para mais.
+- **Impacto** O gráfico ajusta quantos centros exibe à altura disponível no bloco e na tela cheia. A barra vertical aparece quando há mais centros do que cabem na área do gráfico.
+
 ### 2026-11-03 — Percentuais das receitas (correções 54)
 - **Arquivos:** `DemonstrativoView.tsx`, `scripts/test-correcoes53-ui.mjs`, `correcoes54.md`.
 - **Razão:** receitas e seus grupos expandidos ainda não exibiam o percentual em relação à Receita Bruta.

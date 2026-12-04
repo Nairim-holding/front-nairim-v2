@@ -26,6 +26,8 @@ export default function LocacoesTable({ columns }: LocacoesTableProps) {
         columns={columns}
         basePath="/dashboard/locacoes"
         autoFocusSearch
+        showNewColumns
+        showColumnTotals
         rowActions={[
           {
             key: 'financial-history',

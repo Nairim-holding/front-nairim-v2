@@ -19,6 +19,6 @@ Relatório de locações (uma linha por contrato e competência, com quadros fis
 1. Uma linha por contrato e competência do evento financeiro, inclusive pagamentos de vários meses recebidos juntos; a seleção de apuração e os quadros fiscais seguem o mês do recebimento.
 2. **Condomínio (Receita)** vem de lançamentos de receita; sem eles, usa o condomínio da locação uma vez por competência com aluguel recebido. Despesas de condomínio ficam fora. O condomínio compõe o líquido e tem total próprio.
 3. Ordem personalizada anterior por contrato continua válida; novas ordens usam contrato/competência.
-4. **Relatório de atrasos** (`/dashboard/locacoes/relatorios/atrasadas`): repasses pendentes vencidos antes da data limite, inclusive contratos encerrados; imobiliária, imóvel, competência, contrato, locatário, vencimento, dias e valor; total e Excel/PDF/impressão; pendências sem vínculo inequívoco viram aviso.
+4. **Relatório de atrasos** (`/dashboard/locacoes/relatorios/atrasadas`) lista repasses pendentes antes da data limite, inclusive de contratos encerrados. A ordem e a seleção das colunas valem no Excel, no PDF e na impressão. Pendências sem vínculo inequívoco geram aviso.
 5. Receita bruta usada também pelo Resumo: aluguel `COMPLETED`, sem comissão, IPTU ou multa (`classifyLeaseReportTransaction`).
 6. Seletor de empresas só para `SUPER_ADMIN`; leituras em lote para vários meses.

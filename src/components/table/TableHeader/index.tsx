@@ -7,6 +7,7 @@ import type { Header, SortOrder } from '@/types/administrador';
 interface TableInformationsProps {
   headers: Header[];
   children: ReactNode;
+  footer?: ReactNode;
   sort: Record<string, SortOrder>;
   onSort: (sortParam: string) => void;
   onSelectAll: (event: ChangeEvent<HTMLInputElement>) => void;
@@ -28,6 +29,7 @@ interface TableInformationsProps {
 export default function TableInformations({
   headers,
   children,
+  footer,
   sort,
   onSort,
   onSelectAll,
@@ -165,6 +167,7 @@ export default function TableInformations({
         </tr>
       </thead>
       <tbody ref={tbodyRef} className="divide-y divide-gray-100 lines-bg">{children}</tbody>
+      {footer && <tfoot>{footer}</tfoot>}
     </table>
   );
 }
