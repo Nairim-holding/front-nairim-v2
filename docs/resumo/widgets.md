@@ -26,6 +26,7 @@ Todos respeitam período, regime, filtros avançados e empresas selecionadas da 
 Regras:
 - Receitas e despesas pela data efetiva (regime **Caixa**) ou pela data do evento (**Competência**); transferências ficam de fora; lançamentos sem centro aparecem como "Sem centro".
 - O gráfico por Centro mostra o saldo (receitas − despesas) no tooltip e na tabela de dados.
+- A altura do bloco define quantos centros aparecem de cada vez. A barra vertical permite navegar pelos centros restantes, inclusive em tela cheia.
 - Totais Receitas/Despesas/Resultado do cabeçalho somam os meses selecionados dos anos escolhidos.
 - Cada gráfico com detalhamento usa `financialChartDetails.ts` para listar os lançamentos de origem.
 

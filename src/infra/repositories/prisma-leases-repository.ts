@@ -1,4 +1,5 @@
 import { occupancyDate, syncPropertyOccupancy } from './property-occupancy';
+import { Prisma } from '@/generated/prisma/client';
 import prisma from '@/infra/database/prisma';
 import { getCurrentCompanyId } from '@/infra/database/tenant-context';
 import type { LeasesRepository } from '@/core/repositories/leases-repository';
@@ -8,6 +9,7 @@ import type {
   CancellationPreview,
   CreateLeaseData,
   Lease,
+  LeaseAmountTotals,
   ListLeasesParams,
   PaginatedLeases,
   UpdateLeaseData,
@@ -41,13 +43,63 @@ const RELATION_FIELD_MAP: Record<string, string> = {
   owner_name: 'owner.name',
   'tenant.name': 'tenant.name',
   tenant_name: 'tenant.name',
+  'property.category.name': 'property.category.name',
+  'property.subcategory.name': 'property.subcategory.name',
+  'property.center.name': 'property.center.name',
+  'agency.commission_category.name': 'agency.commission_category.name',
+  'financial_institution.name': 'financial_institution.name',
+  'adjustment_index.code': 'adjustment_index.code',
+  'agency.trade_name': 'agency.trade_name',
 };
 
-const LIST_INCLUDE = {
-  property: { select: { id: true, title: true, type: { select: { id: true, description: true } } } },
-  owner: { select: { id: true, name: true } },
-  tenant: { select: { id: true, name: true } },
-};
+function getListInclude() {
+  // A extensão Prisma aplica o contexto à locação. As novas relações opcionais
+  // também precisam do escopo porque os vínculos usam chaves simples por ID.
+  const companyId = getCurrentCompanyId();
+  const where = companyId ? { company_id: companyId } : undefined;
+  const scopedName = { where, select: { name: true } } as const;
+  return {
+    property: {
+      select: {
+        id: true,
+        title: true,
+        type: { select: { id: true, description: true } },
+        category: scopedName,
+        subcategory: scopedName,
+        center: scopedName,
+      },
+    },
+    owner: { select: { id: true, name: true } },
+    tenant: { select: { id: true, name: true } },
+    agency: { where, select: { trade_name: true, commission_category: scopedName } },
+    financial_institution: scopedName,
+    adjustment_index: { where, select: { code: true } },
+  } satisfies Prisma.LeaseInclude;
+}
+
+type LeaseListRecord = Prisma.LeaseGetPayload<{ include: ReturnType<typeof getListInclude> }>;
+
+const SUM_FIELDS = {
+  rent_amount: true,
+  condo_fee: true,
+  property_tax: true,
+  extra_charges: true,
+  discount_amount: true,
+  commission_amount: true,
+} as const satisfies Record<keyof LeaseAmountTotals, true>;
+
+const TOTAL_FIELDS = Object.keys(SUM_FIELDS) as (keyof LeaseAmountTotals)[];
+
+function toAmountTotals(sums: Record<keyof LeaseAmountTotals, Prisma.Decimal | null>): LeaseAmountTotals {
+  return Object.fromEntries(TOTAL_FIELDS.map(field => [field, Number(sums[field] ?? 0)])) as LeaseAmountTotals;
+}
+
+function sumFilteredLeases(leases: LeaseListRecord[]): LeaseAmountTotals {
+  return Object.fromEntries(TOTAL_FIELDS.map(field => {
+    const sum = leases.reduce((total, lease) => total.plus(lease[field] ?? 0), new Prisma.Decimal(0));
+    return [field, sum.toNumber()];
+  })) as LeaseAmountTotals;
+}
 
 const DETAIL_INCLUDE = {
   property: { include: { type: true, addresses: { where: { deleted_at: null }, include: { address: true } }, owner: true, category: true, subcategory: true, center: true } },
@@ -110,8 +162,13 @@ function serializeLease<T extends Record<string, any>>(lease: T): T {
   };
 }
 
-function serializeLeases<T extends Record<string, any>>(leases: T[]): T[] {
-  return leases.map((l) => serializeLease(l));
+function getAgencyCommissionPercentage(lease: LeaseListRecord): number | null {
+  if (lease.agency_commission != null) return Number(lease.agency_commission);
+
+  // Contratos antigos podem ter somente o valor da comissão calculada.
+  const rent = Number(lease.rent_amount);
+  if (rent <= 0 || lease.commission_amount == null) return null;
+  return Math.round((Number(lease.commission_amount) / rent) * 10_000) / 100;
 }
 
 function safeGet(obj: any, path: string): unknown {
@@ -268,23 +325,32 @@ export class PrismaLeasesRepository implements LeasesRepository {
     const take = Math.max(1, Math.min(params.limit, 100));
     const skip = (Math.max(1, params.page) - 1) * take;
     const where = buildWhere(params.filters);
+    const include = getListInclude();
 
     const sortField = Object.keys(params.sortOptions)[0];
     const sortDirection = sortField
       ? (String(params.sortOptions[sortField]).toLowerCase() === 'desc' ? 'desc' : 'asc') as 'asc' | 'desc'
       : undefined;
     const isRelationSort = !!(sortField && RELATION_FIELD_MAP[sortField]);
+    const isCommissionSort = sortField === 'agency_commission_percentage';
 
-    let leases: any[] = [];
-    let total = 0;
+    let leases: LeaseListRecord[];
+    let total: number;
+    let totals: LeaseAmountTotals;
 
-    if (params.search?.trim() || (sortField && sortDirection && isRelationSort)) {
-      const all = await prisma.lease.findMany({ where: where as never, include: LIST_INCLUDE });
+    if (params.search?.trim() || isRelationSort || isCommissionSort) {
+      const all = await prisma.lease.findMany({ where: where as never, include });
       let filtered = all.map((l) => processLeaseStatus(l));
       if (params.search?.trim()) filtered = filterBySearch(filtered, params.search);
       total = filtered.length;
+      totals = sumFilteredLeases(filtered);
 
-      if (sortField && sortDirection) {
+      if (isCommissionSort) {
+        const direction = sortDirection === 'desc' ? -1 : 1;
+        leases = [...filtered].sort((a, b) => direction * (
+          (getAgencyCommissionPercentage(a) ?? 0) - (getAgencyCommissionPercentage(b) ?? 0)
+        ));
+      } else if (sortField && sortDirection) {
         leases = isRelationSort
           ? sortByRelatedField(filtered, sortField, sortDirection)
           : sortByDirectField(filtered, sortField, sortDirection);
@@ -293,15 +359,21 @@ export class PrismaLeasesRepository implements LeasesRepository {
       }
       leases = leases.slice(skip, skip + take);
     } else {
-      const [data, count] = await Promise.all([
-        prisma.lease.findMany({ where: where as never, skip, take, orderBy: buildOrderBy(params.sortOptions) as never, include: LIST_INCLUDE }),
-        prisma.lease.count({ where: where as never }),
+      const [data, aggregate] = await Promise.all([
+        prisma.lease.findMany({ where: where as never, skip, take, orderBy: buildOrderBy(params.sortOptions) as never, include }),
+        prisma.lease.aggregate({ where: where as never, _sum: SUM_FIELDS, _count: true }),
       ]);
       leases = data.map((l) => processLeaseStatus(l));
-      total = count;
+      total = aggregate._count;
+      totals = toAmountTotals(aggregate._sum);
     }
 
-    return { data: serializeLeases(leases) as Lease[], count: total, totalPages: Math.ceil(total / take), currentPage: params.page };
+    const data = leases.map(lease => ({
+      ...serializeLease(lease),
+      agency_commission_percentage: getAgencyCommissionPercentage(lease),
+    })) as unknown as Lease[];
+
+    return { data, count: total, totalPages: Math.ceil(total / take), currentPage: params.page, totals };
   }
 
   async getFilters(filters: Record<string, unknown>): Promise<Record<string, unknown>> {

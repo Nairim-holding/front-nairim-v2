@@ -128,11 +128,17 @@ export interface ListLeasesParams {
   sortOptions: Record<string, string>;
 }
 
+export type LeaseAmountTotals = Record<
+  'rent_amount' | 'condo_fee' | 'property_tax' | 'extra_charges' | 'discount_amount' | 'commission_amount',
+  number
+>;
+
 export interface PaginatedLeases {
   data: Lease[];
   count: number;
   totalPages: number;
   currentPage: number;
+  totals?: LeaseAmountTotals;
 }
 
 /** Entrada do encargo opcional lançado no cancelamento. */

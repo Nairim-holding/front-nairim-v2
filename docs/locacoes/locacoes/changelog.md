@@ -2,6 +2,14 @@
 
 Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 
+### 2026-12-04 — Colunas e totais da grade
+
+**Arquivos**  Página de Locações, `DataTable`, `TableHeader` e `PrismaLeasesRepository`.
+
+**Razão**  Consultar os vínculos financeiros e os valores do conjunto filtrado na própria grade.
+
+**Impacto**  Oito colunas personalizáveis e uma linha de totais para aluguel, condomínio, IPTU, taxas extras, descontos/despesas e comissão. A soma inclui os resultados da busca e dos filtros em todas as páginas.
+
 ### 2026-11-13 — Créditos a maior de aluguel
 
 **Arquivo**  `src/core/entities/lease-transaction-kind.ts`.

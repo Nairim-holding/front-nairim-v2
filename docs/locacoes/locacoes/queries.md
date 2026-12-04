@@ -5,7 +5,7 @@ Leituras no servidor (`'server-only'`), protegidas por `withPermission`/`withTen
 | Função | Retorno | Permissão | Validação | Descrição |
 |---|---|---|---|---|
 | `splitListParams(raw: Record<string, unknown>)` | — | herdada da query | — |  |
-| `listLeasesData(raw: Record<string, unknown>)` | PaginatedLeases | leases:view | listLeasesQuerySchema |  |
+| `listLeasesData(raw: Record<string, unknown>)` | PaginatedLeases | leases:view | listLeasesQuerySchema | Retorna a página com os vínculos da grade e os totais monetários de todos os contratos que atendem à busca e aos filtros. |
 | `getLeaseByIdData(id: string)` | Lease | leases:view | — |  |
 | `getLeaseFiltersData(raw: Record<string, unknown>)` | Record<string, unknown> | leases:view | — |  |
 | `getCancellationPreviewData(id: string, date: string)` | CancellationPreview | leases:view | — |  |

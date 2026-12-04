@@ -22,6 +22,7 @@ import TableInformations from "../TableHeader";
 import ColumnCustomizer from "../ColumnCustomizer";
 import Input from "../../ui/Input";
 import { formatCurrency, formatDate, formatDateTime, formatCPFCNPJ, formatRG, formatGender, formatPhone, formatCEP, formatStatus } from "@/utils/displayFormatters";
+import { formatCurrency as formatMonetaryTotal } from "@/utils/formatters";
 import { useOptimizedTableData } from "@/hooks/useOptimizedTableData";
 import { useDynamicFilters } from "@/hooks/useDynamicFilters";
 import { TABLE_DATA_SOURCES } from "../tableDataSources";
@@ -38,6 +39,7 @@ interface DynamicTableManagerProps {
   basePath: string;
   autoFocusSearch?: boolean;
   showNewColumns?: boolean;
+  showColumnTotals?: boolean;
   defaultSort?: Record<string, any>;
   defaultLimit?: number;
   enableCreate?: boolean;
@@ -88,6 +90,7 @@ export default function DynamicTableManager({
   basePath,
   autoFocusSearch = true,
   showNewColumns = false,
+  showColumnTotals = false,
   defaultSort = {},
   defaultLimit = 150,
   enableCreate = true,
@@ -444,6 +447,7 @@ export default function DynamicTableManager({
     if (column.formatter) {
       switch (column.formatter) {
         case 'currency': return formatCurrency(value);
+        case 'percent': return (Number(value) / 100).toLocaleString('pt-BR', { style: 'percent', maximumFractionDigits: 2 });
         case 'date': return formatDate(value);
         case 'datetime': return formatDateTime(value);
         case 'cpfCnpj': return formatCPFCNPJ(value);
@@ -1048,6 +1052,12 @@ export default function DynamicTableManager({
     );
   }
 
+  const columnTotals: Record<string, number | undefined> | undefined = showColumnTotals ? data?.totals : undefined;
+  const hasVisibleTotals = columnTotals && visibleDataColumns.some(col => columnTotals[col.field] !== undefined);
+  const totalsLabelColumn = columnTotals && (
+    visibleDataColumns.find(col => columnTotals[col.field] === undefined) ?? visibleDataColumns[0]
+  );
+
   return (
     <>
       <div className="flex justify-center gap-1 sm:justify-between items-center flex-wrap mb-1 mt-2">
@@ -1188,6 +1198,28 @@ export default function DynamicTableManager({
           hasActions={!!(canView || canEditPerm || actionsCount > 0)}
           columnWidths={columnWidths}
           onMouseDownResize={handleMouseDownResize}
+          footer={hasVisibleTotals && (
+            <tr className="border-t border-ui-border bg-surface-muted text-[13px] font-semibold text-content">
+              {visibleDataColumns.map((col, index) => {
+                const total = columnTotals[col.field];
+                const formatted = total === undefined ? '' : formatMonetaryTotal(total);
+                const align = index === 0 || col.align === 'left' ? 'text-left' : col.align === 'right' ? 'text-right' : 'text-center';
+                const cellClass = `border-r border-ui-border-soft px-2 py-1 ${align}`;
+
+                return col === totalsLabelColumn ? (
+                  <th key={col.field} scope="row" className={cellClass} title="Totais dos registros filtrados">
+                    Totais
+                    {formatted && <div className="truncate" title={formatted}>{formatted}</div>}
+                  </th>
+                ) : (
+                  <td key={col.field} className={cellClass}>
+                    <div className="truncate" title={formatted || undefined}>{formatted}</div>
+                  </td>
+                );
+              })}
+              {actionsCount > 0 && <td className="sticky right-0 z-20 border-l border-ui-border-soft bg-surface-muted" />}
+            </tr>
+          )}
         >
           {items.map((item: any) => (
             <tr
