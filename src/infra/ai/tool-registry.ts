@@ -1,0 +1,101 @@
+/**
+ * Ferramentas que o assistente pode usar e sua execução isolada por empresa e
+ * por permissão.
+ *
+ * Invariantes:
+ *  - a empresa vem de quem cria o executor (a sessão), nunca dos argumentos;
+ *  - cada execução abre o contexto de tenant explicitamente (o AsyncLocalStorage
+ *    pode se perder dentro de um stream);
+ *  - a permissão é conferida de novo a cada chamada.
+ *
+ * Camada: infra.
+ */
+import type { LlmToolDefinition } from '@/core/ai/llm-client';
+import type { ToolOutcome, ToolRunner } from '@/core/ai/ports';
+import type { ExtendedPrisma } from '@/infra/database/prisma';
+import { getCurrentCompanyId, runWithTenant } from '@/infra/database/tenant-context';
+import { directoryTool } from './tools/directory';
+import { financialSummaryTool, transactionListTool } from './tools/financial';
+import { leaseListTool, overdueRentTool } from './tools/leases';
+import { portfolioTool } from './tools/portfolio';
+import { ToolInputError, ToolLimitError, type ChatTool } from './tools/shared';
+
+/** Ordem fixa: faz parte do prefixo que o cache do provedor reaproveita. */
+export const CHAT_TOOLS: readonly ChatTool[] = [
+  portfolioTool,
+  leaseListTool,
+  overdueRentTool,
+  financialSummaryTool,
+  transactionListTool,
+  directoryTool,
+];
+
+const MODULE_LABELS: Record<string, string> = {
+  dashboard: 'Dashboard',
+  leases: 'Locações',
+  'financial-reports': 'Relatórios financeiros',
+  'financial-transactions': 'Lançamentos',
+  properties: 'Imóveis',
+  tenants: 'Inquilinos',
+  owners: 'Proprietários',
+};
+
+export type ViewAccess = (resource: string) => boolean;
+
+export interface ToolRunnerOptions {
+  companyId: string;
+  db: ExtendedPrisma;
+  today(): Date;
+  /** Permissões no início do pedido (decidem o que o modelo enxerga). */
+  access: ViewAccess;
+  /** Permissões relidas antes de cada consulta. */
+  loadAccess(): Promise<ViewAccess>;
+  onError?(tool: string, error: unknown): void;
+}
+
+const failure = (status: ToolOutcome['status'], llm: Record<string, unknown>): ToolOutcome => ({ status, llm, rowCount: 0 });
+
+export function toDefinition(tool: ChatTool): LlmToolDefinition {
+  return { type: 'function', function: { name: tool.name, description: tool.description, parameters: tool.parameters } };
+}
+
+export function createToolRunner(options: ToolRunnerOptions): ToolRunner {
+  const resources = [...new Set(CHAT_TOOLS.flatMap((tool) => tool.resources))];
+  return {
+    definitions: CHAT_TOOLS.filter((tool) => tool.resources.some(options.access)).map(toDefinition),
+    deniedModules: resources.filter((resource) => !options.access(resource)).map((resource) => MODULE_LABELS[resource]),
+    progressLabel: (name) => CHAT_TOOLS.find((tool) => tool.name === name)?.progress ?? 'Consultando dados',
+
+    async run(name, rawArguments, refs) {
+      const tool = CHAT_TOOLS.find((item) => item.name === name);
+      if (!tool) return failure('invalid', { erro: 'ferramenta_desconhecida' });
+
+      let raw: unknown;
+      try {
+        raw = JSON.parse(rawArguments || '{}');
+      } catch {
+        return failure('invalid', { erro: 'parametro_invalido', detalhe: 'Os argumentos não são um JSON válido.' });
+      }
+      const prepared = tool.prepare(raw);
+      if (!prepared.ok) return failure('invalid', { erro: 'parametro_invalido', detalhe: prepared.detail });
+
+      try {
+        const can = await options.loadAccess();
+        if (!can(prepared.resource)) {
+          return failure('forbidden', { erro: 'sem_permissao', modulo: MODULE_LABELS[prepared.resource] });
+        }
+        return await runWithTenant(options.companyId, async () => {
+          if (getCurrentCompanyId() !== options.companyId) throw new Error('Contexto de empresa inconsistente.');
+          return prepared.execute({
+            db: options.db, companyId: options.companyId, today: options.today(), refs, can,
+          });
+        });
+      } catch (error) {
+        if (error instanceof ToolInputError) return failure('invalid', { erro: 'parametro_invalido', detalhe: error.message });
+        if (error instanceof ToolLimitError) return failure('invalid', { erro: 'volume_excedido', detalhe: 'Peça um período menor.' });
+        options.onError?.(tool.name, error);
+        return failure('error', { erro: 'falha_na_consulta' });
+      }
+    },
+  };
+}

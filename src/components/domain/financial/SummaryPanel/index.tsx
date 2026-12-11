@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 /**
@@ -84,6 +84,13 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
  */
 export default function SummaryPanel({ from, to, summary }: Props) {
   const [open, setOpen] = useState(false);
+
+  // Avisa o layout (o botão do assistente de IA se desloca para não cobrir o painel).
+  useEffect(() => {
+    if (!open) return;
+    document.body.dataset.summaryPanel = 'open';
+    return () => { delete document.body.dataset.summaryPanel; };
+  }, [open]);
 
   const s = summary ?? null;
   const totalReceber = s ? s.receitasPrevisto + s.receitasRecebido : null;

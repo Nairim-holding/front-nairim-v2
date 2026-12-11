@@ -38,6 +38,9 @@ const TENANT_MODELS = new Set([
   // indexador pai, que já vem filtrado por empresa (mesmo caso de
   // InvestmentTransaction).
   'AdjustmentIndex', 'Holiday', 'LeaseNotification', 'LeaseExpiryReminder', 'Repair', 'RepairMedia', 'RepairProfessional', 'RepairItem',
+  // Assistente de IA: conversas, referências e consumo são sempre por empresa
+  // (e ficam fora das leituras consolidadas de reporting-context).
+  'AiSettings', 'AiConversation', 'AiMessage', 'AiEntityRef', 'AiUsageDaily',
 ]);
 
 /** Injeta company_id no `where` das queries de leitura. */
@@ -79,9 +82,12 @@ export function injectUpdate<T extends { where?: unknown; data?: unknown }>(mode
   return { ...scoped, data };
 }
 
-/** Constrói o PrismaClient com adapter PG e a extensão de tenant. */
-function buildPrismaClient() {
-  const adapter = new PrismaPg({ connectionString: env.DATABASE_URL });
+/**
+ * Constrói um PrismaClient com adapter PG e a extensão de tenant. Usado pelo
+ * client principal e pelo client somente leitura do assistente de IA.
+ */
+export function createTenantPrismaClient(poolConfig: ConstructorParameters<typeof PrismaPg>[0]) {
+  const adapter = new PrismaPg(poolConfig);
 
   return new PrismaClient({ adapter }).$extends({
     query: {
@@ -162,12 +168,12 @@ function buildPrismaClient() {
   });
 }
 
-type ExtendedPrisma = ReturnType<typeof buildPrismaClient>;
+export type ExtendedPrisma = ReturnType<typeof createTenantPrismaClient>;
 
 // Singleton global — evita esgotar o pool de conexões no hot reload do dev.
 const globalForPrisma = globalThis as unknown as { prisma?: ExtendedPrisma };
 
-const prisma: ExtendedPrisma = globalForPrisma.prisma ?? buildPrismaClient();
+const prisma: ExtendedPrisma = globalForPrisma.prisma ?? createTenantPrismaClient({ connectionString: env.DATABASE_URL });
 
 if (env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
 

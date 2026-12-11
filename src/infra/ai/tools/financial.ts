@@ -1,0 +1,295 @@
+/**
+ * `resumo_financeiro` e `listar_lancamentos`. Regime de caixa (Data Efetiva),
+ * sem transferências — as mesmas regras dos Relatórios.
+ *
+ * A descrição dos lançamentos é texto livre (pode ter nomes e instruções
+ * escondidas): vai para a tabela na tela e NUNCA para o modelo.
+ *
+ * Camada: infra.
+ */
+import { z } from 'zod';
+import { formatBRL, formatDateBR, isoDate } from '@/core/ai/format';
+import type { Prisma } from '@/generated/prisma/client';
+import { PrismaFinancialReportsRepository } from '@/infra/repositories/prisma-financial-reports-repository';
+import { parseLocalDate } from '@/shared/utils/date-utils';
+import {
+  assertPeriod, BOOLEAN, dateArg, defineTool, enumOf, found, INTEGER, limitArg, matchCategories,
+  MAX_SCAN_ROWS, nothingFound, nullable, parameters, STRING, ToolLimitError,
+} from './shared';
+
+const MAX_GROUPS = 15;
+const TYPE_LABEL = { INCOME: 'Receita', EXPENSE: 'Despesa' } as const;
+type Type = keyof typeof TYPE_LABEL;
+
+const typesOf = (tipo: 'RECEITA' | 'DESPESA' | 'AMBOS' | null | undefined): Type[] =>
+  tipo === 'RECEITA' ? ['INCOME'] : tipo === 'DESPESA' ? ['EXPENSE'] : ['INCOME', 'EXPENSE'];
+
+const periodLabel = (from: string, to: string) => `${formatDateBR(from)} a ${formatDateBR(to)}`;
+const quoted = (names: string[]) => names.slice(0, 3).map((name) => `"${name}"`).join(', ') + (names.length > 3 ? '…' : '');
+const toCents = (value: number) => Math.round(value * 100);
+
+export const financialSummaryTool = defineTool({
+  name: 'resumo_financeiro',
+  description: 'Totais de receitas, despesas e resultado num período, agrupados por categoria, centro ou mês. Use para "quanto recebi", "quanto gastei", aluguéis recebidos, resultado do mês. REALIZADO = pago/recebido; PREVISTO = pendente.',
+  parameters: parameters({
+    de: { type: 'string', description: 'AAAA-MM-DD' },
+    ate: { type: 'string', description: 'AAAA-MM-DD' },
+    tipo: nullable(enumOf('RECEITA', 'DESPESA', 'AMBOS'), 'null = AMBOS'),
+    situacao: nullable(enumOf('REALIZADO', 'PREVISTO', 'TODOS'), 'null = TODOS'),
+    agrupar_por: nullable(enumOf('categoria', 'centro', 'mes'), 'null = categoria'),
+    categoria: nullable(STRING, 'Nome da categoria ou subcategoria, ex.: aluguel'),
+  }),
+  schema: z.object({
+    de: dateArg,
+    ate: dateArg,
+    tipo: z.enum(['RECEITA', 'DESPESA', 'AMBOS']).nullish(),
+    situacao: z.enum(['REALIZADO', 'PREVISTO', 'TODOS']).nullish(),
+    agrupar_por: z.enum(['categoria', 'centro', 'mes']).nullish(),
+    categoria: z.string().trim().min(2).max(60).nullish(),
+  }).strict(),
+  resources: ['financial-reports'],
+  progress: 'Consultando o financeiro',
+  async execute(args, { db, companyId, refs }) {
+    assertPeriod(args.de, args.ate);
+    const types = typesOf(args.tipo);
+    const status = args.situacao === 'REALIZADO' ? 'COMPLETED' : args.situacao === 'PREVISTO' ? 'PENDING' : undefined;
+    const groupBy = args.agrupar_por ?? 'categoria';
+    const match = args.categoria ? await matchCategories(db, companyId, args.categoria) : null;
+
+    const label = [
+      `Lançamentos de ${periodLabel(args.de, args.ate)} (data efetiva)`,
+      status === 'COMPLETED' ? 'realizados' : status === 'PENDING' ? 'previstos' : 'realizados e previstos',
+      match ? `categoria ${quoted(match.names)}` : '',
+    ].filter(Boolean).join(' · ');
+    const source = { module: 'Relatórios financeiros', label, href: '/dashboard/relatorios' };
+    if (args.categoria && !match) {
+      return nothingFound(source, 'Não há categoria nem subcategoria com o nome informado.');
+    }
+
+    const size = await db.transaction.count({
+      where: { company_id: companyId, deleted_at: null, effective_date: { gte: parseLocalDate(args.de), lte: parseLocalDate(args.ate) } },
+    });
+    if (size > MAX_SCAN_ROWS) throw new ToolLimitError();
+
+    const reports = new PrismaFinancialReportsRepository(db, companyId);
+    const results = await Promise.all(types.map((type) => reports.getGrouped(
+      {
+        startDate: args.de,
+        endDate: args.ate,
+        regime: 'caixa',
+        status,
+        type,
+        filters: match ? { [match.field]: match.ids } : {},
+      },
+      groupBy === 'centro' ? 'center' : groupBy === 'mes' ? 'day' : 'category',
+    )));
+
+    // Valores em centavos para a soma ser exata.
+    const groups = new Map<string, { key: string; label: string; INCOME: number; EXPENSE: number }>();
+    let count = 0;
+    results.forEach((result, index) => {
+      for (const group of result.groups) {
+        const month = group.key.slice(0, 7);
+        const key = groupBy === 'mes' ? month : group.key;
+        const name = groupBy === 'mes' ? `${month.slice(5)}/${month.slice(0, 4)}` : group.label;
+        const row = groups.get(key) ?? { key, label: name, INCOME: 0, EXPENSE: 0 };
+        row[types[index]] += toCents(group.total);
+        count += group.count;
+        groups.set(key, row);
+      }
+    });
+    if (!count) return nothingFound(source);
+
+    const sorted = [...groups.values()].sort((a, b) => (groupBy === 'mes'
+      ? a.key.localeCompare(b.key)
+      : (b.INCOME + b.EXPENSE) - (a.INCOME + a.EXPENSE) || a.label.localeCompare(b.label, 'pt-BR')));
+    const total = (type: Type) => sorted.reduce((sum, row) => sum + row[type], 0);
+    const both = types.length === 2;
+
+    const values = (row: { INCOME: number; EXPENSE: number }) => ({
+      ...(types.includes('INCOME') ? { receitas_formatado: formatBRL(row.INCOME / 100) } : {}),
+      ...(types.includes('EXPENSE') ? { despesas_formatado: formatBRL(row.EXPENSE / 100) } : {}),
+    });
+    const totals = { INCOME: total('INCOME'), EXPENSE: total('EXPENSE') };
+    const first = sorted.slice(0, MAX_GROUPS);
+    const others = sorted.slice(MAX_GROUPS);
+
+    const cells = (name: string, row: { INCOME: number; EXPENSE: number }) => ({
+      grupo: name,
+      receitas: row.INCOME / 100,
+      despesas: row.EXPENSE / 100,
+      resultado: (row.INCOME - row.EXPENSE) / 100,
+    });
+
+    return found({
+      source,
+      total: count,
+      truncated: others.length > 0,
+      rowCount: Math.min(sorted.length, MAX_GROUPS),
+      data: {
+        periodo: periodLabel(args.de, args.ate),
+        ...values(totals),
+        ...(both ? { resultado_formatado: formatBRL((totals.INCOME - totals.EXPENSE) / 100) } : {}),
+        ...(match ? { categorias_consideradas: match.names } : {}),
+        agrupado_por: groupBy,
+        grupos: [
+          ...first.map((row) => ({
+            // Centros costumam levar o nome do imóvel ou do dono: vão como referência.
+            grupo: groupBy === 'centro' && row.key !== 'none' ? refs.tag('center', row.key, row.label) : row.label,
+            ...values(row),
+          })),
+          ...(others.length ? [{
+            grupo: 'Outros',
+            ...values({
+              INCOME: others.reduce((sum, row) => sum + row.INCOME, 0),
+              EXPENSE: others.reduce((sum, row) => sum + row.EXPENSE, 0),
+            }),
+          }] : []),
+        ],
+      },
+      block: {
+        kind: 'table',
+        title: 'Resumo financeiro',
+        total: sorted.length,
+        truncated: sorted.length > 50,
+        columns: [
+          { key: 'grupo', label: groupBy === 'centro' ? 'Centro' : groupBy === 'mes' ? 'Mês' : 'Categoria', format: 'text' },
+          ...(types.includes('INCOME') ? [{ key: 'receitas', label: 'Receitas', format: 'currency' as const }] : []),
+          ...(types.includes('EXPENSE') ? [{ key: 'despesas', label: 'Despesas', format: 'currency' as const }] : []),
+          ...(both ? [{ key: 'resultado', label: 'Resultado', format: 'currency' as const }] : []),
+        ],
+        rows: [
+          ...sorted.slice(0, 50).map((row) => ({ id: row.key, cells: cells(row.label, row) })),
+          { id: 'total', cells: cells('Total', totals) },
+        ],
+      },
+    });
+  },
+});
+
+export const transactionListTool = defineTool({
+  name: 'listar_lancamentos',
+  description: 'Lista lançamentos financeiros de um período, um a um, com valor, data, categoria e situação. Use quando pedirem os lançamentos em si, contas a pagar ou a receber, ou o que está vencido.',
+  parameters: parameters({
+    de: { type: 'string', description: 'AAAA-MM-DD' },
+    ate: { type: 'string', description: 'AAAA-MM-DD' },
+    tipo: nullable(enumOf('RECEITA', 'DESPESA', 'AMBOS'), 'null = AMBOS'),
+    situacao: nullable(enumOf('PENDENTE', 'PAGO', 'TODOS'), 'null = TODOS'),
+    somente_vencidos: nullable(BOOLEAN, 'true = só pendentes com data efetiva anterior a hoje'),
+    texto: nullable(STRING, 'Busca na descrição (mínimo 3 letras)'),
+    categoria: nullable(STRING, 'Nome da categoria ou subcategoria'),
+    limite: nullable(INTEGER, 'De 1 a 50 (null = 20)'),
+  }),
+  schema: z.object({
+    de: dateArg,
+    ate: dateArg,
+    tipo: z.enum(['RECEITA', 'DESPESA', 'AMBOS']).nullish(),
+    situacao: z.enum(['PENDENTE', 'PAGO', 'TODOS']).nullish(),
+    somente_vencidos: z.boolean().nullish(),
+    texto: z.string().trim().min(3).max(60).nullish(),
+    categoria: z.string().trim().min(2).max(60).nullish(),
+    limite: limitArg,
+  }).strict(),
+  resources: ['financial-transactions'],
+  progress: 'Consultando lançamentos',
+  async execute(args, { db, companyId, today }) {
+    assertPeriod(args.de, args.ate);
+    const types = typesOf(args.tipo);
+    const match = args.categoria ? await matchCategories(db, companyId, args.categoria) : null;
+    const overdueOnly = args.somente_vencidos === true;
+    const status = overdueOnly || args.situacao === 'PENDENTE' ? 'PENDING' : args.situacao === 'PAGO' ? 'COMPLETED' : undefined;
+
+    const label = [
+      `Lançamentos de ${periodLabel(args.de, args.ate)} (data efetiva)`,
+      overdueOnly ? 'vencidos' : status === 'PENDING' ? 'pendentes' : status === 'COMPLETED' ? 'pagos' : '',
+      types.length === 1 ? `${TYPE_LABEL[types[0]].toLowerCase()}s` : '',
+      match ? `categoria ${quoted(match.names)}` : '',
+      args.texto ? `com "${args.texto}" na descrição` : '',
+    ].filter(Boolean).join(' · ');
+    const source = { module: 'Lançamentos', label, href: '/dashboard/lancamentos' };
+    if (args.categoria && !match) {
+      return nothingFound(source, 'Não há categoria nem subcategoria com o nome informado.');
+    }
+
+    const where: Prisma.TransactionWhereInput = {
+      company_id: companyId,
+      deleted_at: null,
+      NOT: { is_transfer: true },
+      effective_date: {
+        gte: parseLocalDate(args.de),
+        lte: parseLocalDate(args.ate),
+        ...(overdueOnly ? { lt: today } : {}),
+      },
+      ...(status ? { status } : {}),
+      ...(overdueOnly ? { canceled_at: null } : {}),
+      ...(types.length === 1 ? { category: { type: types[0] } } : {}),
+      ...(match ? { [match.field]: { in: match.ids } } : {}),
+      ...(args.texto ? { description: { contains: args.texto, mode: 'insensitive' } } : {}),
+    };
+
+    const [total, sums, rows] = await Promise.all([
+      db.transaction.count({ where }),
+      Promise.all(types.map((type) => db.transaction.aggregate({
+        where: { ...where, category: { type } },
+        _sum: { amount: true },
+      }))),
+      db.transaction.findMany({
+        where,
+        orderBy: [{ effective_date: overdueOnly ? 'asc' : 'desc' }, { id: 'asc' }],
+        take: args.limite,
+        select: {
+          id: true, effective_date: true, amount: true, status: true, description: true,
+          category: { select: { name: true, type: true } },
+        },
+      }),
+    ]);
+    if (!total) return nothingFound(source);
+
+    const situation = (row: (typeof rows)[number]) => (row.status === 'COMPLETED' ? 'Pago'
+      : row.effective_date < today ? 'Vencido' : 'Pendente');
+
+    return found({
+      source,
+      total,
+      truncated: total > rows.length,
+      rowCount: rows.length,
+      data: {
+        periodo: periodLabel(args.de, args.ate),
+        ...Object.fromEntries(types.map((type, index) => [
+          `soma_${type === 'INCOME' ? 'receitas' : 'despesas'}_formatado`,
+          formatBRL(Number(sums[index]._sum.amount ?? 0)),
+        ])),
+        itens: rows.map((row) => ({
+          data: formatDateBR(row.effective_date),
+          valor_formatado: formatBRL(Number(row.amount)),
+          tipo: row.category ? TYPE_LABEL[row.category.type] : 'Sem categoria',
+          categoria: row.category?.name ?? null,
+          situacao: situation(row),
+        })),
+      },
+      block: {
+        kind: 'table',
+        title: 'Lançamentos',
+        total,
+        truncated: total > rows.length,
+        columns: [
+          { key: 'data', label: 'Data', format: 'date' },
+          { key: 'descricao', label: 'Descrição', format: 'text' },
+          { key: 'categoria', label: 'Categoria', format: 'text' },
+          { key: 'valor', label: 'Valor', format: 'currency' },
+          { key: 'situacao', label: 'Situação', format: 'text' },
+        ],
+        rows: rows.map((row) => ({
+          id: row.id,
+          cells: {
+            data: isoDate(row.effective_date),
+            descricao: row.description,
+            categoria: row.category?.name ?? null,
+            valor: Number(row.amount),
+            situacao: situation(row),
+          },
+        })),
+      },
+    });
+  },
+});

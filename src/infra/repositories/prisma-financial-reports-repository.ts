@@ -178,6 +178,13 @@ function buildGroups(transactions: RawTransaction[], groupBy: ReportGroupBy | Df
 
 export class PrismaFinancialReportsRepository implements FinancialReportsRepository {
   /**
+   * @param db permite usar o client somente leitura do assistente de IA.
+   * @param companyId quando informado, entra explícito no `where` (além da
+   *   injeção automática de tenant).
+   */
+  constructor(private readonly db: typeof prisma = prisma, private readonly companyId?: string) {}
+
+  /**
    * Monta o where-base dos relatórios: soft delete, exclusão de
    * transferências, período na data do regime (caixa = effective_date,
    * competencia = event_date), status, tipo (via category.type) e os
@@ -190,6 +197,7 @@ export class PrismaFinancialReportsRepository implements FinancialReportsReposit
     const end = parseLocalDate(params.endDate);
 
     const where: Record<string, unknown> = {
+      ...(this.companyId ? { company_id: this.companyId } : {}),
       deleted_at: null,
       NOT: { is_transfer: true },
       [dateField]: { gte: start, lte: end },
@@ -239,7 +247,7 @@ export class PrismaFinancialReportsRepository implements FinancialReportsReposit
 
     const sumByType = async (type: 'INCOME' | 'EXPENSE'): Promise<number> => {
       const category = (previousWhere.category as Record<string, unknown>) ?? {};
-      const result = await prisma.transaction.aggregate({
+      const result = await this.db.transaction.aggregate({
         where: { ...previousWhere, category: { ...category, type } },
         _sum: { amount: true },
       });
@@ -253,7 +261,7 @@ export class PrismaFinancialReportsRepository implements FinancialReportsReposit
   async getGrouped(params: ReportParams, groupBy: ReportGroupBy): Promise<GroupedReportResult> {
     const { where, dateField } = this.buildBaseWhere(params);
 
-    const transactions = await prisma.transaction.findMany({ where, include: INCLUDE_CONFIG });
+    const transactions = await this.db.transaction.findMany({ where, include: INCLUDE_CONFIG });
 
     const groups = buildGroups(transactions as RawTransaction[], groupBy, dateField);
     const totalGeral = groups.reduce((sum, g) => sum + g.total, 0);
@@ -270,7 +278,7 @@ export class PrismaFinancialReportsRepository implements FinancialReportsReposit
   async getExtrato(params: ReportParams): Promise<ExtratoResult> {
     const { where, dateField, start } = this.buildBaseWhere(params);
 
-    const transactions = await prisma.transaction.findMany({
+    const transactions = await this.db.transaction.findMany({
       where,
       include: INCLUDE_CONFIG,
       orderBy: [{ [dateField]: 'asc' }, { statement_order: { sort: 'asc', nulls: 'first' } }, { created_at: 'asc' }, { id: 'asc' }],
@@ -313,7 +321,7 @@ export class PrismaFinancialReportsRepository implements FinancialReportsReposit
     const effectiveParams: ReportParams = { ...params, type: undefined };
     const { where, dateField, start } = this.buildBaseWhere(effectiveParams);
 
-    const transactions = (await prisma.transaction.findMany({ where, include: INCLUDE_CONFIG })) as RawTransaction[];
+    const transactions = (await this.db.transaction.findMany({ where, include: INCLUDE_CONFIG })) as RawTransaction[];
 
     const receitas = transactions.filter((t) => t.category?.type === 'INCOME');
     const despesas = transactions.filter((t) => t.category?.type === 'EXPENSE');
@@ -359,7 +367,7 @@ export class PrismaFinancialReportsRepository implements FinancialReportsReposit
   async getDemonstrativo(params: ReportParams, groupBy: DfcGroupBy = 'day'): Promise<DemonstrativoResult> {
     const { where, dateField } = this.buildBaseWhere({ ...params, type: undefined });
 
-    const transactions = (await prisma.transaction.findMany({
+    const transactions = (await this.db.transaction.findMany({
       where,
       // Seleciona apenas os campos usados pelo DFC. Algumas bases ainda não
       // receberam Transaction.statement_order; o select implícito do Prisma

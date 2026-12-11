@@ -1,0 +1,35 @@
+/**
+ * Preços da DeepSeek em US$ por 1 milhão de tokens — ESTIMATIVA para controle
+ * interno; a cobrança real está no painel do provedor. Conferidos em
+ * https://api-docs.deepseek.com/quick_start/pricing na data abaixo.
+ *
+ * Pico: 01h–04h e 06h–10h UTC, de segunda a sexta (fora feriados chineses, que
+ * não são considerados aqui — a estimativa fica um pouco acima nesses dias).
+ *
+ * Camada: infra.
+ */
+import type { LlmUsage } from '@/core/ai/llm-client';
+
+export const PRICES_CHECKED_AT = '2026-12-11';
+
+interface Price { hit: number; miss: number; output: number }
+
+const PEAK_PRICES: Record<'flash' | 'pro', Price> = {
+  flash: { hit: 0.006, miss: 0.3, output: 1.2 },
+  pro: { hit: 0.044, miss: 1.32, output: 3.96 },
+};
+
+export function isPeakHour(at: Date): boolean {
+  const day = at.getUTCDay();
+  const hour = at.getUTCHours();
+  return day >= 1 && day <= 5 && ((hour >= 1 && hour < 4) || (hour >= 6 && hour < 10));
+}
+
+/** Custo em milionésimos de dólar (tokens × US$ por milhão). */
+export function costMicros(usage: LlmUsage, model: string, at: Date): number {
+  const price = PEAK_PRICES[model.includes('pro') ? 'pro' : 'flash'];
+  const factor = isPeakHour(at) ? 1 : 0.5;
+  return Math.ceil(
+    (usage.cacheHitTokens * price.hit + usage.cacheMissTokens * price.miss + usage.outputTokens * price.output) * factor,
+  );
+}

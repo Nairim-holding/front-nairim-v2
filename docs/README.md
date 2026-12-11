@@ -51,6 +51,7 @@ Cada pasta de módulo tem: `_index.md` (sumário), `domain.md`, `actions.md`, `q
 
 ## Plataforma (transversal)
 - [Autenticação e sessão](plataforma/autenticacao/_index.md)
+- [Assistente de IA (chat de dados)](plataforma/assistente-ia/_index.md)
 - [Vitrine pública de imóveis](plataforma/vitrine-publica/_index.md)
 - [Interface e navegação (menu, avisos, tema)](plataforma/interface/_index.md)
 - [Segurança](plataforma/seguranca/_index.md) · [revisão 07/09/2026](plataforma/seguranca/revisao-2026-09-07.md) · [revisão 25/10/2026](plataforma/seguranca/revisao-2026-10-25.md)

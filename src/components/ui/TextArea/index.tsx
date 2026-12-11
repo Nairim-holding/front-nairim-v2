@@ -1,7 +1,7 @@
 // src/components/Ui/TextArea/index.tsx
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useImperativeHandle, useRef } from 'react';
 
 export interface TextAreaProps {
   id: string;
@@ -18,6 +18,11 @@ export interface TextAreaProps {
   className?: string;
   maxLength?: number;
   autoFocus?: boolean; // Nova propriedade para auto-focus
+  /** Rótulo só para leitores de tela. */
+  labelHidden?: boolean;
+  hideCounter?: boolean;
+  onKeyDown?: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
+  inputRef?: React.Ref<HTMLTextAreaElement>;
 }
 
 export default function TextArea({
@@ -35,10 +40,14 @@ export default function TextArea({
   className = '',
   maxLength,
   autoFocus = false, // Nova propriedade
+  labelHidden = false,
+  hideCounter = false,
+  inputRef,
   ...props
 }: TextAreaProps) {
   const [currentLength, setCurrentLength] = useState(value.length);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  useImperativeHandle(inputRef, () => textareaRef.current!, []);
 
   // Efeito para auto-focus
   useEffect(() => {
@@ -64,7 +73,7 @@ export default function TextArea({
 
   return (
     <div className="flex flex-col w-full">
-      <label htmlFor={id} className="flex items-center gap-2 mb-2">
+      <label htmlFor={id} className={labelHidden ? 'sr-only' : 'flex items-center gap-2 mb-2'}>
         {svg && <span className="text-content-muted">{svg}</span>}
         <span className="text-[14px] font-medium text-content-secondary">
           {label}
@@ -91,7 +100,7 @@ export default function TextArea({
             placeholder:text-content-placeholder
             resize-none focus:outline-none
             transition-all duration-200
-            pr-20
+            ${maxLength && !hideCounter ? 'pr-20' : ''}
             ${disabled 
               ? 'bg-surface-muted border-ui-border cursor-not-allowed text-content-muted' 
               : 'bg-surface border-ui-border hover:border-content-placeholder focus:border-brand focus:ring-2 focus:ring-brand focus:ring-opacity-30'
@@ -103,7 +112,7 @@ export default function TextArea({
         />
         
         {/* Contador de caracteres dentro do textarea */}
-        {maxLength && (
+        {maxLength && !hideCounter && (
           <div className="absolute bottom-3 right-3 flex items-center gap-1">
             <span className={`
               text-[14px] font-medium

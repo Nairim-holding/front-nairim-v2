@@ -312,3 +312,22 @@ input[type="number"]::-webkit-inner-spin-button {
   opacity: 0.15;
   border-radius: 0.75rem;
 }
+
+/* ─── Assistente de IA ─────────────────────────────────────────────────────── */
+/* Sem camada, para vencer os utilitários do Tailwind. */
+body[data-ai-chat='on'] [data-dashboard-main] {
+  padding-bottom: 5rem;
+}
+
+/* Com o Resumo lateral de Lançamentos aberto, o botão sai da frente dele. */
+@media (min-width: 640px) {
+  body[data-summary-panel='open'] [data-ai-launcher] {
+    right: 21.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ai-panel] {
+    animation: none;
+  }
+}

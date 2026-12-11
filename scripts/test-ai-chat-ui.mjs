@@ -1,0 +1,284 @@
+/**
+ * Interface do assistente de IA com os componentes REAIS e respostas simuladas
+ * (sem banco, sem DeepSeek): desktop, celular e modo escuro.
+ *
+ * Precisa de `npm run build` antes (usa o CSS gerado). Capturas de tela:
+ * AI_CHAT_UI_SCREENSHOTS=<pasta> node scripts/test-ai-chat-ui.mjs
+ */
+import { mkdtempSync, writeFileSync, readFileSync, readdirSync, rmSync, realpathSync, mkdirSync } from 'node:fs';
+import { join, resolve, dirname, basename } from 'node:path';
+import { createServer } from 'vite';
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+
+const root = realpathSync(process.cwd());
+const fixture = mkdtempSync(join(root, '.ai-chat-ui-'));
+const shots = process.env.AI_CHAT_UI_SCREENSHOTS ? resolve(process.env.AI_CHAT_UI_SCREENSHOTS) : null;
+let server; let browser;
+
+try {
+  writeFileSync(join(fixture, 'mocks.tsx'), `
+    const state = (window.__state ??= { enabled: false, calls: [], messages: [], failures: 0 });
+    export const useAuth = () => ({ user: { id: 'user', company_id: 'company' } });
+    export const useMessageContext = () => ({ showMessage: (text) => state.messages.push(text) });
+    export const getAiChatStatusAction = async () => ({ ok: true, data: { visible: true } });
+    export const getAiChatBootstrapAction = async () => ({ ok: true, data: {
+      enabled: state.enabled, isAdmin: true, companyName: 'Imobiliária Exemplo', limit: null,
+      suggestions: ['Quais contratos vencem nos próximos 30 dias?', 'Quais aluguéis estão em atraso?'],
+    } });
+    export const acceptAiTermsAction = async () => { state.enabled = true; return { ok: true, data: null }; };
+    export const disableAiAssistantAction = async () => { state.enabled = false; return { ok: true, data: null }; };
+    export const deleteMyAiConversationsAction = async () => ({ ok: true, data: { deleted: 1 } });
+
+    const source = { module: 'Locações', label: 'Contratos de locação: não cancelados', href: '/dashboard/locacoes' };
+    const block = { kind: 'table', id: 'call-1', title: 'Contratos de locação', total: 3, truncated: true, source,
+      columns: [
+        { key: 'contrato', label: 'Contrato', format: 'text' }, { key: 'imovel', label: 'Imóvel', format: 'text' },
+        { key: 'inquilino', label: 'Inquilino', format: 'text' }, { key: 'aluguel', label: 'Aluguel', format: 'currency' },
+        { key: 'termino', label: 'Término', format: 'date' },
+      ],
+      rows: [{ id: 'l1', href: '/dashboard/locacoes/visualizar/l1', cells: { contrato: '001/2024', imovel: 'Apartamento Jardim das Acácias', inquilino: 'Joao Inquilino', aluguel: 2600, termino: '2026-12-31' } }],
+    };
+    const answer = 'Há **3 contratos**. O primeiro termina em 31/12/2026.\\n\\n- Aluguel de R$ 2.600,00\\n- Veja em [Locações](/dashboard/locacoes)\\n\\n![x](https://atacante.invalid/a.png) [fora](https://atacante.invalid)';
+    const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+    window.fetch = async (url, init) => {
+      const body = JSON.parse(init.body);
+      state.calls.push(body);
+      const question = body.message;
+      if (question.includes('cota')) {
+        return Response.json({ error: { code: 'QUOTA_EXCEEDED', message: 'Você atingiu o limite de 40 perguntas por hoje.', retryable: false, resetAt: '2027-01-01T03:00:00.000Z' } }, { status: 429 });
+      }
+      const stream = new ReadableStream({
+        async start(controller) {
+          const send = (event) => controller.enqueue(new TextEncoder().encode('event: ' + event.type + '\\ndata: ' + JSON.stringify(event) + '\\n\\n'));
+          init.signal.addEventListener('abort', () => { try { controller.error(new DOMException('abort', 'AbortError')); } catch {} });
+          try {
+            send({ type: 'meta', conversationId: '00000000-0000-4000-8000-000000000001', messageId: 'm', maskedInput: question.includes('CPF') ? ['CPF'] : [] });
+            send({ type: 'status', phase: 'tool', toolLabel: 'Consultando locações' });
+            await wait(question.includes('lenta') ? 60000 : 150);
+            if (question.includes('falha') && state.failures++ === 0) {
+              send({ type: 'error', code: 'PROVIDER_UNAVAILABLE', message: 'O assistente está indisponível agora. Nenhum dado foi alterado.', retryable: true });
+            } else if (question.includes('nada')) {
+              send({ type: 'delta', text: 'Não encontrei registros.' });
+              send({ type: 'final', answerKind: 'NOT_FOUND', grounding: 'NOT_APPLICABLE', sources: [source], text: 'Não encontrei registros.' });
+            } else {
+              send({ type: 'data', block });
+              send({ type: 'status', phase: 'writing' });
+              for (const part of answer.match(/.{1,20}/gs)) { send({ type: 'delta', text: part }); await wait(5); }
+              send({ type: 'final', answerKind: 'ANSWER', grounding: question.includes('incerta') ? 'UNVERIFIED' : 'VERIFIED', sources: [source], text: answer });
+            }
+            controller.close();
+          } catch {}
+        },
+      });
+      return new Response(stream, { headers: { 'Content-Type': 'text/event-stream' } });
+    };
+  `);
+  writeFileSync(join(fixture, 'link.tsx'), `export default function Link(props) { return <a {...props} onClick={(event) => { event.preventDefault(); props.onClick?.(event); }} />; }`);
+  writeFileSync(join(fixture, 'dynamic.tsx'), `
+    import React from 'react';
+    export default function dynamic(loader) {
+      const Component = React.lazy(loader);
+      return (props) => <React.Suspense fallback={null}><Component {...props} /></React.Suspense>;
+    }
+  `);
+  writeFileSync(join(fixture, 'main.tsx'), `
+    import React from 'react';
+    import { createRoot } from 'react-dom/client';
+    import './mocks';
+    import ChatLauncher from '@/components/chat/ChatLauncher';
+    createRoot(document.getElementById('root')).render(
+      <div className="min-h-screen bg-page text-content">
+        <main data-dashboard-main className="p-6">
+          <h1 className="text-xl font-semibold">Locações</h1>
+          <button type="button">Ação da página</button>
+        </main>
+        <ChatLauncher />
+      </div>
+    );
+  `);
+
+  const findCss = (directory) => readdirSync(directory, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory()
+    ? findCss(join(directory, entry.name))
+    : entry.name.endsWith('.css') ? [join(directory, entry.name)] : []));
+  const css = findCss(join(root, '.next', 'static')).map((file) => readFileSync(file, 'utf8')).join('\n');
+  assert.ok(css.includes('data-ai-launcher'), 'CSS do build sem as regras do assistente: rode npm run build.');
+  writeFileSync(join(fixture, 'style.css'), css);
+  writeFileSync(join(fixture, 'index.html'), '<html lang="pt-BR"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/style.css"/></head><body><div id="root"></div><script type="module" src="/main.tsx"></script></body></html>');
+
+  const mocked = (find, file) => ({ find, replacement: join(fixture, file) });
+  server = await createServer({
+    configFile: false,
+    root: fixture,
+    esbuild: { jsx: 'automatic' },
+    logLevel: 'error',
+    resolve: {
+      alias: [
+        mocked(/^@\/contexts$/, 'mocks.tsx'),
+        mocked(/^@\/server\/actions\/ai-chat$/, 'mocks.tsx'),
+        mocked(/^next\/link$/, 'link.tsx'),
+        mocked(/^next\/dynamic$/, 'dynamic.tsx'),
+        { find: '@', replacement: join(root, 'src') },
+      ],
+    },
+    server: { host: '127.0.0.1', port: 0, fs: { allow: [root] } },
+  });
+  await server.listen();
+  if (shots) mkdirSync(shots, { recursive: true });
+
+  browser = await chromium.launch({ headless: true });
+  const errors = [];
+  const external = [];
+  const open = async (viewport) => {
+    const page = await browser.newPage({ viewport, timezoneId: 'America/Sao_Paulo' });
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+    page.on('request', (request) => { if (!request.url().startsWith('http://127.0.0.1')) external.push(request.url()); });
+    await page.goto('http://127.0.0.1:' + server.httpServer.address().port);
+    return page;
+  };
+  const shot = async (page, name) => { if (shots) { await page.waitForTimeout(350); await page.screenshot({ path: join(shots, name + '.png') }); } };
+
+  // ─── Desktop ───────────────────────────────────────────────────────────────
+  const page = await open({ width: 1280, height: 800 });
+  const launcher = page.getByRole('button', { name: 'Abrir assistente de dados' });
+  await launcher.waitFor();
+  assert.equal(await launcher.getAttribute('aria-expanded'), 'false');
+  assert.equal(await page.evaluate(() => document.body.dataset.aiChat), 'on');
+  await launcher.click();
+
+  const dialog = page.getByRole('dialog', { name: 'Assistente de dados' });
+  await dialog.waitFor();
+  assert.equal(await dialog.getAttribute('aria-modal'), 'false');
+
+  // Opt-in
+  const enable = dialog.getByRole('button', { name: 'Habilitar assistente' });
+  await enable.waitFor();
+  assert.equal(await enable.isDisabled(), true);
+  await shot(page, '01-termos');
+  await dialog.getByRole('checkbox').check();
+  await enable.click();
+
+  // Vazio com sugestões e foco no campo
+  const input = dialog.getByLabel('Mensagem para o assistente');
+  await dialog.getByRole('button', { name: 'Quais aluguéis estão em atraso?' }).waitFor();
+  await page.waitForFunction(() => document.activeElement?.id === 'ai-chat-input');
+  await shot(page, '02-vazio');
+
+  // Teclado
+  await input.fill('primeira linha');
+  await input.press('Shift+Enter');
+  assert.match(await input.inputValue(), /\n/);
+  assert.equal(await page.evaluate(() => window.__state.calls.length), 0);
+
+  // Resposta com tabela, fonte e texto seguro
+  await input.fill('Quais contratos vencem? CPF 529.982.247-25');
+  await input.press('Enter');
+  await dialog.getByText('Consultando locações…').first().waitFor();
+  await dialog.getByRole('cell', { name: 'R$ 2.600,00' }).waitFor();
+  await dialog.getByText('3 contratos', { exact: true }).waitFor();
+  await dialog.getByText('Removido antes do envio: CPF.').waitFor();
+  await dialog.getByRole('cell', { name: '31/12/2026' }).waitFor();
+  await dialog.getByText(/Fonte: Locações/).waitFor();
+  assert.equal(await dialog.locator('img').count(), 0, 'Imagem do modelo não pode ser renderizada');
+  const hrefs = await dialog.locator('a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+  assert.ok(hrefs.length >= 3 && hrefs.every((href) => href.startsWith('/dashboard')), 'Só links internos: ' + hrefs);
+  assert.equal(await dialog.locator('caption').count(), 1);
+  await shot(page, '03-resposta');
+
+  // Não encontrado e não verificado
+  await input.fill('nada');
+  await input.press('Enter');
+  await dialog.getByText('Nenhum registro encontrado.').waitFor();
+  await input.fill('incerta');
+  await input.press('Enter');
+  await dialog.getByText('Confira os valores na tabela.').waitFor();
+
+  // Erro e nova tentativa com a mesma identificação
+  await input.fill('falha');
+  await input.press('Enter');
+  await dialog.getByRole('button', { name: 'Tentar de novo' }).click();
+  await page.waitForFunction(() => window.__state.calls.filter((call) => call.message === 'falha').length === 2);
+  const retried = await page.evaluate(() => window.__state.calls.filter((call) => call.message === 'falha').map((call) => call.clientMessageId));
+  assert.equal(retried[0], retried[1]);
+  await dialog.getByRole('button', { name: 'Enviar pergunta' }).waitFor();
+
+  // Interromper
+  await input.fill('pergunta lenta');
+  await input.press('Enter');
+  await dialog.getByRole('button', { name: 'Parar a resposta' }).click();
+  await dialog.getByText('Resposta interrompida.').first().waitFor();
+
+  // Esc fecha, devolve o foco e a conversa continua ao reabrir
+  await input.press('Escape');
+  await dialog.waitFor({ state: 'detached' });
+  await page.waitForFunction(() => document.activeElement?.hasAttribute('data-ai-launcher'));
+  await launcher.click();
+  await dialog.getByText('Nenhum registro encontrado.').waitFor();
+
+  // Limite
+  await input.fill('cota');
+  await input.press('Enter');
+  await dialog.getByText(/Libera em/).waitFor();
+  assert.equal(await input.isDisabled(), true);
+  await dialog.getByText('Pergunta não enviada.').waitFor();
+  assert.equal(await dialog.getByText(/limite de 40 perguntas/).locator('visible=true').count(), 2, 'Faixa e anúncio, sem bolha repetida');
+  await shot(page, '04-limite');
+
+  // Modo escuro
+  await page.evaluate(() => document.body.classList.add('dark'));
+  const background = await dialog.evaluate((element) => getComputedStyle(element).backgroundColor);
+  assert.notEqual(background, 'rgb(255, 255, 255)', 'O painel deve seguir o modo escuro');
+  await shot(page, '05-escuro');
+  await page.evaluate(() => document.body.classList.remove('dark'));
+
+  // Apagar conversas
+  await dialog.getByRole('button', { name: 'Apagar minhas conversas' }).click();
+  await page.getByRole('button', { name: 'Confirmar' }).click();
+  await page.waitForFunction(() => window.__state.messages.includes('Conversas apagadas.'));
+  await dialog.getByText('Pergunte sobre imóveis, locações e financeiro').waitFor();
+
+  // O Resumo lateral de Lançamentos empurra o botão
+  await page.evaluate(() => { document.body.dataset.summaryPanel = 'open'; });
+  assert.equal(await page.locator('[data-ai-launcher]').evaluate((element) => getComputedStyle(element).right), '344px');
+
+  // ─── Celular ───────────────────────────────────────────────────────────────
+  const phone = await open({ width: 390, height: 844 });
+  await phone.evaluate(() => { window.__state.enabled = true; });
+  await phone.getByRole('button', { name: 'Abrir assistente de dados' }).click();
+  const sheet = phone.getByRole('dialog', { name: 'Assistente de dados' });
+  await sheet.waitFor();
+  assert.equal(await sheet.getAttribute('aria-modal'), 'true');
+  const field = sheet.getByLabel('Mensagem para o assistente');
+  await field.fill('Quais contratos vencem?');
+  await field.press('Enter');
+  await sheet.getByRole('cell', { name: 'R$ 2.600,00' }).waitFor();
+  await sheet.getByText('3 contratos', { exact: true }).waitFor();
+  const box = await sheet.boundingBox();
+  assert.ok(box.width === 390 && Math.abs(box.height - 844) <= 1, 'Tela cheia no celular: ' + JSON.stringify(box));
+  const fieldBox = await field.boundingBox();
+  assert.ok(fieldBox.y > 600 && fieldBox.y + fieldBox.height <= 844, 'Campo fixo embaixo');
+  assert.equal(await phone.locator('[data-ai-launcher]').isVisible(), false);
+  assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+  assert.equal(await phone.evaluate(() => document.body.style.overflow), 'hidden');
+  // Foco preso no painel
+  for (let step = 0; step < 25; step++) {
+    await phone.keyboard.press('Tab');
+    assert.equal(await phone.evaluate(() => !!document.activeElement.closest('[data-ai-panel]')), true, 'Foco saiu do painel');
+  }
+  await shot(phone, '06-celular');
+  await sheet.getByRole('button', { name: 'Fechar assistente' }).click();
+  await phone.waitForFunction(() => document.activeElement?.hasAttribute('data-ai-launcher'));
+  assert.equal(await phone.evaluate(() => document.body.style.overflow), '');
+
+  assert.deepEqual(external, [], 'Nenhuma requisição para fora');
+  assert.deepEqual(errors.filter((message) => !message.includes('429')), [], 'Sem erros no navegador');
+  console.log('UI do assistente aprovada: opt-in, teclado, tabela e fonte, não encontrado, erro, parar, limite, modo escuro e celular.');
+} finally {
+  if (browser) await browser.close();
+  if (server) await server.close();
+  const target = realpathSync(fixture);
+  if (dirname(target) !== root || !basename(target).startsWith('.ai-chat-ui-')) throw new Error('Diretório de teste fora do projeto; limpeza cancelada.');
+  rmSync(target, { recursive: true, force: true });
+}

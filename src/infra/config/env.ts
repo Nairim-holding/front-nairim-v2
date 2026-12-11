@@ -48,4 +48,28 @@ export const env = {
   // Rate limiting de login.
   RATE_LIMIT_WINDOW_MS: Number(process.env.RATE_LIMIT_WINDOW_MS ?? 5 * 60 * 1000),
   RATE_LIMIT_MAX_REQUESTS: Number(process.env.RATE_LIMIT_MAX_REQUESTS ?? 10000),
+
+  // Assistente de IA (DeepSeek). Opcional: sem a configuração completa o chat
+  // não aparece e o resto do sistema funciona normalmente. Só no servidor.
+  AI_CHAT_ENABLED: process.env.AI_CHAT_ENABLED === 'true',
+  DEEPSEEK_API_KEY: process.env.DEEPSEEK_API_KEY ?? '',
+  DEEPSEEK_BASE_URL: process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com',
+  DEEPSEEK_MODEL: process.env.DEEPSEEK_MODEL || 'deepseek-flash',
+  // Conexão com o role somente leitura (scripts/ai-readonly-role.sql).
+  AI_DATABASE_URL: process.env.AI_DATABASE_URL ?? '',
+  // Segredo do HMAC enviado à DeepSeek como `user_id` (isola o cache por empresa).
+  AI_CACHE_KEY_SECRET: process.env.AI_CACHE_KEY_SECRET ?? '',
 } as const;
+
+let warnedAboutAiConfig = false;
+
+/** O chat só liga com a flag e todas as variáveis preenchidas. */
+export function isAiChatConfigured(): boolean {
+  if (!env.AI_CHAT_ENABLED) return false;
+  const missing = (['DEEPSEEK_API_KEY', 'AI_DATABASE_URL', 'AI_CACHE_KEY_SECRET'] as const).filter((key) => !env[key]);
+  if (missing.length && !warnedAboutAiConfig) {
+    warnedAboutAiConfig = true;
+    console.warn(`[ai-chat] desligado: faltam as variáveis ${missing.join(', ')}.`);
+  }
+  return missing.length === 0;
+}

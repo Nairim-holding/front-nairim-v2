@@ -33,6 +33,7 @@ export const MODEL_LABELS: Record<string, string> = {
   Holiday: 'Feriado',
   IptuAuditSettings: 'Configuração da auditoria do IPTU',
   RoiSettings: 'Configuração do ROI por imóvel',
+  AiSettings: 'Configuração do assistente de IA',
   Address: 'Endereço',
   AgencyAddress: 'Endereço da imobiliária',
   OwnerAddress: 'Endereço do proprietário',
@@ -93,6 +94,15 @@ export function prettifyFieldName(field: string): string {
  * traduzidos para exibição em auditoria.
  */
 export const FIELD_LABELS_PT: Record<string, string> = {
+  // Assistente de IA
+  enabled: 'Habilitado',
+  terms_version: 'Versão dos termos',
+  terms_accepted_at: 'Termos aceitos em',
+  terms_accepted_by: 'Termos aceitos por',
+  daily_messages_per_user: 'Perguntas por dia por usuário',
+  daily_tokens_per_user: 'Tokens por dia por usuário',
+  monthly_cost_cap_micros: 'Teto mensal (milionésimos de dólar)',
+  retention_days: 'Retenção das conversas (dias)',
   // Operações de transferência e novos cadastros
   column_order: 'Ordem das colunas',
   column_widths: 'Largura das colunas',
