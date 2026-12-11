@@ -14,10 +14,12 @@ import type { LlmToolDefinition } from '@/core/ai/llm-client';
 import type { ToolOutcome, ToolRunner } from '@/core/ai/ports';
 import type { ExtendedPrisma } from '@/infra/database/prisma';
 import { getCurrentCompanyId, runWithTenant } from '@/infra/database/tenant-context';
+import { calculatorTool } from './tools/calculator';
 import { directoryTool } from './tools/directory';
 import { financialSummaryTool, transactionListTool } from './tools/financial';
 import { leaseListTool, overdueRentTool } from './tools/leases';
 import { portfolioTool } from './tools/portfolio';
+import { portfolioValueTool, propertyDetailTool, propertyListTool } from './tools/properties';
 import { ToolInputError, ToolLimitError, type ChatTool } from './tools/shared';
 
 /** Ordem fixa: faz parte do prefixo que o cache do provedor reaproveita. */
@@ -28,6 +30,10 @@ export const CHAT_TOOLS: readonly ChatTool[] = [
   financialSummaryTool,
   transactionListTool,
   directoryTool,
+  propertyListTool,
+  portfolioValueTool,
+  propertyDetailTool,
+  calculatorTool,
 ];
 
 const MODULE_LABELS: Record<string, string> = {
@@ -61,12 +67,15 @@ export function toDefinition(tool: ChatTool): LlmToolDefinition {
 
 export function createToolRunner(options: ToolRunnerOptions): ToolRunner {
   const resources = [...new Set(CHAT_TOOLS.flatMap((tool) => tool.resources))];
+  // Ferramenta sem recurso (cálculo) só vale para quem pode consultar algum módulo.
+  const canQuery = (can: ViewAccess) => CHAT_TOOLS.some((tool) => tool.resources.some(can));
+  const visible = (tool: ChatTool) => (tool.resources.length ? tool.resources.some(options.access) : canQuery(options.access));
   return {
-    definitions: CHAT_TOOLS.filter((tool) => tool.resources.some(options.access)).map(toDefinition),
+    definitions: CHAT_TOOLS.filter(visible).map(toDefinition),
     deniedModules: resources.filter((resource) => !options.access(resource)).map((resource) => MODULE_LABELS[resource]),
     progressLabel: (name) => CHAT_TOOLS.find((tool) => tool.name === name)?.progress ?? 'Consultando dados',
 
-    async run(name, rawArguments, refs) {
+    async run(name, rawArguments, refs, grounded = new Set<number>()) {
       const tool = CHAT_TOOLS.find((item) => item.name === name);
       if (!tool) return failure('invalid', { erro: 'ferramenta_desconhecida' });
 
@@ -81,13 +90,13 @@ export function createToolRunner(options: ToolRunnerOptions): ToolRunner {
 
       try {
         const can = await options.loadAccess();
-        if (!can(prepared.resource)) {
-          return failure('forbidden', { erro: 'sem_permissao', modulo: MODULE_LABELS[prepared.resource] });
+        if (prepared.resource === null ? !canQuery(can) : !can(prepared.resource)) {
+          return failure('forbidden', { erro: 'sem_permissao', modulo: prepared.resource ? MODULE_LABELS[prepared.resource] : undefined });
         }
         return await runWithTenant(options.companyId, async () => {
           if (getCurrentCompanyId() !== options.companyId) throw new Error('Contexto de empresa inconsistente.');
           return prepared.execute({
-            db: options.db, companyId: options.companyId, today: options.today(), refs, can,
+            db: options.db, companyId: options.companyId, today: options.today(), refs, can, grounded,
           });
         });
       } catch (error) {

@@ -6,11 +6,12 @@
  */
 import { z } from 'zod';
 import { formatBRL, formatDateBR, formatPercentBR, sumMoney } from '@/core/ai/format';
+import { effectiveStatus } from './property-data';
 import { assertScan, defineTool, found, MAX_SCAN_ROWS, nothingFound, parameters } from './shared';
 
 export const portfolioTool = defineTool({
   name: 'resumo_carteira',
-  description: 'Retrato de hoje da carteira: imóveis por situação (ocupados, disponíveis, vendidos), taxa de ocupação, contratos vigentes, aluguel mensal contratado e contratos que terminam nos próximos 30 dias. Use para perguntas sobre imóveis vagos, ocupação ou tamanho da carteira.',
+  description: 'Retrato de hoje da carteira: imóveis por situação (ocupados, disponíveis, vendidos), taxa de ocupação, contratos vigentes, aluguel mensal contratado e contratos que terminam nos próximos 30 dias. Use para QUANTOS imóveis estão vagos, ocupação ou tamanho da carteira. Para saber QUAIS imóveis (nomes e endereços), use a lista de imóveis.',
   parameters: parameters({}),
   schema: z.object({}).strict(),
   resources: ['dashboard'],
@@ -39,12 +40,7 @@ export const portfolioTool = defineTool({
     const source = { module: 'Dashboard', label: `Carteira em ${formatDateBR(today)}`, href: '/dashboard' };
     if (!properties.length && !leases.length) return nothingFound(source);
 
-    const statuses = properties.map((property) => {
-      const status = property.values[0]?.status ?? 'AVAILABLE';
-      const live = property.leases.filter((lease) => lease.status !== 'CANCELED');
-      const released = status === 'OCCUPIED' && live.length > 0 && live.every((lease) => lease.end_date < today);
-      return released ? 'AVAILABLE' : status;
-    });
+    const statuses = properties.map((property) => effectiveStatus(property.values[0]?.status, property.leases, today));
     const count = (status: string) => statuses.filter((item) => item === status).length;
     const occupied = count('OCCUPIED');
     const available = count('AVAILABLE');

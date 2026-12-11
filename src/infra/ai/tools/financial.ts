@@ -8,6 +8,7 @@
  * Camada: infra.
  */
 import { z } from 'zod';
+import { monthsInPeriod } from '@/core/ai/calc';
 import { formatBRL, formatDateBR, isoDate } from '@/core/ai/format';
 import type { Prisma } from '@/generated/prisma/client';
 import { PrismaFinancialReportsRepository } from '@/infra/repositories/prisma-financial-reports-repository';
@@ -30,7 +31,7 @@ const toCents = (value: number) => Math.round(value * 100);
 
 export const financialSummaryTool = defineTool({
   name: 'resumo_financeiro',
-  description: 'Totais de receitas, despesas e resultado num período, agrupados por categoria, centro ou mês. Use para "quanto recebi", "quanto gastei", aluguéis recebidos, resultado do mês. REALIZADO = pago/recebido; PREVISTO = pendente.',
+  description: 'Totais de receitas, despesas e resultado num período, agrupados por categoria, centro ou mês. Use para "quanto recebi", "quanto gastei", aluguéis recebidos, resultado do mês. REALIZADO = pago/recebido; PREVISTO = pendente. Já devolve a média mensal do período (media_mensal_*): use-a para "qual a média".',
   parameters: parameters({
     de: { type: 'string', description: 'AAAA-MM-DD' },
     ate: { type: 'string', description: 'AAAA-MM-DD' },
@@ -111,6 +112,10 @@ export const financialSummaryTool = defineTool({
       ...(types.includes('EXPENSE') ? { despesas_formatado: formatBRL(row.EXPENSE / 100) } : {}),
     });
     const totals = { INCOME: total('INCOME'), EXPENSE: total('EXPENSE') };
+    // Média mensal = total ÷ meses do período (não dos meses que tiveram lançamento).
+    const months = monthsInPeriod(args.de, args.ate);
+    const average = { INCOME: Math.round(totals.INCOME / months), EXPENSE: Math.round(totals.EXPENSE / months) };
+    const averageResult = Math.round((totals.INCOME - totals.EXPENSE) / months);
     const first = sorted.slice(0, MAX_GROUPS);
     const others = sorted.slice(MAX_GROUPS);
 
@@ -130,6 +135,10 @@ export const financialSummaryTool = defineTool({
         periodo: periodLabel(args.de, args.ate),
         ...values(totals),
         ...(both ? { resultado_formatado: formatBRL((totals.INCOME - totals.EXPENSE) / 100) } : {}),
+        meses_considerados_na_media: months,
+        ...(types.includes('INCOME') ? { media_mensal_receitas_formatado: formatBRL(average.INCOME / 100) } : {}),
+        ...(types.includes('EXPENSE') ? { media_mensal_despesas_formatado: formatBRL(average.EXPENSE / 100) } : {}),
+        ...(both ? { media_mensal_resultado_formatado: formatBRL(averageResult / 100) } : {}),
         ...(match ? { categorias_consideradas: match.names } : {}),
         agrupado_por: groupBy,
         grupos: [
@@ -161,6 +170,15 @@ export const financialSummaryTool = defineTool({
         rows: [
           ...sorted.slice(0, 50).map((row) => ({ id: row.key, cells: cells(row.label, row) })),
           { id: 'total', cells: cells('Total', totals) },
+          {
+            id: 'media',
+            cells: {
+              grupo: `Média mensal (${months} ${months === 1 ? 'mês' : 'meses'})`,
+              receitas: average.INCOME / 100,
+              despesas: average.EXPENSE / 100,
+              resultado: averageResult / 100,
+            },
+          },
         ],
       },
     });

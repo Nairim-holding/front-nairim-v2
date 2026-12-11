@@ -14,6 +14,8 @@ export interface ToolOutcome {
   llm: Record<string, unknown>;
   /** Canal da tela: nomes reais e valores do banco. */
   block?: DataBlock;
+  /** Outros blocos da mesma consulta (ex.: ficha do imóvel com IPTU e contratos). */
+  extraBlocks?: DataBlock[];
   source?: SourceRef;
   rowCount: number;
 }
@@ -25,7 +27,11 @@ export interface ToolRunner {
   readonly deniedModules: string[];
   /** Texto de progresso, ex.: "Consultando locações". */
   progressLabel(name: string): string;
-  run(name: string, rawArguments: string, refs: RefRegistry): Promise<ToolOutcome>;
+  /**
+   * @param grounded números (em centavos) que já apareceram na conversa; a
+   *   ferramenta de cálculo só aceita valores que estejam aqui.
+   */
+  run(name: string, rawArguments: string, refs: RefRegistry, grounded?: ReadonlySet<number>): Promise<ToolOutcome>;
 }
 
 export type MessageRole = 'SYSTEM' | 'USER' | 'ASSISTANT' | 'TOOL';

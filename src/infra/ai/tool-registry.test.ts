@@ -35,10 +35,13 @@ describe('contrato das ferramentas', () => {
   });
 
   it('só mostra ao modelo o que o usuário pode consultar', () => {
-    expect(runner(['leases']).definitions.map((item) => item.function.name)).toEqual(['listar_contratos', 'alugueis_em_atraso']);
+    // O cálculo não lê módulo nenhum: aparece para quem consulta ao menos um.
+    expect(runner(['leases']).definitions.map((item) => item.function.name)).toEqual(['listar_contratos', 'alugueis_em_atraso', 'calcular']);
     expect(runner(['leases']).deniedModules).toContain('Lançamentos');
     expect(runner([]).definitions).toEqual([]);
-    expect(runner(['tenants']).definitions.map((item) => item.function.name)).toEqual(['buscar_cadastro']);
+    expect(runner(['tenants']).definitions.map((item) => item.function.name)).toEqual(['buscar_cadastro', 'calcular']);
+    expect(runner(['properties']).definitions.map((item) => item.function.name))
+      .toEqual(['buscar_cadastro', 'listar_imoveis', 'patrimonio_imoveis', 'detalhe_imovel', 'calcular']);
   });
 
   it('confere a permissão na execução, mesmo que o modelo chame algo fora da lista', async () => {
@@ -57,6 +60,42 @@ describe('contrato das ferramentas', () => {
       .resolves.toMatchObject({ status: 'invalid', llm: { erro: 'parametro_invalido' } });
     await expect(runner(['financial-reports']).run('resumo_financeiro', '{"de":"2020-01-01","ate":"2026-01-31"}', refs))
       .resolves.toMatchObject({ status: 'invalid' });
+  });
+});
+
+describe('ferramenta de cálculo', () => {
+  const grounded = new Set([19_901_646, 600]);
+  const run = (access: string[], args: object) => runner(access).run('calcular', JSON.stringify(args), new RefRegistry(), grounded);
+
+  it('divide um total já consultado, sem erro de arredondamento', async () => {
+    const outcome = await run(['financial-reports'], { operacao: 'dividir', valores: ['R$ 199.016,46', '6'] });
+    expect(outcome).toMatchObject({
+      status: 'ok',
+      llm: { dados: { resultado_formatado: 'R$ 33.169,41', resultado: 33169.41, conta: 'R$ 199.016,46 ÷ 6 = R$ 33.169,41' } },
+    });
+    expect(outcome.block).toMatchObject({ kind: 'metrics' });
+  });
+
+  it('só calcula com valores que apareceram nas consultas ou na pergunta', async () => {
+    await expect(run(['financial-reports'], { operacao: 'soma', valores: ['R$ 199.016,46', 'R$ 999.999,00'] }))
+      .resolves.toMatchObject({ status: 'invalid', llm: { erro: 'parametro_invalido' } });
+    // Quantidade pequena como 2º termo de divisão ou multiplicação vale como constante; em soma não.
+    await expect(run(['financial-reports'], { operacao: 'dividir', valores: ['R$ 199.016,46', '7'] })).resolves.toMatchObject({ status: 'ok' });
+    await expect(run(['financial-reports'], { operacao: 'multiplicar', valores: ['R$ 199.016,46', '12'] })).resolves.toMatchObject({ status: 'ok' });
+    await expect(run(['financial-reports'], { operacao: 'soma', valores: ['R$ 199.016,46', '7'] })).resolves.toMatchObject({ status: 'invalid' });
+    await expect(run(['financial-reports'], { operacao: 'dividir', valores: ['7', 'R$ 199.016,46'] })).resolves.toMatchObject({ status: 'invalid' });
+  });
+
+  it('recusa conta impossível e valor ilegível, explicando o motivo', async () => {
+    await expect(run(['financial-reports'], { operacao: 'dividir', valores: ['R$ 199.016,46', '0'] }))
+      .resolves.toMatchObject({ status: 'invalid', llm: { detalhe: 'Divisão por zero.' } });
+    await expect(run(['financial-reports'], { operacao: 'soma', valores: ['R$ 199.016,46', 'seis'] }))
+      .resolves.toMatchObject({ status: 'invalid', llm: { erro: 'parametro_invalido' } });
+    await expect(run(['financial-reports'], { operacao: 'soma', valores: ['R$ 199.016,46'] })).resolves.toMatchObject({ status: 'invalid' });
+  });
+
+  it('não vale para quem não consulta nenhum módulo', async () => {
+    await expect(run([], { operacao: 'dividir', valores: ['R$ 199.016,46', '6'] })).resolves.toMatchObject({ status: 'forbidden' });
   });
 });
 

@@ -10,7 +10,7 @@
  */
 import { LlmError, type LlmClient, type LlmMessage, type LlmStreamEvent, type LlmUsage } from '../llm-client';
 import type { ChatStore, ConversationState, NewChatMessage, StoredChatMessage, ToolOutcome, ToolRunner } from '../ports';
-import { checkGrounding } from '../grounding';
+import { checkGrounding, collectGroundedNumbers } from '../grounding';
 import { maskPii, RefRegistry, sanitizeDeep, stripInvisible, StreamingRevealer } from '../pseudonymizer';
 import { buildTurnContext, PROMPT_CANARY, PROMPT_VERSION, SYSTEM_PROMPT } from '../system-prompt';
 import type { AnswerKind, ChatError, ChatStreamEvent, DataBlock, SourceRef } from '../types';
@@ -90,6 +90,13 @@ function selectHistory(conversation: ConversationState) {
 
 function parseJson(content: string): unknown {
   try { return JSON.parse(content); } catch { return content; }
+}
+
+/** Resultados de consultas da conversa (canal do modelo), já como objetos. */
+function toolPayloads(messages: { role: string; payload: LlmMessage }[]): unknown[] {
+  return messages
+    .filter((message) => message.role === 'TOOL')
+    .map((message) => parseJson((message.payload as { content: string }).content));
 }
 
 function uniqueSources(sources: SourceRef[]): SourceRef[] {
@@ -242,17 +249,19 @@ export async function sendChatMessage(
         } else {
           toolCalls++;
           emit({ type: 'status', phase: 'tool', toolLabel: deps.tools.progressLabel(call.function.name) });
-          outcome = await deps.tools.run(call.function.name, call.function.arguments, refs);
+          const grounded = collectGroundedNumbers(toolPayloads([...past, ...turnRows]), question, today);
+          outcome = await deps.tools.run(call.function.name, call.function.arguments, refs, grounded);
           outcomes.push(outcome);
         }
         const result: LlmMessage = { role: 'tool', tool_call_id: call.id, content: JSON.stringify(sanitizeDeep(outcome.llm)) };
         messages.push(result);
         turnRows.push({ seq: seq++, role: 'TOOL', payload: result, toolName: call.function.name.slice(0, 60), toolRowCount: outcome.rowCount });
-        if (outcome.block) {
-          const block = { ...outcome.block, id: call.id };
+        [outcome.block, ...(outcome.extraBlocks ?? [])].forEach((item, index) => {
+          if (!item) return;
+          const block = { ...item, id: index === 0 ? call.id : `${call.id}-${index + 1}` };
           blocks.push(block);
           emit({ type: 'data', block });
-        }
+        });
         if (outcome.source) sources.push(outcome.source);
       }
     }
@@ -271,12 +280,9 @@ export async function sendChatMessage(
       ? { status: 'NOT_APPLICABLE' as const, issues: [] }
       : checkGrounding({
           answer: modelText,
-          toolPayloads: [...past, ...turnRows]
-            .filter((message) => message.role === 'TOOL')
-            .map((message) => parseJson((message.payload as { content: string }).content)),
+          toolPayloads: toolPayloads([...past, ...turnRows]),
           question,
           today,
-          toolCalledThisTurn: toolCalls > 0,
           unknownRefs: refs.unknownRefs(modelText),
         });
 

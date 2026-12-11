@@ -25,6 +25,8 @@ export interface ToolContext {
   refs: RefRegistry;
   /** Permissão `view` do usuário no recurso. */
   can(resource: string): boolean;
+  /** Números (em centavos) já vistos na conversa: a ferramenta de cálculo só aceita estes. */
+  grounded: ReadonlySet<number>;
 }
 
 /** Argumento inválido: a mensagem volta para o modelo corrigir. */
@@ -33,14 +35,17 @@ export class ToolInputError extends Error {}
 export class ToolLimitError extends Error {}
 
 export type PreparedTool =
-  | { ok: true; resource: string; execute(context: ToolContext): Promise<ToolOutcome> }
+  | { ok: true; resource: string | null; execute(context: ToolContext): Promise<ToolOutcome> }
   | { ok: false; detail: string };
 
 export interface ChatTool {
   name: string;
   description: string;
   parameters: Record<string, unknown>;
-  /** Recursos de MENU_RESOURCES que podem liberar a ferramenta. */
+  /**
+   * Recursos de MENU_RESOURCES que podem liberar a ferramenta. Vazio = não lê
+   * dados de nenhum módulo (ex.: cálculo): vale para quem pode consultar algo.
+   */
   resources: string[];
   progress: string;
   prepare(raw: unknown): PreparedTool;
@@ -69,7 +74,7 @@ export function defineTool<Schema extends z.ZodType>(definition: {
       const args = parsed.data as z.output<Schema>;
       return {
         ok: true,
-        resource: resourceFor?.(args) ?? tool.resources[0],
+        resource: resourceFor?.(args) ?? tool.resources[0] ?? null,
         execute: (context) => execute(args, context),
       };
     },
@@ -130,12 +135,16 @@ type BlockWithoutId = DataBlock extends infer Block ? Block extends DataBlock ? 
 
 const sourcePayload = (source: SourceRef) => ({ rotulo: source.label, modulo: source.module });
 
+/** Bloco extra da mesma consulta; pode ter a própria fonte (ex.: contratos dentro da ficha do imóvel). */
+export type ExtraBlock = BlockWithoutId & { source?: SourceRef };
+
 export function found(input: {
   source: SourceRef;
   total: number;
   truncated?: boolean;
   data: Record<string, unknown>;
-  block: BlockWithoutId;
+  block: ExtraBlock;
+  extraBlocks?: ExtraBlock[];
   rowCount: number;
 }): ToolOutcome {
   return {
@@ -147,7 +156,10 @@ export function found(input: {
       truncado: input.truncated ?? false,
       dados: input.data,
     },
-    block: { ...input.block, id: '', source: input.source } as DataBlock,
+    block: { ...input.block, id: '', source: input.block.source ?? input.source } as DataBlock,
+    ...(input.extraBlocks?.length
+      ? { extraBlocks: input.extraBlocks.map((block) => ({ ...block, id: '', source: block.source ?? input.source }) as DataBlock) }
+      : {}),
     source: input.source,
     rowCount: input.rowCount,
   };
@@ -164,7 +176,9 @@ export function nothingFound(source: SourceRef, detail?: string): ToolOutcome {
 
 // ─── Plano de contas ─────────────────────────────────────────────────────────
 
-const normalize = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+/** Minúsculas e sem acento, para comparar "Acácias" com "acacias". */
+export const normalizeText = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+const normalize = normalizeText;
 
 export interface CategoryMatch {
   field: 'category_id' | 'subcategory_id';

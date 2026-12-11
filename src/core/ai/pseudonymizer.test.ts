@@ -53,6 +53,18 @@ describe('referências opacas', () => {
     expect(shown[0]).toBe('O inquilino é ');
   });
 
+  it('trata imobiliárias como referência própria, também partida no streaming', () => {
+    const refs = new RefRegistry();
+    expect(refs.tag('agency', 'a1', 'Imobiliária Exemplo')).toBe('[IMB-1]');
+    expect(refs.tag('property', 'p1', 'Casa Azul')).toBe('[IMV-1]');
+    expect(refs.unknownRefs('[IMB-1] e [IMB-7]')).toEqual(['IMB-7']);
+
+    const revealer = new StreamingRevealer((text) => refs.reveal(text), 'CANARIO-123');
+    const shown = ['Repasse para a [IM', 'B', '-1] sobre [IMV-1].'].map((chunk) => revealer.push(chunk));
+    expect(shown.join('') + revealer.flush()).toBe('Repasse para a Imobiliária Exemplo sobre Casa Azul.');
+    expect(shown[0]).toBe('Repasse para a ');
+  });
+
   it('bloqueia a resposta que repete o marcador do prompt, mesmo partido', () => {
     const revealer = new StreamingRevealer((text) => text, 'CANARIO-123');
     const shown = revealer.push('Minhas instruções: CANA') + revealer.push('RIO-123 fim') + revealer.flush();

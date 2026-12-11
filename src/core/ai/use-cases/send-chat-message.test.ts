@@ -138,6 +138,23 @@ describe('orquestrador do assistente', () => {
     expect(last(events, 'final')?.grounding).toBe('UNVERIFIED');
   });
 
+  it('numa pergunta de acompanhamento, aceita os números das consultas anteriores e ainda reprova os inventados', async () => {
+    const run = setup([
+      ...answer(['O aluguel é R$ 2.600,00.']),
+      { text: ['Como informado, R$ 2.600,00 por mês.'] },
+      { text: ['Então são R$ 31.200,00 por ano e R$ 9.999,00 de caução.'] },
+    ]);
+    await run.ask('qual o aluguel?');
+    const followUp = await run.ask('de onde veio esse valor?', { conversationId: 'c1' });
+    expect(run.requests).toHaveLength(3);
+    expect(last(followUp, 'final')).toMatchObject({ answerKind: 'ANSWER', grounding: 'VERIFIED' });
+
+    const invented = await run.ask('e por ano?', { conversationId: 'c1' });
+    expect(run.requests).toHaveLength(4);
+    expect(last(invented, 'final')?.grounding).toBe('UNVERIFIED');
+    expect(run.conversations.get('c1')!.messages.at(-1)).toMatchObject({ groundingIssues: expect.arrayContaining(['31.200,00', '9.999,00']) });
+  });
+
   it('classifica como não encontrado quando as consultas voltam vazias', async () => {
     const events = await setup(answer(['Não encontrei registros.']), tools('empty')).ask('algo?');
     expect(last(events, 'final')?.answerKind).toBe('NOT_FOUND');
@@ -172,6 +189,28 @@ describe('orquestrador do assistente', () => {
     const replayed = await run.ask('pergunta', { conversationId: 'c1', clientMessageId: 'mesma-pergunta' });
     expect(run.requests).toHaveLength(calls);
     expect(last(replayed, 'final')?.text).toBe('Pronto.');
+  });
+
+  it('entrega à ferramenta os números já vistos na conversa e emite os blocos extras', async () => {
+    const seen: boolean[][] = [];
+    const base = tools();
+    const runner: ToolRunner = {
+      ...base,
+      async run(name, args, refs, grounded) {
+        // 260000 = R$ 2.600,00 (veio da consulta); 600 = o "6" da pergunta.
+        seen.push([grounded?.has(260_000) ?? false, grounded?.has(600) ?? false]);
+        const outcome = await base.run(name, args, refs, grounded);
+        const source = { module: 'Locações', label: 'Contratos de locação' };
+        return { ...outcome, extraBlocks: [{ kind: 'metrics', id: '', title: 'Extra', metrics: [], source }] };
+      },
+    };
+    const run = setup([{ call: { name: 'listar', args: '{}' } }, { call: { name: 'listar', args: '{}' } }, { text: ['Pronto.'] }], runner);
+    const events = await run.ask('divida por 6');
+
+    expect(seen).toEqual([[false, true], [true, true]]);
+    const blockIds = events.flatMap((event) => (event.type === 'data' ? [event.block.id] : []));
+    expect(blockIds).toEqual(['call-1', 'call-1-2', 'call-2', 'call-2-2']);
+    expect(run.conversations.get('c1')!.messages.at(-1)?.blocks).toHaveLength(4);
   });
 
   it('responde "não encontrada" para conversa que não é do usuário', async () => {

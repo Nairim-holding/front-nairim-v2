@@ -10,7 +10,6 @@ const base: GroundingInput = {
   }],
   question: 'Quais contratos vencem nos próximos 30 dias?',
   today: new Date('2026-12-11T00:00:00.000Z'),
-  toolCalledThisTurn: true,
   unknownRefs: [],
 };
 const check = (answer: string, extra: Partial<GroundingInput> = {}) => checkGrounding({ ...base, ...extra, answer });
@@ -26,8 +25,11 @@ describe('conferência dos números citados', () => {
     expect(check('Termina em 15/03/2027.').issues).toEqual(['15/03/2027']);
     expect(check('Somam cerca de 7,8 mil reais.').status).toBe('UNVERIFIED');
   });
-  it('reprova número afirmado sem consulta neste turno', () => {
-    expect(check('A soma é R$ 7.800,00.', { toolCalledThisTurn: false }).status).toBe('UNVERIFIED');
+  it('reprova número que nenhuma consulta da conversa trouxe', () => {
+    expect(check('A soma é R$ 7.800,00.', { toolPayloads: [] })).toEqual({ status: 'UNVERIFIED', issues: ['7.800,00'] });
+  });
+  it('aceita a pergunta e a data de hoje mesmo sem consultas', () => {
+    expect(check('Em 11/12/2026 você perguntou sobre 30 dias.', { toolPayloads: [] }).status).toBe('VERIFIED');
   });
   it('reprova referência que não existe na conversa', () => {
     expect(check('O contrato é de [INQ-9].', { unknownRefs: ['INQ-9'] })).toEqual({ status: 'UNVERIFIED', issues: ['[INQ-9]'] });

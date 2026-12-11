@@ -30,7 +30,7 @@ export function sanitizeDeep<T>(value: T): T {
 
 // ─── Referências opacas ──────────────────────────────────────────────────────
 
-export type RefEntityType = 'property' | 'tenant' | 'owner' | 'lease' | 'center' | 'supplier';
+export type RefEntityType = 'property' | 'tenant' | 'owner' | 'lease' | 'center' | 'supplier' | 'agency';
 
 export interface EntityRef {
   ref: string;
@@ -46,9 +46,10 @@ const PREFIX: Record<RefEntityType, string> = {
   lease: 'LOC',
   center: 'CEN',
   supplier: 'FOR',
+  agency: 'IMB',
 };
 
-const REF = '(?:IMV|INQ|PRO|LOC|CEN|FOR)-\\d{1,6}';
+const REF = '(?:IMV|IMB|INQ|PRO|LOC|CEN|FOR)-\\d{1,6}';
 const REF_IN_TEXT = new RegExp(`\\[(${REF})\\]|\\b(${REF})\\b`, 'g');
 
 /** Referências citadas num texto, sem colchetes. */
@@ -115,7 +116,7 @@ export class RefRegistry {
 // ─── Troca durante o streaming ───────────────────────────────────────────────
 
 // Fim de texto que ainda pode virar uma referência no próximo pedaço.
-const PARTIAL_REF = /(?:\[?(?:I(?:M(?:V)?|N(?:Q)?)?|P(?:R(?:O)?)?|L(?:O(?:C)?)?|C(?:E(?:N)?)?|F(?:O(?:R)?)?)(?:-\d{0,6})?|\[)$/;
+const PARTIAL_REF = /(?:\[?(?:I(?:M(?:V|B)?|N(?:Q)?)?|P(?:R(?:O)?)?|L(?:O(?:C)?)?|C(?:E(?:N)?)?|F(?:O(?:R)?)?)(?:-\d{0,6})?|\[)$/;
 
 /**
  * Libera o texto do modelo aos poucos, sem partir uma referência ao meio, e

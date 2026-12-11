@@ -1,16 +1,22 @@
 # Operação e ativação
 
 ## Antes de ligar em um ambiente
-1. **Jurídico/encarregado:** o texto em `src/shared/data/ai-chat-terms.ts` é uma minuta. O provedor trata os dados na China: revise a base legal, o contrato com os clientes e a necessidade de relatório de impacto.
+1. **Jurídico/encarregado:** o texto em `src/shared/data/ai-chat-terms.ts` é uma minuta. O provedor trata os dados na China: revise a base legal, o contrato com os clientes e a necessidade de relatório de impacto. **A minuta ainda não fala do ditado por voz** (veja "Voz" abaixo): inclua na próxima revisão e mude a versão do texto, o que pede novo aceite de cada empresa.
 2. Confirme que a porta do PostgreSQL não está exposta na internet e que a senha do banco é forte. Um usuário novo de banco aumenta o que há para proteger.
 
 ## Antes do push em `main`
-Aplique a migration no banco de produção **antes** de o código subir, mesmo que o assistente vá ficar desligado. O deploy não roda migrations. Sem as tabelas, o resto do sistema continua funcionando (a exclusão de dados ignora o grupo das conversas), mas o assistente não.
+O deploy **não roda** migrations nem SQL de banco. Aplique em produção **antes** de o código subir:
+- a migration, mesmo que o assistente vá ficar desligado. Sem as tabelas, o resto do sistema continua funcionando (a exclusão de dados ignora o grupo das conversas), mas o assistente não;
+- o arquivo `scripts/ai-readonly-grants.sql` sempre que ele mudar (ferramenta nova). É idempotente e só concede `SELECT`. Sem o `GRANT`, a consulta daquela ferramenta falha (o log `[ai-chat]` mostra "permission denied") e o assistente responde que não conseguiu consultar. Confira com `\dp "NomeDaTabela"` ou `information_schema.role_table_grants` para o usuário `nairim_ai_ro`.
+
+```
+psql "$URL_DE_ADMIN" -v ON_ERROR_STOP=1 -f scripts/ai-readonly-grants.sql
+```
 
 ## Ativação (nesta ordem)
 1. Backup e `prisma migrate diff` somente leitura contra o banco do ambiente.
 2. Aplicar a migration: `npx prisma migrate deploy` (o deploy **não** roda migrations).
-3. Criar o usuário somente leitura com `scripts/ai-readonly-role.sql` (instruções no próprio arquivo).
+3. Criar o usuário somente leitura com `scripts/ai-readonly-role.sql` (instruções no próprio arquivo; ele já aplica `ai-readonly-grants.sql`). Em ambiente que já tem o usuário, aplique só o `ai-readonly-grants.sql`.
 4. No `.env` do servidor: `DEEPSEEK_API_KEY`, `AI_DATABASE_URL`, `AI_CACHE_KEY_SECRET` e `AI_CHAT_ENABLED=true` (ver `ENV.md`).
 5. Testar a chave com dados fictícios: `node --env-file=.env scripts/ai-smoke-test.mjs`.
 6. Recriar o container para reler o `.env`.
@@ -29,6 +35,16 @@ Só no `.env` do servidor, uma por ambiente. Nunca em `NEXT_PUBLIC_*`, build-arg
 - Preços em `src/infra/ai/pricing.ts` (com a data da conferência). O valor gravado é estimativa; a cobrança real está no painel do provedor.
 - Limites por empresa ficam em `AiSettings` (ainda sem tela).
 - Erro 402 (sem saldo) ou 401 aparece para o usuário como indisponibilidade; veja o log `[ai-chat]`.
+
+## Voz (ditado)
+Botão de microfone ao lado do campo, com a Web Speech API do navegador. Não há chave, servidor nem custo do nosso lado, e o Nairim **não recebe nem guarda áudio**: só o texto que o usuário envia.
+- No Chrome e no Edge o áudio vai ao serviço de voz do Google ou da Microsoft para virar texto; isso é dito ao usuário no primeiro uso (aviso lembrado em `localStorage`, chave `nairim.ai-chat.voice-notice-v1`). Para exigir o aviso de novo, troque o sufixo da chave.
+- No Firefox e em navegadores sem a API o botão não aparece; o chat segue só digitado.
+- O texto falado passa pelos mesmos filtros da pergunta digitada (mascara CPF, e-mail etc.) e pelas mesmas permissões e limites.
+- Pendência jurídica: a minuta dos termos ainda não menciona a voz (ver "Antes de ligar").
+
+## Avaliação com o modelo real
+`src/infra/ai/ai-chat.eval.test.ts` faz as perguntas da diretoria contra dados **fictícios** em PGlite, com a chave real, e confere ferramenta usada, números verificados e que nenhum nome cadastrado chegou ao provedor. Roda só com `AI_EVAL=1` e `DEEPSEEK_API_KEY` (`AI_EVAL_LOG=<arquivo>` guarda as respostas para ler). Não roda no CI. Use depois de mexer em prompt, descrição de ferramenta ou regra de conferência.
 
 ## Acompanhamento
 `AiMessage.grounding`, `answer_kind`, `error_code`, `latency_ms` e `AiUsageDaily` (tokens com e sem cache, custo).

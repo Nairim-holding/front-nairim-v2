@@ -15,7 +15,6 @@ export interface GroundingInput {
   toolPayloads: unknown[];
   question: string;
   today: Date;
-  toolCalledThisTurn: boolean;
   unknownRefs: string[];
 }
 
@@ -84,6 +83,21 @@ function addAllowed(allowed: Allowed, value: unknown): void {
   }
 }
 
+/**
+ * Números (em centavos) que já apareceram na conversa — na pergunta, na data de
+ * hoje e nos resultados das consultas. A ferramenta de cálculo só aceita estes.
+ */
+export function collectGroundedNumbers(payloads: unknown[], question: string, today: Date): Set<number> {
+  const allowed: Allowed = { dates: new Set(), numbers: new Set() };
+  addAllowed(allowed, question);
+  addAllowed(allowed, today.toISOString().slice(0, 10));
+  for (const payload of payloads) addAllowed(allowed, payload);
+  return allowed.numbers;
+}
+
+/** Valor na mesma escala de {@link collectGroundedNumbers}. */
+export const groundedKey = cents;
+
 export function checkGrounding(input: GroundingInput): GroundingResult {
   const claims = extractClaims(input.answer);
   const total = claims.dates.length + claims.numbers.length + claims.abbreviations.length;
@@ -92,8 +106,11 @@ export function checkGrounding(input: GroundingInput): GroundingResult {
   const allowed: Allowed = { dates: new Set(), numbers: new Set() };
   addAllowed(allowed, input.question);
   addAllowed(allowed, input.today.toISOString().slice(0, 10));
-  // Sem consulta neste turno, só vale repetir a pergunta e a data de hoje.
-  if (input.toolCalledThisTurn) addAllowed(allowed, input.toolPayloads);
+  // Vale tudo o que a conversa já trouxe, inclusive de turnos anteriores: quem pergunta
+  // "como chegou nesse valor?" quer a explicação com os números que já recebeu, e exigir
+  // consulta nova só marcaria como "não verificada" uma resposta correta. O que protege
+  // contra valor inventado é a conferência por valor abaixo, não a existência de consulta.
+  addAllowed(allowed, input.toolPayloads);
 
   const issues = [
     ...claims.dates.filter((date) => !allowed.dates.has(date)),

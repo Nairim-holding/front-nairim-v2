@@ -130,8 +130,9 @@ try {
   browser = await chromium.launch({ headless: true });
   const errors = [];
   const external = [];
-  const open = async (viewport) => {
+  const open = async (viewport, setup) => {
     const page = await browser.newPage({ viewport, timezoneId: 'America/Sao_Paulo' });
+    if (setup) await page.addInitScript(setup);
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
     page.on('request', (request) => { if (!request.url().startsWith('http://127.0.0.1')) external.push(request.url()); });
@@ -272,9 +273,122 @@ try {
   await phone.waitForFunction(() => document.activeElement?.hasAttribute('data-ai-launcher'));
   assert.equal(await phone.evaluate(() => document.body.style.overflow), '');
 
+  // ─── Voz ───────────────────────────────────────────────────────────────────
+  // Reconhecimento de fala simulado: o navegador entrega só o texto, o Nairim nunca recebe áudio.
+  const fakeSpeech = () => {
+    window.__speech = { instances: [], started: 0 };
+    class FakeRecognition {
+      constructor() { this.onstart = this.onresult = this.onerror = this.onend = null; window.__speech.instances.push(this); }
+      start() { window.__speech.started++; setTimeout(() => this.onstart?.(), 0); }
+      stop() { setTimeout(() => this.onend?.(), 0); }
+      abort() { this.onend?.(); }
+    }
+    window.SpeechRecognition = FakeRecognition;
+    window.webkitSpeechRecognition = FakeRecognition;
+    window.__say = (parts) => window.__speech.instances.at(-1).onresult({
+      results: parts.map(({ text, final }) => Object.assign([{ transcript: text }], { isFinal: final })),
+    });
+    window.__speechError = (error) => window.__speech.instances.at(-1).onerror?.({ error });
+  };
+  const voice = await open({ width: 1280, height: 800 }, fakeSpeech);
+  await voice.evaluate(() => { window.__state.enabled = true; });
+  await voice.getByRole('button', { name: 'Abrir assistente de dados' }).click();
+  const talk = voice.getByRole('dialog', { name: 'Assistente de dados' });
+  const spoken = talk.getByLabel('Mensagem para o assistente');
+  const mic = talk.getByRole('button', { name: 'Falar a pergunta' });
+  await mic.waitFor();
+  assert.equal(await mic.getAttribute('aria-pressed'), 'false');
+  const micLook = (button) => button.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { border: style.borderTopColor, animation: style.animationName };
+  });
+  const resting = await micLook(mic);
+  assert.equal(resting.animation, 'none');
+
+  // Primeira vez: aviso de privacidade antes de abrir o microfone.
+  await mic.click();
+  await talk.getByText('Antes de usar o microfone').waitFor();
+  assert.equal(await voice.evaluate(() => window.__speech.started), 0, 'Sem aviso aceito, o microfone não abre');
+  await shot(voice, '07-voz-aviso');
+  await talk.getByRole('button', { name: 'Agora não' }).click();
+  assert.equal(await talk.getByText('Antes de usar o microfone').count(), 0);
+  assert.equal(await voice.evaluate(() => window.__speech.started), 0);
+  await mic.click();
+  await talk.getByRole('button', { name: 'Entendi, usar o microfone' }).click();
+  await voice.waitForFunction(() => window.__speech.started === 1);
+  const listeningMic = talk.getByRole('button', { name: 'Parar de ouvir' });
+  await listeningMic.waitFor();
+  assert.equal(await listeningMic.getAttribute('aria-pressed'), 'true');
+  assert.equal(await spoken.getAttribute('placeholder'), 'Ouvindo… fale sua pergunta');
+  await talk.getByRole('status').filter({ hasText: 'Ouvindo. Fale sua pergunta.' }).waitFor();
+  // Ouvindo, o botão ganha a cor da marca e pulsa (a cor muda numa transição de 150 ms, então espera).
+  await voice.waitForFunction((rest) => getComputedStyle(document.querySelector('[data-ai-mic]')).borderTopColor !== rest, resting.border, { timeout: 2000 }).catch(() => {});
+  const active = await micLook(listeningMic);
+  assert.equal(active.animation, 'pulse');
+  assert.notEqual(active.border, resting.border, 'Botão ouvindo igual ao de repouso');
+
+  // O texto aparece no campo enquanto a pessoa fala e não duplica a cada atualização.
+  // O resultado de fala chega fora de um evento do React: a tela atualiza no ciclo seguinte, então espera o valor.
+  const expectText = async (text) => {
+    await voice.waitForFunction((expected) => document.getElementById('ai-chat-input')?.value === expected, text, { timeout: 3000 }).catch(() => {});
+    assert.equal(await spoken.inputValue(), text);
+  };
+  await voice.evaluate(() => window.__say([{ text: 'quais imóveis', final: true }, { text: ' estão va', final: false }]));
+  await expectText('quais imóveis estão va');
+  await voice.evaluate(() => window.__say([{ text: 'quais imóveis', final: true }, { text: ' estão vagos', final: true }]));
+  await expectText('quais imóveis estão vagos');
+  // A captura sai com o pulso no início do ciclo (opacidade cheia), não num instante qualquer.
+  // Só o pulso: pausar as transições de cor as devolveria ao estado de repouso.
+  await voice.evaluate(() => document.getAnimations()
+    .filter((animation) => animation.animationName === 'pulse')
+    .forEach((animation) => { animation.pause(); animation.currentTime = 0; }));
+  await shot(voice, '08-voz-ouvindo');
+  await voice.evaluate(() => document.body.classList.add('dark'));
+  await shot(voice, '08b-voz-ouvindo-escuro');
+  await voice.evaluate(() => document.body.classList.remove('dark'));
+  await listeningMic.click();
+  await talk.getByRole('button', { name: 'Falar a pergunta' }).waitFor();
+
+  // Nova fala continua depois do que já estava no campo; aviso não volta.
+  await talk.getByRole('button', { name: 'Falar a pergunta' }).click();
+  await voice.waitForFunction(() => window.__speech.started === 2);
+  assert.equal(await talk.getByText('Antes de usar o microfone').count(), 0);
+  await voice.evaluate(() => window.__say([{ text: 'hoje', final: true }]));
+  await expectText('quais imóveis estão vagos hoje');
+
+  // Digitar assume o campo e encerra o ditado.
+  await spoken.press('End');
+  await spoken.pressSequentially('?');
+  await talk.getByRole('button', { name: 'Falar a pergunta' }).waitFor();
+  await expectText('quais imóveis estão vagos hoje?');
+
+  // Erro do navegador vira um aviso com o que fazer.
+  await talk.getByRole('button', { name: 'Falar a pergunta' }).click();
+  await voice.waitForFunction(() => window.__speech.started === 3);
+  await voice.evaluate(() => window.__speechError('not-allowed'));
+  await talk.getByRole('alert').filter({ hasText: 'O navegador bloqueou o microfone' }).waitFor();
+  await shot(voice, '09-voz-erro');
+
+  // Enviar manda só o texto, sem áudio.
+  await spoken.press('Enter');
+  await talk.getByRole('cell', { name: 'R$ 2.600,00' }).waitFor();
+  const sentByVoice = await voice.evaluate(() => window.__state.calls.at(-1));
+  assert.equal(sentByVoice.message, 'quais imóveis estão vagos hoje?');
+  assert.deepEqual(Object.keys(sentByVoice).sort(), ['clientMessageId', 'conversationId', 'message'].filter((key) => key in sentByVoice).sort());
+
+  // Sem suporte do navegador (ex.: Firefox), o botão nem aparece.
+  const silent = await open({ width: 1280, height: 800 }, () => {
+    Object.defineProperty(window, 'SpeechRecognition', { value: undefined, configurable: true });
+    Object.defineProperty(window, 'webkitSpeechRecognition', { value: undefined, configurable: true });
+  });
+  await silent.evaluate(() => { window.__state.enabled = true; });
+  await silent.getByRole('button', { name: 'Abrir assistente de dados' }).click();
+  await silent.getByRole('dialog', { name: 'Assistente de dados' }).getByLabel('Mensagem para o assistente').waitFor();
+  assert.equal(await silent.locator('[data-ai-mic]').count(), 0, 'Sem Web Speech API, sem botão de microfone');
+
   assert.deepEqual(external, [], 'Nenhuma requisição para fora');
   assert.deepEqual(errors.filter((message) => !message.includes('429')), [], 'Sem erros no navegador');
-  console.log('UI do assistente aprovada: opt-in, teclado, tabela e fonte, não encontrado, erro, parar, limite, modo escuro e celular.');
+  console.log('UI do assistente aprovada: opt-in, teclado, tabela e fonte, não encontrado, erro, parar, limite, modo escuro, celular e voz.');
 } finally {
   if (browser) await browser.close();
   if (server) await server.close();

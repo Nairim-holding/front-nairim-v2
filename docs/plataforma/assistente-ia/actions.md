@@ -14,7 +14,7 @@ Corpo (`shared/validators/ai-chat.ts`): `{ conversationId?, message, clientMessa
 
 Antes do stream, erros voltam como `{ error: { code, message, retryable, resetAt? } }`: 400/413/415 inválida, 401 sem sessão, 403 sem permissão, origem errada ou empresa não habilitada, 404 recurso desligado no ambiente, 409 resposta em andamento, 429 limite.
 
-Eventos SSE (`core/ai/types.ts`): `meta`, `status`, `data` (tabela ou indicadores), `delta`, `final`, `error`; comentário `: ping` a cada 15 s.
+Eventos SSE (`core/ai/types.ts`): `meta`, `status`, `data` (tabela ou indicadores), `delta`, `final`, `error`; comentário `: ping` a cada 15 s. Uma consulta pode emitir mais de um `data`: o primeiro leva o id da chamada e os seguintes `<id>-2`, `<id>-3`… A voz não tem rota: o navegador transcreve e a pergunta vai como texto, igual à digitada.
 
 ## `GET|POST /api/cron/ai-retention`
 `Authorization: Bearer $CRON_SECRET`. Apaga conversas mais antigas que `retention_days`. Agendar uma vez por dia.

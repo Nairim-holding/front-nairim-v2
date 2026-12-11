@@ -1,8 +1,19 @@
 # Histórico
 
+### 2026-12-11 — Perguntas da diretoria: contas, imóveis, IPTU, comissão e voz
+**Arquivos:** `src/core/ai/calc.ts`, `grounding.ts`, `pseudonymizer.ts`, `system-prompt.ts`, `ports.ts`, `use-cases/send-chat-message.ts`; `src/infra/ai/tools/{calculator,properties,property-data,financial,directory,portfolio,shared}.ts`, `tool-registry.ts`; `src/components/chat/ChatInput.tsx`, `src/hooks/useSpeechInput.ts`, `src/shared/utils/speech-recognition.ts`; `scripts/ai-readonly-grants.sql` (novo), `scripts/ai-readonly-role.sql`, `scripts/test-ai-chat-ui.mjs`; `src/infra/ai/ai-chat.eval.test.ts` (novo).
+**Razão:** o diretor testou o assistente e seis perguntas dele falharam: média das receitas dos últimos 6 meses (recusou dividir), imóveis vagos e quais, último imóvel comprado, patrimônio em imóveis, IPTU de um imóvel pelo endereço e repasse/imobiliária de um imóvel. Ele também pediu comando por voz.
+**Impacto:**
+- Ferramentas novas `listar_imoveis`, `patrimonio_imoveis`, `detalhe_imovel` e `calcular`; `resumo_financeiro` devolve a média mensal; `buscar_cadastro` acha imóvel por endereço; referência nova `IMB` (imobiliária); `resumo_carteira` usa a regra de vago do Dashboard.
+- **Banco: novo arquivo de grants** (`ai-readonly-grants.sql`): `PropertyIptu` e as colunas de rua, número e bairro de `Address`. Aplicar em cada ambiente **antes** do deploy ([operação](operacao.md)). Sem migration.
+- `PROMPT_VERSION` `2026-12-11.2` (regras sobre contas, referência de contrato e não anunciar consulta). Quebra o cache do provedor uma vez.
+- **Conferência relaxada:** números de consultas de turnos anteriores da conversa passam a valer. Antes, a explicação correta de um valor já mostrado ("só dividir por 6") saía como "não verificada".
+- Voz: ditado pelo navegador, com aviso de privacidade no primeiro uso. Os termos **não foram alterados** (mudar a versão exigiria novo aceite de todas as empresas); a minuta precisa citar a voz na próxima revisão jurídica.
+- Verificado com o modelo real sobre dados fictícios: as seis perguntas passam, 3 execuções seguidas, sem nome cadastrado nos pedidos ao provedor.
+
 ### 2026-12-11 — Primeira versão (MVP)
 **Arquivos:** `src/core/ai/`, `src/infra/ai/`, `src/components/chat/`, `src/app/api/ai/chat/`, `src/app/api/cron/ai-retention/`, `src/server/actions/ai-chat.ts`, migration `20261211000000_ai_chat_assistant`, `scripts/ai-readonly-role.sql`.
 **Razão:** perguntar em linguagem natural sobre os dados da própria empresa.
 **Impacto:** novas tabelas `Ai*`; permissão "Assistente de IA"; `findOverdueLeasesForCompany` e `PrismaFinancialReportsRepository` aceitam outro client; a regra de situação da locação foi para `shared/utils/lease-status.ts`; "Exclusão de dados da empresa" ganhou o grupo das conversas. O assistente fica invisível até ser ligado, mas a migration precisa estar aplicada antes de ele ser ligado (ver [operação](operacao.md)).
 
-**Ainda não feito:** RLS no banco, regeneração automática quando a conferência falha, pseudonimizar nomes digitados, lista de conversas anteriores, avaliação 👍/👎, avaliação automática com o modelo real, tela de limites e consumo.
+**Ainda não feito:** RLS no banco, regeneração automática quando a conferência falha, pseudonimizar nomes digitados, lista de conversas anteriores, avaliação 👍/👎, tela de limites e consumo, citar a voz nos termos de uso.

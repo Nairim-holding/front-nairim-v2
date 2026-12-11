@@ -7,6 +7,7 @@
  */
 import { z } from 'zod';
 import type { DataColumn, DataRow } from '@/core/ai/types';
+import { loadProperties, matchProperties, PROPERTY_STATUS_LABEL } from './property-data';
 import { defineTool, enumOf, found, nothingFound, parameters, STRING, type ToolContext } from './shared';
 
 const MAX_MATCHES = 10;
@@ -16,8 +17,6 @@ const KIND = {
   inquilino: { resource: 'tenants', module: 'Inquilinos', plural: 'inquilinos', column: 'Inquilino', path: '/dashboard/inquilinos' },
   proprietario: { resource: 'owners', module: 'Proprietários', plural: 'proprietários', column: 'Proprietário', path: '/dashboard/proprietarios' },
 } as const;
-
-const PROPERTY_STATUS = { OCCUPIED: 'Ocupado', AVAILABLE: 'Disponível', SOLD: 'Vendido' } as const;
 
 interface Match {
   id: string;
@@ -87,28 +86,29 @@ async function search(kind: keyof typeof KIND, term: string, context: ToolContex
     };
   }
 
-  const rows = await db.property.findMany({
-    where: { ...base, title: contains },
-    orderBy: [{ title: 'asc' }, { id: 'asc' }],
-    take,
-    select: {
-      id: true, title: true,
-      values: { where: { deleted_at: null }, orderBy: { created_at: 'desc' }, take: 1, select: { status: true } },
-      leases: { where: activeLease, select: { id: true } },
-    },
-  });
+  // Imóvel: por nome OU endereço, sem acento ("Rua Alemanha, 280").
+  const records = matchProperties(await loadProperties({ db, companyId, today }), term).slice(0, take);
   return {
-    columns: [{ key: 'situacao', label: 'Situação', format: 'text' }, ...leaseColumn],
-    matches: rows.map((row) => {
-      const status = PROPERTY_STATUS[row.values[0]?.status ?? 'AVAILABLE'];
+    columns: [
+      { key: 'endereco', label: 'Endereço', format: 'text' },
+      { key: 'situacao', label: 'Situação', format: 'text' },
+      ...leaseColumn,
+    ],
+    matches: records.map((record) => {
+      const status = PROPERTY_STATUS_LABEL[record.status];
       return {
-        id: row.id,
+        id: record.id,
         llm: {
-          ref: refs.tag('property', row.id, row.title),
+          ref: refs.tag('property', record.id, record.title),
           situacao: status,
-          ...(seesLeases ? { contratos_vigentes: row.leases.length } : {}),
+          ...(seesLeases ? { contratos_vigentes: record.activeLeases } : {}),
         },
-        cells: { nome: row.title, situacao: status, ...(seesLeases ? { contratos: row.leases.length } : {}) },
+        cells: {
+          nome: record.title,
+          endereco: record.address || null,
+          situacao: status,
+          ...(seesLeases ? { contratos: record.activeLeases } : {}),
+        },
       };
     }),
   };
@@ -116,10 +116,10 @@ async function search(kind: keyof typeof KIND, term: string, context: ToolContex
 
 export const directoryTool = defineTool({
   name: 'buscar_cadastro',
-  description: 'Acha um imóvel, inquilino ou proprietário pelo nome e devolve a referência dele, para usar nas outras consultas. Use sempre que a pergunta citar alguém ou algum imóvel pelo nome.',
+  description: 'Acha um imóvel (pelo nome ou pelo endereço), inquilino ou proprietário e devolve a referência dele, para usar nas outras consultas. Use sempre que a pergunta citar alguém ou algum imóvel pelo nome ou endereço.',
   parameters: parameters({
     tipo: enumOf('imovel', 'inquilino', 'proprietario'),
-    termo: { ...STRING, description: 'Nome ou parte do nome (2 a 60 caracteres)' },
+    termo: { ...STRING, description: 'Nome ou parte do nome; para imóvel, também parte do endereço, ex.: "Rua Alemanha, 280" (2 a 60 caracteres)' },
   }),
   schema: z.object({
     tipo: z.enum(['imovel', 'inquilino', 'proprietario']),
@@ -130,7 +130,8 @@ export const directoryTool = defineTool({
   progress: 'Procurando no cadastro',
   async execute(args, context) {
     const kind = KIND[args.tipo];
-    const source = { module: kind.module, label: `Cadastro de ${kind.plural} com "${args.termo}" no nome`, href: kind.path };
+    const where = args.tipo === 'imovel' ? 'no nome ou endereço' : 'no nome';
+    const source = { module: kind.module, label: `Cadastro de ${kind.plural} com "${args.termo}" ${where}`, href: kind.path };
     const { columns, matches } = await search(args.tipo, args.termo, context);
     if (!matches.length) return nothingFound(source);
 
