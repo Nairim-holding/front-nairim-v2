@@ -53,10 +53,12 @@ services:
     restart: always
     environment:
       POSTGRES_USER: nairim
-      POSTGRES_PASSWORD: nairim
+      # Só vale na criação do volume. Em servidor, defina POSTGRES_PASSWORD_PROD no .env (senha forte).
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD_PROD:-nairim}
       POSTGRES_DB: nairim_db
+    # Só no próprio servidor (túnel SSH): nunca publique o banco na internet.
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
@@ -154,10 +156,10 @@ services:
     restart: always
     environment:
       POSTGRES_USER: nairim
-      POSTGRES_PASSWORD: nairim
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD_TEST2:-nairim}
       POSTGRES_DB: nairim_test2_db
     ports:
-      - "5434:5432"
+      - "127.0.0.1:5434:5432"
     volumes:
       - postgres_test2_data:/var/lib/postgresql/data
     networks:
@@ -217,10 +219,10 @@ services:
     restart: always
     environment:
       POSTGRES_USER: nairim
-      POSTGRES_PASSWORD: nairim
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD_HOMOLOG:-nairim}
       POSTGRES_DB: nairim_homolog_db
     ports:
-      - "5436:5432"
+      - "127.0.0.1:5436:5432"
     volumes:
       - postgres_homolog_data:/var/lib/postgresql/data
     networks:
