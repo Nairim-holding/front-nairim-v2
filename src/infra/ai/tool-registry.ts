@@ -15,11 +15,18 @@ import type { ToolOutcome, ToolRunner } from '@/core/ai/ports';
 import type { ExtendedPrisma } from '@/infra/database/prisma';
 import { getCurrentCompanyId, runWithTenant } from '@/infra/database/tenant-context';
 import { calculatorTool } from './tools/calculator';
+import { cardInvoiceTool } from './tools/cards';
+import { comparePeriodsTool } from './tools/compare';
 import { directoryTool } from './tools/directory';
 import { financialSummaryTool, transactionListTool } from './tools/financial';
+import { incomeByPropertyTool } from './tools/income-by-property';
+import { investmentSummaryTool } from './tools/investments';
+import { iptuDueTool } from './tools/iptu';
 import { leaseListTool, overdueRentTool } from './tools/leases';
 import { portfolioTool } from './tools/portfolio';
+import { portfolioGroupsTool } from './tools/portfolio-groups';
 import { portfolioValueTool, propertyDetailTool, propertyListTool } from './tools/properties';
+import { repairListTool } from './tools/repairs';
 import { ToolInputError, ToolLimitError, type ChatTool } from './tools/shared';
 
 /** Ordem fixa: faz parte do prefixo que o cache do provedor reaproveita. */
@@ -33,6 +40,13 @@ export const CHAT_TOOLS: readonly ChatTool[] = [
   propertyListTool,
   portfolioValueTool,
   propertyDetailTool,
+  iptuDueTool,
+  comparePeriodsTool,
+  portfolioGroupsTool,
+  repairListTool,
+  incomeByPropertyTool,
+  cardInvoiceTool,
+  investmentSummaryTool,
   calculatorTool,
 ];
 
@@ -44,6 +58,10 @@ const MODULE_LABELS: Record<string, string> = {
   properties: 'Imóveis',
   tenants: 'Inquilinos',
   owners: 'Proprietários',
+  repairs: 'Reparos',
+  'financial-suppliers': 'Fornecedores',
+  'financial-cards': 'Cartões',
+  investments: 'Investimentos',
 };
 
 export type ViewAccess = (resource: string) => boolean;

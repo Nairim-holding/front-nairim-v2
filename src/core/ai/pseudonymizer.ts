@@ -30,7 +30,7 @@ export function sanitizeDeep<T>(value: T): T {
 
 // ─── Referências opacas ──────────────────────────────────────────────────────
 
-export type RefEntityType = 'property' | 'tenant' | 'owner' | 'lease' | 'center' | 'supplier' | 'agency';
+export type RefEntityType = 'property' | 'tenant' | 'owner' | 'lease' | 'center' | 'supplier' | 'agency' | 'card';
 
 export interface EntityRef {
   ref: string;
@@ -47,9 +47,10 @@ const PREFIX: Record<RefEntityType, string> = {
   center: 'CEN',
   supplier: 'FOR',
   agency: 'IMB',
+  card: 'CAR',
 };
 
-const REF = '(?:IMV|IMB|INQ|PRO|LOC|CEN|FOR)-\\d{1,6}';
+const REF = '(?:IMV|IMB|INQ|PRO|LOC|CEN|FOR|CAR)-\\d{1,6}';
 const REF_IN_TEXT = new RegExp(`\\[(${REF})\\]|\\b(${REF})\\b`, 'g');
 
 /** Referências citadas num texto, sem colchetes. */

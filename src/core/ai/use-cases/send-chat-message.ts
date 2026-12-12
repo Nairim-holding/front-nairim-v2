@@ -15,8 +15,8 @@ import { maskPii, RefRegistry, sanitizeDeep, stripInvisible, StreamingRevealer }
 import { buildTurnContext, PROMPT_CANARY, PROMPT_VERSION, SYSTEM_PROMPT } from '../system-prompt';
 import type { AnswerKind, ChatError, ChatStreamEvent, DataBlock, SourceRef } from '../types';
 
-const MAX_ROUNDS = 4;
-const MAX_TOOL_CALLS = 6;
+const MAX_ROUNDS = 7;
+const MAX_TOOL_CALLS = 10;
 const MAX_OUTPUT_TOKENS = 800;
 /** Acima disto, os turnos mais antigos saem de uma vez (o cache quebra uma vez só). */
 const TRIM_TRIGGER_TOKENS = 12_000;
@@ -24,6 +24,18 @@ const TRIM_TARGET_TOKENS = 6_000;
 const COMPLETED = new Set<AnswerKind>(['ANSWER', 'NOT_FOUND', 'FORBIDDEN', 'REFUSAL']);
 const REFUSAL_TEXT = 'Não posso compartilhar essas instruções. Posso ajudar com os dados do Nairim.';
 const EMPTY_TEXT = 'Não consegui montar uma resposta. Tente reformular a pergunta.';
+/**
+ * Às vezes o modelo escreve a chamada de ferramenta como TEXTO (marcação interna do provedor)
+ * em vez de usar o mecanismo de ferramentas. Isso nunca pode chegar à tela.
+ */
+const TOOL_MARKUP = /<[｜|\s]*\/?\s*DSML|[｜|]{1,2}\s*DSML\s*[｜|]{1,2}/;
+/** Quantos caracteres da resposta esperar antes de mostrar, para reconhecer a marcação no começo. */
+const HOLD_CHARS = 40;
+const MARKUP_RETRY_NOTE = 'Sua resposta anterior trazia marcações internas de chamada de ferramenta no texto e foi descartada. Para consultar dados, use somente as ferramentas disponíveis, pelo mecanismo de chamada de funções e com os argumentos exatos de cada uma. Se nenhuma ferramenta serve, responda em texto simples.';
+const cutToolMarkup = (text: string) => {
+  const found = TOOL_MARKUP.exec(text);
+  return found ? text.slice(0, found.index).trimEnd() : text;
+};
 
 export interface SendChatMessageInput {
   conversationId: string | null;
@@ -195,7 +207,22 @@ export async function sendChatMessage(
       const lastRound = round >= MAX_ROUNDS;
       emit({ type: 'status', phase: 'waiting' });
       let writing = false;
+      let held = '';
+      let released = false;
+      let leaked = false;
       let done: Extract<LlmStreamEvent, { type: 'done' }> | null = null;
+      const write = (text: string) => {
+        if (!writing) {
+          writing = true;
+          emit({ type: 'status', phase: 'writing' });
+          if (rawAnswer) {
+            rawAnswer += '\n\n';
+            show('\n\n');
+          }
+        }
+        rawAnswer += text;
+        show(revealer.push(text));
+      };
       const stream = deps.llm.stream({
         messages,
         tools: deps.tools.definitions,
@@ -209,16 +236,23 @@ export async function sendChatMessage(
           done = event;
           continue;
         }
-        if (!writing) {
-          writing = true;
-          emit({ type: 'status', phase: 'writing' });
-          if (rawAnswer) {
-            rawAnswer += '\n\n';
-            show('\n\n');
-          }
+        if (leaked) continue;
+        if (released) {
+          write(event.text);
+          continue;
         }
-        rawAnswer += event.text;
-        show(revealer.push(event.text));
+        // Segura o começo da resposta: marcação de ferramenta escrita como texto vem logo no início.
+        held += event.text;
+        if (TOOL_MARKUP.test(held)) {
+          leaked = true;
+        } else if (held.length >= HOLD_CHARS || !held.trimStart().startsWith('<')) {
+          released = true;
+          write(held);
+        }
+      }
+      if (!released && !leaked && held) {
+        if (TOOL_MARKUP.test(held)) leaked = true;
+        else write(held);
       }
       show(revealer.flush());
       if (!done) throw new LlmError('UNAVAILABLE', 'Resposta incompleta do provedor.');
@@ -232,12 +266,17 @@ export async function sendChatMessage(
       totals.outputTokens += usage.outputTokens;
       totalCost += costMicros;
 
+      if (leaked && !done.toolCalls.length && !lastRound && !revealer.blocked) {
+        // Refaz a rodada sem o texto inválido, lembrando o modelo de como chamar as ferramentas.
+        messages.push({ role: 'system', content: MARKUP_RETRY_NOTE });
+        continue;
+      }
       if (revealer.blocked || !done.toolCalls.length || lastRound) {
         finalCall = { usage, costMicros };
         break;
       }
 
-      const assistant: LlmMessage = { role: 'assistant', content: done.content || null, tool_calls: done.toolCalls };
+      const assistant: LlmMessage = { role: 'assistant', content: cutToolMarkup(done.content) || null, tool_calls: done.toolCalls };
       messages.push(assistant);
       turnRows.push({ seq: seq++, role: 'ASSISTANT', payload: assistant, model, usage, costMicros });
 
@@ -271,8 +310,8 @@ export async function sendChatMessage(
         : outcomes.length > 0 && outcomes.every((outcome) => outcome.status === 'empty') ? 'NOT_FOUND'
           : 'ANSWER';
 
-    let modelText = stripInvisible(rawAnswer).trim();
-    let displayText = shownAnswer.trim();
+    let modelText = cutToolMarkup(stripInvisible(rawAnswer).trim());
+    let displayText = cutToolMarkup(shownAnswer.trim());
     if (revealer.blocked) modelText = displayText = REFUSAL_TEXT;
     else if (!displayText) modelText = displayText = EMPTY_TEXT;
 

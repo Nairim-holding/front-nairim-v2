@@ -1,5 +1,15 @@
 # Histórico
 
+### 2026-12-12 — Cobertura de perguntas e Next 16.4.6
+**Arquivos:** `package.json` (Next e eslint-config-next 16.4.6); `src/infra/ai/tools/{iptu,compare,portfolio-groups,repairs,income-by-property,cards,investments}.ts` (novos); `leases.ts`, `financial.ts`, `portfolio.ts`, `properties.ts`, `property-data.ts`, `directory.ts`, `tool-registry.ts`; `src/core/ai/pseudonymizer.ts` (referência `CAR`), `use-cases/send-chat-message.ts`; `scripts/ai-readonly-grants.sql`; testes de integração e `ai-chat.eval.test.ts`.
+**Razão:** o Next 16.4.3 fazia o build falhar na primeira tentativa por um aviso de segurança; e o objetivo é a pessoa perguntar qualquer coisa sobre os dados e a IA saber responder. Foram levantadas perguntas ainda sem resposta (inadimplência por inquilino, vencimentos de IPTU, comparação entre períodos) e outras por exploração com o modelo real.
+**Impacto:**
+- Ferramentas novas: `vencimentos_iptu`, `comparar_periodos`, `carteira_agrupada`, `listar_reparos`, `receita_por_imovel`, `faturas_cartao`, `resumo_investimentos`. Ampliadas: `alugueis_em_atraso` (ranking por inquilino ou imóvel), `listar_contratos` (índice de reajuste), `listar_imoveis`/`detalhe_imovel` (características, área, vacância), `resumo_financeiro` (por subcategoria, centro, fornecedor ou mês), `listar_lancamentos`/`buscar_cadastro` (fornecedor), `resumo_carteira` (contagem de cadastros).
+- **Banco: grants novos** em `ai-readonly-grants.sql` (`PropertyType`, `Repair`, `AdjustmentIndex`, `invoices`, `Investment`, `InvestmentTransaction`, `InvestmentMonthBalance`). Aplicar em cada ambiente **antes** do deploy; sem eles, só as ferramentas novas falham. Sem migration.
+- Orquestrador: até 7 rodadas e 10 consultas por pergunta (antes 4 e 6), e a chamada de ferramenta escrita como texto pelo modelo é descartada e refeita.
+- Avaliação com o modelo real (dados fictícios): 16 cenários passam e as perguntas livres de exploração foram lidas uma a uma. O que a pessoa digita continua indo ao provedor; a checagem de privacidade só conta nomes que o usuário não digitou.
+- Fora do alcance por enquanto: saldo bancário, planejamento × realizado, datas de reajuste (o sistema guarda só o índice do contrato) e ROI.
+
 ### 2026-12-12 — Histórico de conversas
 **Arquivos:** `src/components/chat/HistoryList.tsx` (novo), `ChatPanel.tsx`, `src/hooks/useChatStream.ts`, `src/server/actions/ai-chat.ts`, `src/infra/repositories/prisma-ai-chat-repository.ts`, `src/core/ai/types.ts`.
 **Razão:** o diretor perguntou como ver as conversas anteriores; elas já eram gravadas, mas não havia tela.

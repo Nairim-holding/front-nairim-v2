@@ -26,6 +26,13 @@ export interface PropertyRow {
   values: { status: PropertyStatusKey; purchase_date: Date | null; purchase_value: NumericLike | null; market_value: NumericLike | null }[];
   leases: { status: string; end_date: Date }[];
   addresses: { address: { street: string; number: string; district: string; city: string; state: string } }[];
+  owner?: { id: string; name: string };
+  bedrooms?: number;
+  bathrooms?: number;
+  garage_spaces?: number;
+  area_total?: number;
+  area_built?: number;
+  furnished?: boolean;
 }
 
 export interface PropertyRecord {
@@ -42,6 +49,17 @@ export interface PropertyRecord {
   /** "Valor Venal" do cadastro do imóvel. */
   assessedValue: number | null;
   activeLeases: number;
+  ownerId: string | null;
+  /** Só para a tela: ao modelo vai a referência. */
+  ownerName: string | null;
+  bedrooms: number | null;
+  bathrooms: number | null;
+  garageSpaces: number | null;
+  areaTotal: number | null;
+  areaBuilt: number | null;
+  furnished: boolean | null;
+  /** Dia em que o imóvel ficou vago (dia seguinte ao fim do último contrato); null se não há contrato anterior. */
+  vacantSince: Date | null;
 }
 
 /** Ocupado cujos contratos já terminaram conta como disponível — a mesma regra do Dashboard. */
@@ -69,16 +87,27 @@ function formatAddress(address: PropertyRow['addresses'][number]['address'] | un
 export function toPropertyRecord(row: PropertyRow, today: Date): PropertyRecord {
   const value = row.values[0];
   const address = row.addresses[0]?.address;
+  const status = effectiveStatus(value?.status, row.leases, today);
+  const ended = row.leases.filter((lease) => lease.status !== 'CANCELED' && lease.end_date <= today).map((lease) => lease.end_date.getTime());
   return {
     id: row.id,
     title: row.title,
-    status: effectiveStatus(value?.status, row.leases, today),
+    status,
     address: formatAddress(address),
     words: tokenize([row.title, address?.street, address?.number, address?.district, address?.city].filter(Boolean).join(' ')),
     purchaseDate: value?.purchase_date ?? null,
     purchaseValue: optionalNumber(value?.purchase_value),
     assessedValue: optionalNumber(value?.market_value),
     activeLeases: row.leases.filter((lease) => lease.status !== 'CANCELED' && lease.end_date >= today).length,
+    ownerId: row.owner?.id ?? null,
+    ownerName: row.owner?.name ?? null,
+    bedrooms: row.bedrooms ?? null,
+    bathrooms: row.bathrooms ?? null,
+    garageSpaces: row.garage_spaces ?? null,
+    areaTotal: row.area_total ?? null,
+    areaBuilt: row.area_built ?? null,
+    furnished: row.furnished ?? null,
+    vacantSince: status === 'AVAILABLE' && ended.length ? new Date(Math.max(...ended) + 86_400_000) : null,
   };
 }
 
@@ -97,6 +126,13 @@ export async function loadProperties(
     select: {
       id: true,
       title: true,
+      bedrooms: true,
+      bathrooms: true,
+      garage_spaces: true,
+      area_total: true,
+      area_built: true,
+      furnished: true,
+      owner: { select: { id: true, name: true } },
       values: {
         where: { deleted_at: null },
         orderBy: { created_at: 'desc' },

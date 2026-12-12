@@ -27,10 +27,17 @@ const ORDER_LABEL = {
   nome: 'nome',
   data_compra: 'data de compra, da mais recente para a mais antiga',
   valor_compra: 'valor de compra, do maior para o menor',
+  area: 'área total, da maior para a menor',
+  vacancia: 'vagos há mais tempo primeiro',
 } as const;
 const MAX_MATCHES = 10;
 
 const optional = (value: number | null, format: (value: number) => string) => (value === null ? null : format(value));
+
+/** Dias desde que o imóvel ficou vago (null se não está vago ou nunca teve contrato). */
+export const daysVacant = (property: Pick<PropertyRecord, 'vacantSince'>, today: Date): number | null =>
+  (property.vacantSince ? Math.max(0, Math.round((today.getTime() - property.vacantSince.getTime()) / 86_400_000)) : null);
+const squareMeters = (value: number) => `${value.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} m²`;
 
 /** Maior primeiro; quem não tem o dado vai para o fim. */
 const descending = (a: number | null | undefined, b: number | null | undefined) =>
@@ -40,13 +47,15 @@ const descending = (a: number | null | undefined, b: number | null | undefined) 
 
 export const propertyListTool = defineTool({
   name: 'listar_imoveis',
-  description: 'Lista imóveis um a um, com situação, endereço, data e valor de compra. Use para "quais imóveis estão vagos/disponíveis", imóveis ocupados ou vendidos, o ÚLTIMO imóvel comprado, imóveis comprados num período ou os de maior valor. Para só contar ou ver a ocupação, use o resumo da carteira.',
+  description: 'Lista imóveis um a um, com situação, proprietário, data e valor de compra, quartos, garagem, área e, nos vagos, desde quando estão vagos. Use para "quais imóveis estão vagos/disponíveis", "há quanto tempo está vago", ocupados ou vendidos, o ÚLTIMO imóvel comprado, comprados num período, os de maior valor, os de maior área, os que têm garagem ou N quartos, e os de um proprietário. Para só contar ou ver a ocupação, use o resumo da carteira.',
   parameters: parameters({
     situacao: nullable(enumOf('DISPONIVEL', 'OCUPADO', 'VENDIDO'), 'DISPONIVEL = vago hoje; null = todas'),
     proprietario_ref: nullable(STRING, 'Referência como PRO-1'),
     comprado_de: nullable(STRING, 'AAAA-MM-DD'),
     comprado_ate: nullable(STRING, 'AAAA-MM-DD'),
-    ordenar_por: nullable(enumOf('nome', 'data_compra', 'valor_compra'), 'data_compra e valor_compra: do maior para o menor (data_compra com limite 1 = último comprado); null = nome'),
+    quartos_minimo: nullable(INTEGER, 'Só imóveis com pelo menos tantos quartos'),
+    com_garagem: nullable(BOOLEAN, 'true = só os que têm vaga de garagem; false = só os sem garagem'),
+    ordenar_por: nullable(enumOf('nome', 'data_compra', 'valor_compra', 'area', 'vacancia'), 'data_compra, valor_compra e area: do maior para o menor (data_compra com limite 1 = último comprado); vacancia = vagos há mais tempo primeiro; null = nome'),
     limite: nullable(INTEGER, 'De 1 a 50 (null = 20)'),
   }),
   schema: z.object({
@@ -54,13 +63,15 @@ export const propertyListTool = defineTool({
     proprietario_ref: refArg,
     comprado_de: dateArg.nullish(),
     comprado_ate: dateArg.nullish(),
-    ordenar_por: z.enum(['nome', 'data_compra', 'valor_compra']).nullish(),
+    quartos_minimo: z.number().int().min(0).max(50).nullish(),
+    com_garagem: z.boolean().nullish(),
+    ordenar_por: z.enum(['nome', 'data_compra', 'valor_compra', 'area', 'vacancia']).nullish(),
     limite: limitArg,
   }).strict(),
   resources: ['properties'],
   progress: 'Consultando os imóveis',
   async execute(args, context) {
-    const { refs } = context;
+    const { refs, today } = context;
     if (args.comprado_de && args.comprado_ate && args.comprado_de > args.comprado_ate) {
       throw new ToolInputError('A data inicial é posterior à final.');
     }
@@ -73,6 +84,8 @@ export const propertyListTool = defineTool({
     const criteria = [
       status ? `imóveis ${SITUATION_PLURAL[status]}` : 'imóveis cadastrados',
       ownerId ? 'do proprietário indicado' : '',
+      args.quartos_minimo ? `com ${args.quartos_minimo} quartos ou mais` : '',
+      args.com_garagem === true ? 'com garagem' : args.com_garagem === false ? 'sem garagem' : '',
       from ? `comprados a partir de ${formatDateBR(from)}` : '',
       to ? `comprados até ${formatDateBR(to)}` : '',
       `ordem: ${ORDER_LABEL[order]}`,
@@ -83,7 +96,11 @@ export const propertyListTool = defineTool({
       .filter((property) => !status || property.status === status)
       .filter((property) => !from || (property.purchaseDate !== null && isoDate(property.purchaseDate) >= from))
       .filter((property) => !to || (property.purchaseDate !== null && isoDate(property.purchaseDate) <= to))
+      .filter((property) => !args.quartos_minimo || (property.bedrooms ?? 0) >= args.quartos_minimo)
+      .filter((property) => args.com_garagem == null || ((property.garageSpaces ?? 0) > 0) === args.com_garagem)
       .sort((a, b) => {
+        if (order === 'area') return descending(a.areaTotal, b.areaTotal) || byTitle(a, b);
+        if (order === 'vacancia') return descending(daysVacant(a, today), daysVacant(b, today)) || byTitle(a, b);
         if (order === 'data_compra') return descending(a.purchaseDate?.getTime(), b.purchaseDate?.getTime()) || byTitle(a, b);
         if (order === 'valor_compra') return descending(a.purchaseValue, b.purchaseValue) || byTitle(a, b);
         return byTitle(a, b);
@@ -102,7 +119,12 @@ export const propertyListTool = defineTool({
     const columns: DataColumn[] = [
       { key: 'imovel', label: 'Imóvel', format: 'text' },
       { key: 'endereco', label: 'Endereço', format: 'text' },
+      { key: 'proprietario', label: 'Proprietário', format: 'text' },
       { key: 'situacao', label: 'Situação', format: 'text' },
+      ...(status === 'AVAILABLE' || order === 'vacancia' ? [{ key: 'vago_desde', label: 'Vago desde', format: 'date' as const }] : []),
+      { key: 'quartos', label: 'Quartos', format: 'number' },
+      { key: 'vagas', label: 'Vagas', format: 'number' },
+      { key: 'area', label: 'Área (m²)', format: 'number' },
       { key: 'compra', label: 'Compra', format: 'date' },
       { key: 'valor_compra', label: 'Valor de compra', format: 'currency' },
     ];
@@ -112,7 +134,12 @@ export const propertyListTool = defineTool({
       cells: {
         imovel: property.title,
         endereco: property.address || null,
+        proprietario: property.ownerName,
         situacao: PROPERTY_STATUS_LABEL[property.status],
+        vago_desde: property.vacantSince ? isoDate(property.vacantSince) : null,
+        quartos: property.bedrooms,
+        vagas: property.garageSpaces,
+        area: property.areaTotal,
         compra: property.purchaseDate ? isoDate(property.purchaseDate) : null,
         valor_compra: property.purchaseValue,
       },
@@ -126,11 +153,25 @@ export const propertyListTool = defineTool({
       data: {
         sem_data_de_compra: list.length - withDate,
         sem_valor_de_compra: list.length - withValue.length,
+        soma_area_total: squareMeters(list.reduce((sum, property) => sum + (property.areaTotal ?? 0), 0)),
+        soma_area_construida: squareMeters(list.reduce((sum, property) => sum + (property.areaBuilt ?? 0), 0)),
         ...(withValue.length ? { soma_valor_de_compra_formatado: formatBRL(sumMoney(withValue.map((property) => property.purchaseValue ?? 0))) } : {}),
         ...(warning ? { aviso: warning } : {}),
         itens: shown.map((property) => ({
           ref: refs.tag('property', property.id, property.title),
+          proprietario: property.ownerId ? refs.tag('owner', property.ownerId, property.ownerName ?? '') : null,
           situacao: PROPERTY_STATUS_LABEL[property.status],
+          quartos: property.bedrooms,
+          banheiros: property.bathrooms,
+          vagas_de_garagem: property.garageSpaces,
+          area_total: optional(property.areaTotal, squareMeters),
+          area_construida: optional(property.areaBuilt, squareMeters),
+          mobiliado: property.furnished,
+          ...(property.status === 'AVAILABLE' ? {
+            vago_desde: property.vacantSince ? formatDateBR(property.vacantSince) : null,
+            dias_vago: daysVacant(property, today),
+            ...(property.vacantSince ? {} : { observacao_vacancia: 'Sem contrato anterior registrado.' }),
+          } : {}),
           data_da_compra: property.purchaseDate ? formatDateBR(property.purchaseDate) : null,
           valor_de_compra_formatado: optional(property.purchaseValue, formatBRL),
         })),
@@ -497,7 +538,15 @@ export const propertyDetailTool = defineTool({
       rowCount: 1,
       data: {
         imovel: refs.tag('property', record.id, record.title),
+        proprietario: record.ownerId ? refs.tag('owner', record.ownerId, record.ownerName ?? '') : null,
         situacao: PROPERTY_STATUS_LABEL[record.status],
+        quartos: record.bedrooms,
+        banheiros: record.bathrooms,
+        vagas_de_garagem: record.garageSpaces,
+        area_total: optional(record.areaTotal, squareMeters),
+        area_construida: optional(record.areaBuilt, squareMeters),
+        mobiliado: record.furnished,
+        ...(record.status === 'AVAILABLE' ? { vago_desde: record.vacantSince ? formatDateBR(record.vacantSince) : null, dias_vago: daysVacant(record, today) } : {}),
         data_da_compra: record.purchaseDate ? formatDateBR(record.purchaseDate) : null,
         valor_de_compra_formatado: optional(record.purchaseValue, formatBRL),
         valor_venal_formatado: optional(record.assessedValue, formatBRL),

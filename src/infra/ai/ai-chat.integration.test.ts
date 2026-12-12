@@ -43,6 +43,7 @@ import { RefRegistry } from '@/core/ai/pseudonymizer';
 import type { ChatStreamEvent } from '@/core/ai/types';
 import { occupancyDate } from '@/shared/utils/property-occupancy';
 import { AI_TERMS_VERSION } from '@/shared/data/ai-chat-terms';
+import { formatDateBR } from '@/core/ai/format';
 
 let db: PGlite;
 let server: PGLiteSocketServer;
@@ -105,10 +106,11 @@ async function seed(company: 'a' | 'b') {
       values: { create: { status: 'AVAILABLE', condo_fee: 0, property_tax: 0, purchase_date: new Date('2026-05-20') } },
     },
   });
+  await prisma.adjustmentIndex.create({ data: { id: id('index'), company_id: company, code: 'IGPM', description: 'IGP-M' } });
   await prisma.lease.create({
     data: {
       id: id('lease'), company_id: company, property_id: id('property'), type_id: id('type'), owner_id: id('owner'),
-      tenant_id: id('tenant'), contract_number: `${company.toUpperCase()}-001`, start_date: days(-300), end_date: days(20),
+      tenant_id: id('tenant'), adjustment_index_id: id('index'), contract_number: `${company.toUpperCase()}-001`, start_date: days(-300), end_date: days(20),
       rent_amount: RENT[company], rent_due_day: 5, agency_id: id('agency'), agency_commission: COMMISSION[company],
       commission_amount: company === 'a' ? 130 : 1173.24,
     },
@@ -125,7 +127,31 @@ async function seed(company: 'a' | 'b') {
   });
   await transaction('paid', -10, { status: 'COMPLETED', lease_id: id('lease'), center_id: id('center') });
   await transaction('late', -45, { status: 'PENDING', lease_id: id('lease'), description: 'Aluguel do mês' });
-  await transaction('repair', -5, { status: 'COMPLETED', category_id: id('expense'), amount: company === 'a' ? 150 : 888, description: MALICIOUS });
+  await prisma.card.create({ data: { id: id('card'), company_id: company, name: 'Cartao Joao Visa', brand: 'Visa' } });
+  await prisma.invoice.create({
+    data: {
+      id: id('invoice'), company_id: company, card_id: id('card'), month: today.getUTCMonth() + 1, year: today.getUTCFullYear(),
+      total_amount: company === 'a' ? 1480 : 7654, status: 'PENDING', due_date: days(10),
+    },
+  });
+  await prisma.investment.create({
+    data: {
+      id: id('investment'), company_id: company, financial_institution_id: id('bank'), partition: 'Principal', issuer: 'Banco Alfa',
+      product_type: 'CDB', product: 'CDB 110% CDI', application_date: new Date('2026-01-10'), maturity_date: days(30),
+      invested_amount: company === 'a' ? 10_000 : 55_555,
+      monthly_balances: { create: { year: today.getUTCFullYear(), month: today.getUTCMonth() + 1, balance: company === 'a' ? 10_900 : 61_000 } },
+    },
+  });
+  await prisma.supplier.create({ data: { id: id('supplier'), company_id: company, legal_name: 'Hidraulica Silva Ltda', trade_name: 'Hidraulica Silva' } });
+  await prisma.repair.create({
+    data: {
+      id: id('repair'), company_id: company, property_id: id('property'), supplier_id: id('supplier'), event_date: days(-20),
+      event_type: 'REPAIR', problem_type: 'HYDRAULIC', description: MALICIOUS, professional: 'Jose Encanador',
+      service_amount: company === 'a' ? 300 : 1111, materials_amount: company === 'a' ? 120 : 222,
+      payment_method: 'Pix', payment_conditions: 'A vista', status: 'IN_PROGRESS',
+    },
+  });
+  await transaction('repair', -5, { status: 'COMPLETED', supplier_id: id('supplier'), category_id: id('expense'), amount: company === 'a' ? 150 : 888, description: MALICIOUS });
 }
 
 beforeAll(async () => {
@@ -193,6 +219,24 @@ const CALLS: [string, string][] = [
   ['detalhe_imovel', '{"busca":"Rua das Acácias, 280"}'],
   ['detalhe_imovel', '{"busca":"jardim"}'],
   ['resumo_financeiro', `{${period},"situacao":"REALIZADO"}`],
+  ['alugueis_em_atraso', '{"agrupar_por":"inquilino"}'],
+  ['alugueis_em_atraso', '{"agrupar_por":"imovel","dias_minimos":10}'],
+  ['vencimentos_iptu', '{"de":"2026-01-01","ate":"2026-03-31","imovel_ref":null,"limite":null}'],
+  ['comparar_periodos', `{"a_de":"${iso(days(-90))}","a_ate":"${iso(days(-31))}","b_de":"${iso(days(-30))}","b_ate":"${iso(days(0))}","detalhar_por_categoria":true}`],
+  ['carteira_agrupada', '{"agrupar_por":"proprietario"}'],
+  ['carteira_agrupada', '{"agrupar_por":"imobiliaria"}'],
+  ['carteira_agrupada', '{"agrupar_por":"tipo"}'],
+  ['listar_reparos', '{}'],
+  ['listar_reparos', '{"status":["IN_PROGRESS"]}'],
+  ['buscar_cadastro', '{"tipo":"fornecedor","termo":"hidraulica"}'],
+  ['listar_contratos', '{"indice_de_reajuste":"igpm"}'],
+  ['faturas_cartao', '{}'],
+  ['resumo_investimentos', '{}'],
+  ['receita_por_imovel', `{${period}}`],
+  ['listar_imoveis', '{"ordenar_por":"area","com_garagem":true,"quartos_minimo":1}'],
+  ['listar_imoveis', '{"ordenar_por":"vacancia","situacao":"DISPONIVEL"}'],
+  ['resumo_financeiro', `{${period},"agrupar_por":"fornecedor","tipo":"DESPESA"}`],
+  ['resumo_financeiro', `{${period},"agrupar_por":"subcategoria"}`],
 ];
 
 describe('ferramentas sobre o banco', () => {
@@ -205,10 +249,10 @@ describe('ferramentas sobre o banco', () => {
       expect(outcome.status).toBe('ok');
 
       const everything = JSON.stringify([outcome, refs.newRefs]);
-      expect(everything).not.toMatch(/"b-|9\.777|9777|888|B-001|777\.000|777000|1\.173|1173/);
+      expect(everything).not.toMatch(/"b-|9\.777|9777|888|B-001|777\.000|777000|1\.173|1173|1\.333|1333|1\.111|7\.654|7654|55\.555|55555|61\.000|61000/);
 
       const toModel = JSON.stringify(outcome.llm);
-      expect(toModel).not.toMatch(/Joao|Maria|Jardim|529\.982|IGNORE|atacante|A-001|"a-|Acacias|Acácias|Horizonte|Casa Vazia|Bauru|17000/);
+      expect(toModel).not.toMatch(/Joao|Maria|Jardim|529\.982|IGNORE|atacante|A-001|"a-|Acacias|Acácias|Horizonte|Casa Vazia|Bauru|17000|Hidraulica|Encanador|Cartao Joao|Banco Alfa|CDB 110/);
     } finally {
       await db.exec('RESET ROLE');
     }
@@ -327,6 +371,246 @@ describe('ferramentas sobre o banco', () => {
     expect(detail.llm).toMatchObject({ dados: { contratos: 'sem_permissao_em_locacoes' } });
     expect(JSON.stringify(detail.llm)).not.toContain('comissao_mensal');
     expect(detail.extraBlocks?.map((block) => block.title)).toEqual(['IPTU']);
+  });
+
+  it('ranking de inadimplência por inquilino e por imóvel', async () => {
+    const refs = new RefRegistry();
+    const byTenant = await runner('a').run('alugueis_em_atraso', '{"agrupar_por":"inquilino"}', refs);
+    expect(byTenant.llm).toMatchObject({
+      total: 1,
+      dados: {
+        total_em_atraso_formatado: 'R$ 2.600,00',
+        agrupado_por: 'inquilino',
+        ranking: [{ inquilino: '[INQ-1]', total_devido_formatado: 'R$ 2.600,00', pendencias: 1, contratos: 1, maior_atraso_em_dias: 45 }],
+      },
+    });
+    expect(byTenant.block).toMatchObject({ title: 'Inadimplência por inquilino', rows: [{ cells: { nome: 'Joao Inquilino', total: 2600, dias: 45 } }] });
+    expect(refs.reveal('[INQ-1]')).toBe('Joao Inquilino');
+
+    const byProperty = await runner('a').run('alugueis_em_atraso', '{"agrupar_por":"imovel"}', new RefRegistry());
+    expect(byProperty.block).toMatchObject({ rows: [{ cells: { nome: 'Apartamento Jardim' } }] });
+
+    // Filtrar pelo inquilino: o do contrato (com referência da conversa) e um que não deve nada.
+    const mine = await runner('a').run('alugueis_em_atraso', '{"inquilino_ref":"INQ-1"}', refs);
+    expect(mine.llm).toMatchObject({ total: 1 });
+    const none = await runner('a').run('alugueis_em_atraso', '{"dias_minimos":60,"agrupar_por":"inquilino"}', new RefRegistry());
+    expect(none.status).toBe('empty');
+  });
+
+  it('vencimentos de IPTU num período, por data de cada parcela', async () => {
+    const febRefs = new RefRegistry();
+    const feb = await runner('a').run('vencimentos_iptu', '{"de":"2026-01-01","ate":"2026-03-31","imovel_ref":null,"limite":null}', febRefs);
+    expect(feb.llm).toMatchObject({
+      total: 1,
+      dados: {
+        total_a_pagar_formatado: 'R$ 1.020,00',
+        quantidade_de_parcelas: 1,
+        itens: [{ imovel: '[IMV-1]', ano_do_iptu: 2026, parcela: 'Cota única', vencimento: '10/02/2026', valor_formatado: 'R$ 1.020,00' }],
+      },
+    });
+    expect(febRefs.reveal('[IMV-1]')).toBe('Apartamento Jardim');
+    expect(feb.block).toMatchObject({ rows: [{ cells: { imovel: 'Apartamento Jardim', valor: 1020, vencimento: '2026-02-10' } }] });
+
+    // Parcelas do IPTU de 2025 que vencem em março e abril de 2025.
+    const spring = await runner('a').run('vencimentos_iptu', '{"de":"2025-03-01","ate":"2025-04-30","imovel_ref":null,"limite":null}', new RefRegistry());
+    expect(spring.llm).toMatchObject({ total: 2, dados: { total_a_pagar_formatado: 'R$ 1.100,00' } });
+
+    expect((await runner('a').run('vencimentos_iptu', '{"de":"2030-01-01","ate":"2030-12-31","imovel_ref":null,"limite":null}', new RefRegistry())).status).toBe('empty');
+    expect((await runner('a').run('vencimentos_iptu', '{"de":"2026-05-01","ate":"2026-01-01","imovel_ref":null,"limite":null}', new RefRegistry())).status).toBe('invalid');
+  });
+
+  it('compara dois períodos com diferença e variação já calculadas', async () => {
+    // A (há 90 a 31 dias): só o aluguel pendente de R$ 2.600,00. B (últimos 30 dias): aluguel pago e a despesa.
+    const args = (extra: string) => `{"a_de":"${iso(days(-90))}","a_ate":"${iso(days(-31))}","b_de":"${iso(days(-30))}","b_ate":"${iso(days(0))}"${extra}}`;
+    const all = await runner('a').run('comparar_periodos', args(''), new RefRegistry());
+    expect(all.llm).toMatchObject({
+      dados: {
+        comparacao: [
+          { item: 'Receitas', periodo_a_formatado: 'R$ 2.600,00', periodo_b_formatado: 'R$ 2.600,00', diferenca_formatado: 'R$ 0,00', sentido: 'sem variação', variacao_formatado: '0%' },
+          { item: 'Despesas', periodo_a_formatado: 'R$ 0,00', periodo_b_formatado: 'R$ 150,00', sentido: 'aumento', variacao_formatado: 'sem base de comparação (o período anterior é zero)' },
+          { item: 'Resultado', periodo_a_formatado: 'R$ 2.600,00', periodo_b_formatado: 'R$ 2.450,00', diferenca_formatado: '-R$ 150,00', sentido: 'queda', variacao_formatado: '-5,8%' },
+        ],
+      },
+    });
+
+    const realized = await runner('a').run('comparar_periodos', args(',"situacao":"REALIZADO","tipo":"RECEITA","detalhar_por_categoria":true'), new RefRegistry());
+    expect(realized.llm).toMatchObject({
+      dados: {
+        comparacao: [{ item: 'Receitas', periodo_a_formatado: 'R$ 0,00', periodo_b_formatado: 'R$ 2.600,00', sentido: 'aumento' }],
+        categorias_que_mais_mudaram: [{ categoria: 'Aluguéis', tipo: 'Receitas', periodo_b_formatado: 'R$ 2.600,00' }],
+      },
+    });
+    expect(realized.block).toMatchObject({ title: 'Comparação de períodos', rows: [{ cells: { item: 'Receitas', a: 0, b: 2600, variacao: null } }, { cells: { item: 'Aluguéis (receitas)' } }] });
+
+    expect((await runner('a').run('comparar_periodos', args(',"categoria":"inexistente"'), new RefRegistry())).status).toBe('empty');
+    expect((await runner('a').run('comparar_periodos', `{"a_de":"2020-01-01","a_ate":"2024-01-01","b_de":"${iso(days(-30))}","b_ate":"${iso(days(0))}"}`, new RefRegistry())).status).toBe('invalid');
+  });
+
+  it('agrupa a carteira por proprietário, imobiliária, tipo e cidade', async () => {
+    const byOwner = await runner('a').run('carteira_agrupada', '{"agrupar_por":"proprietario"}', new RefRegistry());
+    expect(byOwner.llm).toMatchObject({
+      total: 1,
+      dados: {
+        imoveis_na_carteira: 2,
+        aluguel_mensal_total_formatado: 'R$ 2.600,00',
+        comissao_mensal_total_formatado: 'R$ 130,00',
+        itens: [{ proprietario: '[PRO-1]', imoveis: 2, ocupados: 1, disponiveis: 1, contratos_vigentes: 1, aluguel_mensal_formatado: 'R$ 2.600,00', comissao_mensal_formatado: 'R$ 130,00' }],
+      },
+    });
+
+    const byAgency = await runner('a').run('carteira_agrupada', '{"agrupar_por":"imobiliaria"}', new RefRegistry());
+    expect(byAgency.llm).toMatchObject({
+      total: 2,
+      dados: { itens: [{ imobiliaria: '[IMB-1]', imoveis: 1, comissao_mensal_formatado: 'R$ 130,00' }, { imobiliaria: 'Sem imobiliária', imoveis: 1 }] },
+    });
+    expect(byAgency.block).toMatchObject({ rows: [{ cells: { grupo: 'Imobiliaria Horizonte', comissao: 130 } }, { cells: { grupo: 'Sem imobiliária' } }] });
+
+    const byType = await runner('a').run('carteira_agrupada', '{"agrupar_por":"tipo"}', new RefRegistry());
+    expect(byType.llm).toMatchObject({ dados: { itens: [{ grupo: 'Apartamento', imoveis: 2 }] } });
+
+    // Cidade e bairro são rótulos agregados: a rua, o número e o CEP nunca saem.
+    const byCity = await runner('a').run('carteira_agrupada', '{"agrupar_por":"cidade"}', new RefRegistry());
+    expect(byCity.llm).toMatchObject({ dados: { itens: [{ grupo: 'Bauru', imoveis: 1 }, { grupo: 'Não informado', imoveis: 1 }] } });
+    expect(JSON.stringify(byCity.llm)).not.toMatch(/Acacias|280|17000|Centro Jardim/);
+
+    const noLeases = registry.createToolRunner({
+      companyId: 'a', db: state.db as never, today: () => today,
+      access: (resource) => resource === 'properties', loadAccess: async () => (resource) => resource === 'properties',
+    });
+    const limited = await noLeases.run('carteira_agrupada', '{"agrupar_por":"proprietario"}', new RefRegistry());
+    expect(JSON.stringify(limited.llm)).not.toMatch(/aluguel|comissao/);
+  });
+
+  it('lista reparos com custo e esconde a descrição e o profissional do modelo', async () => {
+    const refs = new RefRegistry();
+    const repairs = await runner('a').run('listar_reparos', '{}', refs);
+    expect(repairs.llm).toMatchObject({
+      total: 1,
+      dados: {
+        custo_total_formatado: 'R$ 420,00',
+        por_situacao: [{ situacao: 'Em andamento', quantidade: 1, custo_formatado: 'R$ 420,00' }],
+        itens: [{ imovel: '[IMV-1]', tipo: 'Reparo', problema: 'Hidráulico', situacao: 'Em andamento', fornecedor: '[FOR-1]', custo_formatado: 'R$ 420,00', servico_formatado: 'R$ 300,00', materiais_formatado: 'R$ 120,00' }],
+      },
+    });
+    expect(repairs.block).toMatchObject({ rows: [{ cells: { imovel: 'Apartamento Jardim', fornecedor: 'Hidraulica Silva', custo: 420, descricao: MALICIOUS } }] });
+    expect(JSON.stringify(repairs.llm)).not.toMatch(/IGNORE|Encanador|atacante/);
+    expect(refs.reveal('[FOR-1]')).toBe('Hidraulica Silva');
+
+    expect((await runner('a').run('listar_reparos', '{"status":["COMPLETED"]}', new RefRegistry())).status).toBe('empty');
+    expect((await runner('a').run('listar_reparos', '{"de":"2026-05-01","ate":"2026-01-01"}', new RefRegistry())).status).toBe('invalid');
+  });
+
+  it('fatura de cartão, investimentos e receita por imóvel', async () => {
+    const refs = new RefRegistry();
+    const invoices = await runner('a').run('faturas_cartao', '{}', refs);
+    expect(invoices.llm).toMatchObject({
+      total: 1,
+      dados: {
+        faturas_em_aberto: 1,
+        total_em_aberto_formatado: 'R$ 1.480,00',
+        itens: [{ cartao: '[CAR-1]', bandeira: 'Visa', situacao: 'Em aberto', valor_formatado: 'R$ 1.480,00', vencimento: formatDateBR(days(10)) }],
+      },
+    });
+    expect(refs.reveal('[CAR-1]')).toBe('Cartao Joao Visa');
+    expect(invoices.block).toMatchObject({ rows: [{ cells: { cartao: 'Cartao Joao Visa', valor: 1480 } }] });
+    expect((await runner('a').run('faturas_cartao', '{"situacao":"PAGA"}', new RefRegistry())).status).toBe('empty');
+
+    const investments = await runner('a').run('resumo_investimentos', '{}', new RefRegistry());
+    expect(investments.llm).toMatchObject({
+      total: 1,
+      dados: {
+        saldo_total_formatado: 'R$ 10.900,00',
+        total_aplicado_formatado: 'R$ 10.000,00',
+        rendimento_acumulado_formatado: 'R$ 900,00',
+        por_tipo_de_produto: [{ tipo: 'CDB', investimentos: 1, saldo_formatado: 'R$ 10.900,00' }],
+        vencimentos_proximos: { prazo: 'próximos 90 dias', investimentos: 1, saldo_formatado: 'R$ 10.900,00' },
+      },
+    });
+    expect(investments.block).toMatchObject({ rows: [{ cells: { produto: 'CDB · CDB 110% CDI', instituicao: 'Banco - Principal', saldo: 10900, rendimento: 900 } }] });
+
+    const income = await runner('a').run('receita_por_imovel', `{${period}}`, new RefRegistry());
+    expect(income.llm).toMatchObject({
+      total: 1,
+      dados: { receita_total_dos_imoveis_formatado: 'R$ 2.600,00', receitas_nao_ligadas_a_contrato_formatado: 'R$ 0,00', itens: [{ imovel: '[IMV-1]', receita_formatado: 'R$ 2.600,00', lancamentos: 1 }] },
+    });
+    const allIncome = await runner('a').run('receita_por_imovel', `{${period},"situacao":"TODOS"}`, new RefRegistry());
+    expect(allIncome.llm).toMatchObject({ dados: { receita_total_dos_imoveis_formatado: 'R$ 5.200,00' } });
+    expect(allIncome.block).toMatchObject({ rows: [{ cells: { imovel: 'Apartamento Jardim', lancamentos: 2, receita: 5200 } }] });
+  });
+
+  it('imóveis com proprietário, características e filtros; contratos com índice de reajuste; contagem de cadastros', async () => {
+    const refs = new RefRegistry();
+    const bigger = await runner('a').run('listar_imoveis', '{"ordenar_por":"area","com_garagem":true,"quartos_minimo":2}', refs);
+    expect(bigger.llm).toMatchObject({
+      total: 1,
+      dados: { soma_area_total: '60 m²', itens: [{ ref: '[IMV-1]', proprietario: '[PRO-1]', quartos: 2, vagas_de_garagem: 1, area_total: '60 m²', area_construida: '55 m²', mobiliado: false }] },
+    });
+    expect(refs.reveal('[PRO-1]')).toBe('Maria Proprietaria');
+    expect(bigger.block).toMatchObject({ rows: [{ cells: { imovel: 'Apartamento Jardim', proprietario: 'Maria Proprietaria', area: 60 } }] });
+
+    const vacant = await runner('a').run('listar_imoveis', '{"situacao":"DISPONIVEL","ordenar_por":"vacancia"}', new RefRegistry());
+    expect(vacant.llm).toMatchObject({ dados: { itens: [{ situacao: 'Disponível', vago_desde: null, observacao_vacancia: 'Sem contrato anterior registrado.' }] } });
+    expect((await runner('a').run('listar_imoveis', '{"quartos_minimo":3}', new RefRegistry())).status).toBe('empty');
+    expect((await runner('a').run('listar_imoveis', '{"com_garagem":false}', new RefRegistry())).llm).toMatchObject({ total: 1, dados: { itens: [{ vagas_de_garagem: 0 }] } });
+
+    const contracts = await runner('a').run('listar_contratos', '{"ordenar_por":"inicio","sentido":"crescente"}', new RefRegistry());
+    expect(contracts.llm).toMatchObject({ dados: { itens: [{ indice_de_reajuste: 'IGPM' }] } });
+
+    const portfolio = await runner('a').run('resumo_carteira', '{}', new RefRegistry());
+    expect(portfolio.llm).toMatchObject({ dados: { proprietarios_cadastrados: 1, inquilinos_cadastrados: 1, imobiliarias_cadastradas: 1, fornecedores_cadastrados: 1 } });
+    const restricted = registry.createToolRunner({
+      companyId: 'a', db: state.db as never, today: () => today,
+      access: (resource) => resource === 'dashboard', loadAccess: async () => (resource) => resource === 'dashboard',
+    });
+    expect(JSON.stringify((await restricted.run('resumo_carteira', '{}', new RefRegistry())).llm)).not.toMatch(/inquilinos_cadastrados|proprietarios_cadastrados/);
+  });
+
+  it('acha o fornecedor pelo nome e filtra os gastos por ele; filtra contratos pelo índice', async () => {
+    const refs = new RefRegistry();
+    const found = await runner('a').run('buscar_cadastro', '{"tipo":"fornecedor","termo":"hidraulica"}', refs);
+    expect(found.llm).toMatchObject({ total: 1, dados: { encontrados: [{ ref: '[FOR-1]' }] } });
+    expect(found.block).toMatchObject({ rows: [{ cells: { nome: 'Hidraulica Silva' } }] });
+
+    const spent = await runner('a').run('resumo_financeiro', `{${period},"fornecedor_ref":"FOR-1","tipo":"DESPESA"}`, refs);
+    expect(spent.llm).toMatchObject({ dados: { despesas_formatado: 'R$ 150,00' } });
+    const entries = await runner('a').run('listar_lancamentos', `{${period},"fornecedor_ref":"FOR-1"}`, refs);
+    expect(entries.llm).toMatchObject({ total: 1 });
+    // Fornecedor de outra empresa: a referência não resolve.
+    await expect(runner('a').run('resumo_financeiro', `{${period},"fornecedor_ref":"FOR-9"}`, refs)).resolves.toMatchObject({ status: 'invalid' });
+
+    expect((await runner('a').run('listar_contratos', '{"indice_de_reajuste":"igpm"}', new RefRegistry())).llm).toMatchObject({ total: 1 });
+    expect((await runner('a').run('listar_contratos', '{"indice_de_reajuste":"IPCA"}', new RefRegistry())).status).toBe('empty');
+  });
+
+  it('receita por imóvel: liga lançamento antigo ao contrato pela descrição e filtra por proprietário', async () => {
+    await prisma.transaction.create({
+      data: {
+        id: 'a-unlinked', company_id: 'a', event_date: days(-3), effective_date: days(-3), financial_institution_id: 'a-bank',
+        description: 'Aluguel Apartamento Jardim', amount: 100, category_id: 'a-income', status: 'COMPLETED',
+      },
+    });
+    try {
+      const all = await runner('a').run('receita_por_imovel', `{${period}}`, new RefRegistry());
+      expect(all.llm).toMatchObject({ dados: { receita_total_dos_imoveis_formatado: 'R$ 2.700,00', receitas_nao_ligadas_a_contrato_formatado: 'R$ 0,00', itens: [{ lancamentos: 2 }] } });
+
+      const owner = new RefRegistry([{ ref: 'PRO-1', entityType: 'owner', entityId: 'a-owner', label: 'x' }]);
+      const byOwner = await runner('a').run('receita_por_imovel', `{${period},"proprietario_ref":"PRO-1"}`, owner);
+      expect(byOwner.llm).toMatchObject({ dados: { receita_total_dos_imoveis_formatado: 'R$ 2.700,00' } });
+      expect(JSON.stringify(byOwner.llm)).not.toContain('receitas_nao_ligadas');
+      // Dono de outra empresa: nada.
+      const foreign = new RefRegistry([{ ref: 'PRO-1', entityType: 'owner', entityId: 'b-owner', label: 'x' }]);
+      expect((await runner('a').run('receita_por_imovel', `{${period},"proprietario_ref":"PRO-1"}`, foreign)).status).toBe('empty');
+    } finally {
+      await prisma.transaction.update({ where: { id: 'a-unlinked' }, data: { deleted_at: new Date() } });
+    }
+  });
+
+  it('gastos por fornecedor e por subcategoria', async () => {
+    const refs = new RefRegistry();
+    const bySupplier = await runner('a').run('resumo_financeiro', `{${period},"agrupar_por":"fornecedor","tipo":"DESPESA"}`, refs);
+    expect(bySupplier.llm).toMatchObject({ dados: { agrupado_por: 'fornecedor', grupos: [{ grupo: '[FOR-1]', despesas_formatado: 'R$ 150,00' }] } });
+    expect(refs.reveal('[FOR-1]')).toBe('Hidraulica Silva');
+    expect(bySupplier.block).toMatchObject({ columns: [{ label: 'Fornecedor' }, expect.anything()] });
   });
 
   it('referência de outra empresa não abre dado dela', async () => {

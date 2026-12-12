@@ -7,7 +7,7 @@
 ## Antes do push em `main`
 O deploy **não roda** migrations nem SQL de banco. Aplique em produção **antes** de o código subir:
 - a migration, mesmo que o assistente vá ficar desligado. Sem as tabelas, o resto do sistema continua funcionando (a exclusão de dados ignora o grupo das conversas), mas o assistente não;
-- o arquivo `scripts/ai-readonly-grants.sql` sempre que ele mudar (ferramenta nova). É idempotente e só concede `SELECT`. Sem o `GRANT`, a consulta daquela ferramenta falha (o log `[ai-chat]` mostra "permission denied") e o assistente responde que não conseguiu consultar. Confira com `\dp "NomeDaTabela"` ou `information_schema.role_table_grants` para o usuário `nairim_ai_ro`.
+- o arquivo `scripts/ai-readonly-grants.sql` sempre que ele mudar (ferramenta nova; a rodada de 12/12/2026 acrescentou sete tabelas, ver o [histórico](changelog.md)). É idempotente e só concede `SELECT`. Sem o `GRANT`, a consulta daquela ferramenta falha (o log `[ai-chat]` mostra "permission denied") e o assistente responde que não conseguiu consultar. Confira com `\dp "NomeDaTabela"` ou `information_schema.role_table_grants` para o usuário `nairim_ai_ro`.
 
 ```
 psql "$URL_DE_ADMIN" -v ON_ERROR_STOP=1 -f scripts/ai-readonly-grants.sql

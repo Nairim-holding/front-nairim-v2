@@ -1,5 +1,5 @@
 /**
- * `buscar_cadastro`: acha imóvel, inquilino ou proprietário pelo nome. O modelo
+ * `buscar_cadastro`: acha imóvel, inquilino, proprietário ou fornecedor pelo nome. O modelo
  * recebe só a referência e pistas que não identificam ninguém; o nome real
  * aparece apenas na tela. Dados de locação só entram para quem pode vê-las.
  *
@@ -16,6 +16,7 @@ const KIND = {
   imovel: { resource: 'properties', module: 'Imóveis', plural: 'imóveis', column: 'Imóvel', path: '/dashboard/imoveis' },
   inquilino: { resource: 'tenants', module: 'Inquilinos', plural: 'inquilinos', column: 'Inquilino', path: '/dashboard/inquilinos' },
   proprietario: { resource: 'owners', module: 'Proprietários', plural: 'proprietários', column: 'Proprietário', path: '/dashboard/proprietarios' },
+  fornecedor: { resource: 'financial-suppliers', module: 'Fornecedores', plural: 'fornecedores', column: 'Fornecedor', path: '/dashboard/fornecedores' },
 } as const;
 
 interface Match {
@@ -58,6 +59,22 @@ async function search(kind: keyof typeof KIND, term: string, context: ToolContex
           ...(seesLeases ? { contratos: row.leases.length, imoveis: row.leases.slice(0, 3).map((lease) => lease.property.title).join(', ') } : {}),
         },
       })),
+    };
+  }
+
+  if (kind === 'fornecedor') {
+    const rows = await db.supplier.findMany({
+      where: { ...base, OR: [{ legal_name: contains }, { trade_name: contains }] },
+      orderBy: [{ legal_name: 'asc' }, { id: 'asc' }],
+      take,
+      select: { id: true, legal_name: true, trade_name: true },
+    });
+    return {
+      columns: [],
+      matches: rows.map((row) => {
+        const name = row.trade_name || row.legal_name;
+        return { id: row.id, llm: { ref: refs.tag('supplier', row.id, name) }, cells: { nome: name } };
+      }),
     };
   }
 
@@ -116,16 +133,16 @@ async function search(kind: keyof typeof KIND, term: string, context: ToolContex
 
 export const directoryTool = defineTool({
   name: 'buscar_cadastro',
-  description: 'Acha um imóvel (pelo nome ou pelo endereço), inquilino ou proprietário e devolve a referência dele, para usar nas outras consultas. Use sempre que a pergunta citar alguém ou algum imóvel pelo nome ou endereço.',
+  description: 'Acha um imóvel (pelo nome ou pelo endereço), inquilino, proprietário ou fornecedor e devolve a referência dele, para usar nas outras consultas. Use sempre que a pergunta citar alguém ou algum imóvel pelo nome ou endereço.',
   parameters: parameters({
-    tipo: enumOf('imovel', 'inquilino', 'proprietario'),
+    tipo: enumOf('imovel', 'inquilino', 'proprietario', 'fornecedor'),
     termo: { ...STRING, description: 'Nome ou parte do nome; para imóvel, também parte do endereço, ex.: "Rua Alemanha, 280" (2 a 60 caracteres)' },
   }),
   schema: z.object({
-    tipo: z.enum(['imovel', 'inquilino', 'proprietario']),
+    tipo: z.enum(['imovel', 'inquilino', 'proprietario', 'fornecedor']),
     termo: z.string().trim().min(2).max(60),
   }).strict(),
-  resources: ['properties', 'tenants', 'owners'],
+  resources: ['properties', 'tenants', 'owners', 'financial-suppliers'],
   resourceFor: (args) => KIND[args.tipo].resource,
   progress: 'Procurando no cadastro',
   async execute(args, context) {

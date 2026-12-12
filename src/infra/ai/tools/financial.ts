@@ -14,8 +14,8 @@ import type { Prisma } from '@/generated/prisma/client';
 import { PrismaFinancialReportsRepository } from '@/infra/repositories/prisma-financial-reports-repository';
 import { parseLocalDate } from '@/shared/utils/date-utils';
 import {
-  assertPeriod, BOOLEAN, dateArg, defineTool, enumOf, found, INTEGER, limitArg, matchCategories,
-  MAX_SCAN_ROWS, nothingFound, nullable, parameters, STRING, ToolLimitError,
+  assertPeriod, BOOLEAN, dateArg, defineTool, enumOf, found, idFromRef, INTEGER, limitArg, matchCategories,
+  MAX_SCAN_ROWS, nothingFound, nullable, parameters, refArg, STRING, ToolLimitError,
 } from './shared';
 
 const MAX_GROUPS = 15;
@@ -28,30 +28,35 @@ const typesOf = (tipo: 'RECEITA' | 'DESPESA' | 'AMBOS' | null | undefined): Type
 const periodLabel = (from: string, to: string) => `${formatDateBR(from)} a ${formatDateBR(to)}`;
 const quoted = (names: string[]) => names.slice(0, 3).map((name) => `"${name}"`).join(', ') + (names.length > 3 ? '…' : '');
 const toCents = (value: number) => Math.round(value * 100);
+const GROUP_FIELD = { categoria: 'category', subcategoria: 'subcategory', centro: 'center', fornecedor: 'contact', mes: 'day' } as const;
+const GROUP_LABEL = { categoria: 'Categoria', subcategoria: 'Subcategoria', centro: 'Centro', fornecedor: 'Fornecedor', mes: 'Mês' } as const;
 
 export const financialSummaryTool = defineTool({
   name: 'resumo_financeiro',
-  description: 'Totais de receitas, despesas e resultado num período, agrupados por categoria, centro ou mês. Use para "quanto recebi", "quanto gastei", aluguéis recebidos, resultado do mês. REALIZADO = pago/recebido; PREVISTO = pendente. Já devolve a média mensal do período (media_mensal_*): use-a para "qual a média".',
+  description: 'Totais de receitas, despesas e resultado num período, agrupados por categoria, subcategoria, centro, fornecedor ou mês. Use para "quanto gastei com o fornecedor X" (busque o fornecedor e passe fornecedor_ref), "quanto recebi", "quanto gastei", aluguéis recebidos, resultado do mês. REALIZADO = pago/recebido; PREVISTO = pendente. Já devolve a média mensal do período (media_mensal_*): use-a para "qual a média".',
   parameters: parameters({
     de: { type: 'string', description: 'AAAA-MM-DD' },
     ate: { type: 'string', description: 'AAAA-MM-DD' },
     tipo: nullable(enumOf('RECEITA', 'DESPESA', 'AMBOS'), 'null = AMBOS'),
     situacao: nullable(enumOf('REALIZADO', 'PREVISTO', 'TODOS'), 'null = TODOS'),
-    agrupar_por: nullable(enumOf('categoria', 'centro', 'mes'), 'null = categoria'),
+    agrupar_por: nullable(enumOf('categoria', 'subcategoria', 'centro', 'fornecedor', 'mes'), 'null = categoria'),
     categoria: nullable(STRING, 'Nome da categoria ou subcategoria, ex.: aluguel'),
+    fornecedor_ref: nullable(STRING, 'Só os lançamentos deste fornecedor (referência como FOR-1, obtida pela busca de cadastro)'),
   }),
   schema: z.object({
     de: dateArg,
     ate: dateArg,
     tipo: z.enum(['RECEITA', 'DESPESA', 'AMBOS']).nullish(),
     situacao: z.enum(['REALIZADO', 'PREVISTO', 'TODOS']).nullish(),
-    agrupar_por: z.enum(['categoria', 'centro', 'mes']).nullish(),
+    agrupar_por: z.enum(['categoria', 'subcategoria', 'centro', 'fornecedor', 'mes']).nullish(),
     categoria: z.string().trim().min(2).max(60).nullish(),
+    fornecedor_ref: refArg,
   }).strict(),
   resources: ['financial-reports'],
   progress: 'Consultando o financeiro',
   async execute(args, { db, companyId, refs }) {
     assertPeriod(args.de, args.ate);
+    const supplierId = idFromRef(refs, args.fornecedor_ref, 'supplier');
     const types = typesOf(args.tipo);
     const status = args.situacao === 'REALIZADO' ? 'COMPLETED' : args.situacao === 'PREVISTO' ? 'PENDING' : undefined;
     const groupBy = args.agrupar_por ?? 'categoria';
@@ -61,6 +66,7 @@ export const financialSummaryTool = defineTool({
       `Lançamentos de ${periodLabel(args.de, args.ate)} (data efetiva)`,
       status === 'COMPLETED' ? 'realizados' : status === 'PENDING' ? 'previstos' : 'realizados e previstos',
       match ? `categoria ${quoted(match.names)}` : '',
+      supplierId ? 'do fornecedor indicado' : '',
     ].filter(Boolean).join(' · ');
     const source = { module: 'Relatórios financeiros', label, href: '/dashboard/relatorios' };
     if (args.categoria && !match) {
@@ -80,9 +86,9 @@ export const financialSummaryTool = defineTool({
         regime: 'caixa',
         status,
         type,
-        filters: match ? { [match.field]: match.ids } : {},
+        filters: { ...(match ? { [match.field]: match.ids } : {}), ...(supplierId ? { supplier_id: [supplierId] } : {}) },
       },
-      groupBy === 'centro' ? 'center' : groupBy === 'mes' ? 'day' : 'category',
+      GROUP_FIELD[groupBy],
     )));
 
     // Valores em centavos para a soma ser exata.
@@ -143,8 +149,9 @@ export const financialSummaryTool = defineTool({
         agrupado_por: groupBy,
         grupos: [
           ...first.map((row) => ({
-            // Centros costumam levar o nome do imóvel ou do dono: vão como referência.
-            grupo: groupBy === 'centro' && row.key !== 'none' ? refs.tag('center', row.key, row.label) : row.label,
+            // Centros e fornecedores costumam levar nome de pessoa ou do imóvel: vão como referência.
+            grupo: groupBy === 'centro' && row.key !== 'none' ? refs.tag('center', row.key, row.label)
+              : groupBy === 'fornecedor' && row.key !== 'none' ? refs.tag('supplier', row.key, row.label) : row.label,
             ...values(row),
           })),
           ...(others.length ? [{
@@ -162,7 +169,7 @@ export const financialSummaryTool = defineTool({
         total: sorted.length,
         truncated: sorted.length > 50,
         columns: [
-          { key: 'grupo', label: groupBy === 'centro' ? 'Centro' : groupBy === 'mes' ? 'Mês' : 'Categoria', format: 'text' },
+          { key: 'grupo', label: GROUP_LABEL[groupBy], format: 'text' },
           ...(types.includes('INCOME') ? [{ key: 'receitas', label: 'Receitas', format: 'currency' as const }] : []),
           ...(types.includes('EXPENSE') ? [{ key: 'despesas', label: 'Despesas', format: 'currency' as const }] : []),
           ...(both ? [{ key: 'resultado', label: 'Resultado', format: 'currency' as const }] : []),
@@ -196,6 +203,7 @@ export const transactionListTool = defineTool({
     somente_vencidos: nullable(BOOLEAN, 'true = só pendentes com data efetiva anterior a hoje'),
     texto: nullable(STRING, 'Busca na descrição (mínimo 3 letras)'),
     categoria: nullable(STRING, 'Nome da categoria ou subcategoria'),
+    fornecedor_ref: nullable(STRING, 'Só os lançamentos deste fornecedor (referência como FOR-1)'),
     limite: nullable(INTEGER, 'De 1 a 50 (null = 20)'),
   }),
   schema: z.object({
@@ -206,12 +214,14 @@ export const transactionListTool = defineTool({
     somente_vencidos: z.boolean().nullish(),
     texto: z.string().trim().min(3).max(60).nullish(),
     categoria: z.string().trim().min(2).max(60).nullish(),
+    fornecedor_ref: refArg,
     limite: limitArg,
   }).strict(),
   resources: ['financial-transactions'],
   progress: 'Consultando lançamentos',
-  async execute(args, { db, companyId, today }) {
+  async execute(args, { db, companyId, today, refs }) {
     assertPeriod(args.de, args.ate);
+    const supplierId = idFromRef(refs, args.fornecedor_ref, 'supplier');
     const types = typesOf(args.tipo);
     const match = args.categoria ? await matchCategories(db, companyId, args.categoria) : null;
     const overdueOnly = args.somente_vencidos === true;
@@ -222,6 +232,7 @@ export const transactionListTool = defineTool({
       overdueOnly ? 'vencidos' : status === 'PENDING' ? 'pendentes' : status === 'COMPLETED' ? 'pagos' : '',
       types.length === 1 ? `${TYPE_LABEL[types[0]].toLowerCase()}s` : '',
       match ? `categoria ${quoted(match.names)}` : '',
+      supplierId ? 'do fornecedor indicado' : '',
       args.texto ? `com "${args.texto}" na descrição` : '',
     ].filter(Boolean).join(' · ');
     const source = { module: 'Lançamentos', label, href: '/dashboard/lancamentos' };
@@ -242,6 +253,7 @@ export const transactionListTool = defineTool({
       ...(overdueOnly ? { canceled_at: null } : {}),
       ...(types.length === 1 ? { category: { type: types[0] } } : {}),
       ...(match ? { [match.field]: { in: match.ids } } : {}),
+      ...(supplierId ? { supplier_id: supplierId } : {}),
       ...(args.texto ? { description: { contains: args.texto, mode: 'insensitive' } } : {}),
     };
 

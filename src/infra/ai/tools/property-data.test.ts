@@ -35,6 +35,25 @@ describe('situação do imóvel', () => {
   });
 });
 
+describe('vacância', () => {
+  const vacant = (leases: { status: string; end_date: Date }[], status: 'AVAILABLE' | 'OCCUPIED' = 'AVAILABLE') =>
+    toPropertyRecord(row('v', 'Casa', 'Rua A', '1', { values: [{ status, purchase_date: null, purchase_value: null, market_value: null }], leases }), today);
+
+  it('conta a partir do dia seguinte ao fim do último contrato não cancelado', () => {
+    const record = vacant([
+      { status: 'ACTIVE', end_date: day('2026-06-30') },
+      { status: 'ACTIVE', end_date: day('2026-11-30') },
+      { status: 'CANCELED', end_date: day('2026-12-05') },
+    ]);
+    expect(record.vacantSince).toEqual(day('2026-12-01'));
+  });
+
+  it('sem contrato anterior, ou com o imóvel ocupado, não há data', () => {
+    expect(vacant([]).vacantSince).toBeNull();
+    expect(vacant([{ status: 'ACTIVE', end_date: day('2027-05-01') }], 'OCCUPIED').vacantSince).toBeNull();
+  });
+});
+
 describe('ficha lida do banco', () => {
   it('converte valores e monta o endereço só para a tela', () => {
     const record = toPropertyRecord(row('9', 'Loja', 'Rua A', '10', {

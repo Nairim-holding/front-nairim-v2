@@ -12,18 +12,27 @@
 ## Ferramentas (`src/infra/ai/tools/`)
 | Nome | Recurso | Regra reaproveitada |
 |---|---|---|
-| `resumo_carteira` | `dashboard` | ocupação do Dashboard, sem a reconciliação que grava; ocupado cujos contratos já terminaram conta como disponível |
-| `listar_contratos` | `leases` | situação por data (`shared/utils/lease-status.ts`) |
-| `alugueis_em_atraso` | `leases` | `findOverdueLeasesForCompany` (sem contatos da imobiliária) |
+| `resumo_carteira` | `dashboard` | ocupação do Dashboard, sem a reconciliação que grava; ocupado cujos contratos já terminaram conta como disponível; também conta proprietários, inquilinos, imobiliárias e fornecedores cadastrados (cada um só com a permissão do módulo) |
+| `listar_contratos` | `leases` | situação por data (`shared/utils/lease-status.ts`); filtra por índice de reajuste e por dias para o término; ordena nos dois sentidos |
+| `alugueis_em_atraso` | `leases` | `findOverdueLeasesForCompany` (sem contatos da imobiliária); `agrupar_por` inquilino ou imóvel devolve o ranking de quem mais deve (total, maior atraso, pendências, contratos) e `inquilino_ref` filtra um inquilino |
 | `resumo_financeiro` | `financial-reports` | `PrismaFinancialReportsRepository` (Data Efetiva, sem transferências); devolve também a **média mensal** (total ÷ meses do período) |
-| `listar_lancamentos` | `financial-transactions` | descrição só na tela |
-| `buscar_cadastro` | `properties`, `tenants` ou `owners` | imóvel é achado por nome **ou endereço** (sem acento, sem diferenciar maiúsculas); dados de locação só com `leases` |
-| `listar_imoveis` | `properties` | quais imóveis: por situação (disponível, ocupado, vendido), proprietário e período de compra; ordena por nome, data ou valor de compra |
+| `comparar_periodos` | `financial-reports` | dois períodos lado a lado (receitas, despesas, resultado): diferença, sentido e variação %; opcionalmente as categorias que mais mudaram. Variação sobre base zero vem como "sem base de comparação" |
+| `listar_lancamentos` | `financial-transactions` | descrição só na tela; filtra por fornecedor |
+| `buscar_cadastro` | `properties`, `tenants`, `owners` ou `financial-suppliers` | imóvel é achado por nome **ou endereço** (sem acento, sem diferenciar maiúsculas); dados de locação só com `leases` |
+| `listar_imoveis` | `properties` | quais imóveis: por situação, proprietário, período de compra, quartos e garagem; ordena por nome, data, valor, área ou tempo vago. Traz características, área e, para os disponíveis, desde quando estão vagos (dia seguinte ao fim do último contrato não cancelado) |
 | `patrimonio_imoveis` | `properties` | soma do valor de compra (e do valor venal, ao lado), por situação |
 | `detalhe_imovel` | `properties` (contratos e comissão exigem `leases`) | ficha de um imóvel (por referência ou por nome/endereço): valores, IPTU dos últimos 3 anos e forma de pagamento, imobiliária e comissão |
+| `vencimentos_iptu` | `properties` | parcelas de IPTU que vencem num período (`PropertyIptu`); o cadastro não diz se a parcela foi paga e a resposta avisa |
+| `carteira_agrupada` | `properties` (aluguel e comissão exigem `leases`) | imóveis, ocupação, contratos, aluguel e comissão por proprietário, imobiliária, tipo, cidade ou bairro; rua, número e CEP nunca saem |
+| `listar_reparos` | `repairs` | reparos por situação, período ou imóvel; descrição e profissional só na tela, fornecedor como referência |
+| `receita_por_imovel` | `financial-reports` | receita realizada por imóvel (pelo contrato do lançamento; aluguel antigo sem contrato é ligado pela regra do relatório de locações) e por proprietário; o que não dá para ligar a um imóvel é informado à parte |
+| `faturas_cartao` | `financial-cards` | faturas em aberto ou pagas; o cartão vai como referência `CAR` |
+| `resumo_investimentos` | `investments` | saldo, aplicado, rendimento, por tipo de produto e vencimentos dos próximos 90 dias (mesma matemática da tela); instituição e produto só na tela |
 | `calcular` | nenhum (aparece para quem consulta algum módulo) | soma, média, diferença, percentual, divisão e multiplicação em `core/ai/calc.ts`; só aceita números que já apareceram na conversa |
 
-Limites: 50 linhas por resposta, período de até 24 meses, 20 mil linhas lidas para somar (acima disso recusa), 3 s por consulta, 4 rodadas e 6 consultas por pergunta, 800 tokens de saída.
+Limites: 50 linhas por resposta, período de até 24 meses, 20 mil linhas lidas para somar (acima disso recusa), 3 s por consulta, 7 rodadas e 10 consultas por pergunta, 800 tokens de saída.
+
+O modelo às vezes escreve a chamada de ferramenta como **texto** (marcação `DSML`) em vez de chamada estruturada. O orquestrador segura os primeiros caracteres de cada rodada, descarta essa marcação, pede ao modelo que refaça a rodada e nunca a mostra ao usuário; na última rodada, cai na mensagem padrão.
 
 ## Regras de negócio adotadas
 Foram escolhas nossas, a partir das perguntas da diretoria; confirme com o cliente se alguma não bater com o que ele espera.

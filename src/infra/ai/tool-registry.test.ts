@@ -41,7 +41,11 @@ describe('contrato das ferramentas', () => {
     expect(runner([]).definitions).toEqual([]);
     expect(runner(['tenants']).definitions.map((item) => item.function.name)).toEqual(['buscar_cadastro', 'calcular']);
     expect(runner(['properties']).definitions.map((item) => item.function.name))
-      .toEqual(['buscar_cadastro', 'listar_imoveis', 'patrimonio_imoveis', 'detalhe_imovel', 'calcular']);
+      .toEqual(['buscar_cadastro', 'listar_imoveis', 'patrimonio_imoveis', 'detalhe_imovel', 'vencimentos_iptu', 'carteira_agrupada', 'calcular']);
+    expect(runner(['financial-reports']).definitions.map((item) => item.function.name)).toEqual(['resumo_financeiro', 'comparar_periodos', 'receita_por_imovel', 'calcular']);
+    expect(runner(['financial-cards']).definitions.map((item) => item.function.name)).toEqual(['faturas_cartao', 'calcular']);
+    expect(runner(['investments']).definitions.map((item) => item.function.name)).toEqual(['resumo_investimentos', 'calcular']);
+    expect(runner(['repairs']).definitions.map((item) => item.function.name)).toEqual(['listar_reparos', 'calcular']);
   });
 
   it('confere a permissão na execução, mesmo que o modelo chame algo fora da lista', async () => {

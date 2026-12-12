@@ -11,12 +11,21 @@ import { assertScan, defineTool, found, MAX_SCAN_ROWS, nothingFound, parameters 
 
 export const portfolioTool = defineTool({
   name: 'resumo_carteira',
-  description: 'Retrato de hoje da carteira: imóveis por situação (ocupados, disponíveis, vendidos), taxa de ocupação, contratos vigentes, aluguel mensal contratado e contratos que terminam nos próximos 30 dias. Use para QUANTOS imóveis estão vagos, ocupação ou tamanho da carteira. Para saber QUAIS imóveis (nomes e endereços), use a lista de imóveis.',
+  description: 'Retrato de hoje da carteira: imóveis por situação (ocupados, disponíveis, vendidos), taxa de ocupação, contratos vigentes, aluguel mensal contratado e contratos que terminam nos próximos 30 dias. Também conta os cadastros (proprietários, inquilinos, imobiliárias, fornecedores). Use para QUANTOS imóveis estão vagos, ocupação, tamanho da carteira ou "quantos inquilinos/proprietários tenho". Para saber QUAIS imóveis (nomes e endereços), use a lista de imóveis.',
   parameters: parameters({}),
   schema: z.object({}).strict(),
   resources: ['dashboard'],
   progress: 'Consultando a carteira de imóveis',
-  async execute(_args, { db, companyId, today }) {
+  async execute(_args, { db, companyId, today, can }) {
+    const active = { company_id: companyId, deleted_at: null };
+    // Só conta o cadastro dos módulos que o usuário pode consultar.
+    const registries = await Promise.all([
+      can('owners') ? db.owner.count({ where: active }) : null,
+      can('tenants') ? db.tenant.count({ where: active }) : null,
+      can('agencies') ? db.agency.count({ where: active }) : null,
+      can('financial-suppliers') ? db.supplier.count({ where: active }) : null,
+    ]);
+    const [owners, tenants, agencies, suppliers] = registries;
     const [properties, leases] = await Promise.all([
       db.property.findMany({
         where: { company_id: companyId, deleted_at: null },
@@ -63,7 +72,11 @@ export const portfolioTool = defineTool({
         taxa_de_ocupacao_formatado: formatPercentBR(occupancy),
         contratos_vigentes: leases.length,
         aluguel_mensal_contratado_formatado: formatBRL(monthlyRent),
-        contratos_terminando_em_30_dias: ending,
+        contratos_terminando: { prazo: 'próximos 30 dias', quantidade: ending },
+        ...(owners !== null ? { proprietarios_cadastrados: owners } : {}),
+        ...(tenants !== null ? { inquilinos_cadastrados: tenants } : {}),
+        ...(agencies !== null ? { imobiliarias_cadastradas: agencies } : {}),
+        ...(suppliers !== null ? { fornecedores_cadastrados: suppliers } : {}),
       },
       block: {
         kind: 'metrics',
@@ -77,6 +90,10 @@ export const portfolioTool = defineTool({
           { label: 'Contratos vigentes', value: leases.length, format: 'number' },
           { label: 'Aluguel mensal contratado', value: monthlyRent, format: 'currency' },
           { label: 'Terminam em 30 dias', value: ending, format: 'number' },
+          ...(owners !== null ? [{ label: 'Proprietários', value: owners, format: 'number' as const }] : []),
+          ...(tenants !== null ? [{ label: 'Inquilinos', value: tenants, format: 'number' as const }] : []),
+          ...(agencies !== null ? [{ label: 'Imobiliárias', value: agencies, format: 'number' as const }] : []),
+          ...(suppliers !== null ? [{ label: 'Fornecedores', value: suppliers, format: 'number' as const }] : []),
         ],
       },
     });

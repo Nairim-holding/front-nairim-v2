@@ -166,12 +166,40 @@ describe('orquestrador do assistente', () => {
     expect(JSON.stringify(events)).not.toContain(PROMPT_CANARY);
   });
 
+  it('nunca mostra a chamada de ferramenta que o modelo escreveu como texto e refaz a rodada', async () => {
+    const markup = '<｜｜DSML｜｜ calls>\n<｜｜DSML｜｜ invoke name="consultar_financeiro">\n</｜｜DSML｜｜ invoke>\n</｜｜DSML｜｜ calls>';
+    const run = setup([{ text: [markup.slice(0, 9), markup.slice(9)] }, ...answer(['Pronto, R$ 2.600,00.'])]);
+    const events = await run.ask('quanto recebi?');
+
+    expect(JSON.stringify(events)).not.toContain('DSML');
+    expect(last(events, 'final')).toMatchObject({ answerKind: 'ANSWER', text: 'Pronto, R$ 2.600,00.' });
+    // O modelo foi lembrado de como chamar ferramentas, e a marcação não entrou no histórico.
+    expect(JSON.stringify(run.requests[1].messages)).toContain('marcações internas');
+    expect(JSON.stringify(run.conversations.get('c1')!.messages)).not.toContain('DSML');
+  });
+
+  it('corta a marcação de ferramenta que aparece no meio do texto', async () => {
+    const run = setup([{ text: ['Vou consultar.', '\n\n<｜DSML｜tool_calls><｜DSML｜invoke name="x">'] }]);
+    const events = await run.ask('pergunta qualquer');
+    expect(last(events, 'final')?.text).toBe('Vou consultar.');
+    expect(JSON.stringify(run.conversations.get('c1')!.messages)).not.toContain('DSML');
+  });
+
+  it('sem rodadas sobrando, devolve um aviso em vez da marcação', async () => {
+    const markup = { text: ['<｜｜DSML｜｜ calls>'] };
+    const call = { call: { name: 'listar', args: '{}' } };
+    const run = setup([...Array(6).fill(call), markup]);
+    const events = await run.ask('em círculo');
+    expect(last(events, 'final')?.text).toBe('Não consegui montar uma resposta. Tente reformular a pergunta.');
+    expect(JSON.stringify(events)).not.toContain('DSML');
+  });
+
   it('não executa ferramentas na última rodada', async () => {
     const call = { call: { name: 'listar', args: '{}' } };
-    const run = setup([call, call, call, { text: ['Chega.'] }]);
+    const run = setup([...Array(6).fill(call), { text: ['Chega.'] }]);
     const events = await run.ask('em círculo');
-    expect(run.requests).toHaveLength(4);
-    expect(run.requests[3].toolChoice).toBe('none');
+    expect(run.requests).toHaveLength(7);
+    expect(run.requests[6].toolChoice).toBe('none');
     expect(last(events, 'final')?.answerKind).toBe('ANSWER');
   });
 
