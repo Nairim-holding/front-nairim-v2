@@ -206,3 +206,98 @@ export function maskPii(input: string): MaskResult {
 
   return { text, removed: [...removed] };
 }
+
+// ─── Nomes cadastrados digitados na pergunta ─────────────────────────────────
+
+export interface NameEntry {
+  entityType: RefEntityType;
+  entityId: string;
+  /** Nome como aparece no cadastro. */
+  label: string;
+}
+
+/** Palavras comuns em nomes de imóveis e empresas: sozinhas não identificam ninguém. */
+const GENERIC_WORDS = new Set([
+  'ltda', 'eireli', 'imobiliaria', 'imoveis', 'imovel', 'empresa', 'casa', 'casas', 'apartamento', 'edificio', 'residencial',
+  'comercial', 'sala', 'salas', 'terreno', 'loja', 'galpao', 'administradora', 'servicos', 'comercio', 'construcoes',
+  'holding', 'grupo', 'participacoes', 'empreendimentos', 'condominio', 'sobrado', 'cobertura', 'chacara', 'fazenda',
+  'sitio', 'predio', 'conjunto', 'bloco', 'torre', 'centro', 'santa', 'santo', 'sao', 'dona', 'junior', 'filho', 'neto',
+  'sociedade', 'associacao', 'investimentos', 'negocios', 'incorporadora', 'corretora', 'gestao', 'patrimonial',
+]);
+
+const MIN_TOKEN = 4;
+
+/** Minúsculas e sem acentos, guardando de que posição do original cada letra veio. */
+function fold(text: string): { folded: string; origin: number[] } {
+  let folded = '';
+  const origin: number[] = [];
+  let index = 0;
+  for (const char of text) {
+    const plain = char.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+    for (let i = 0; i < plain.length; i++) origin.push(index);
+    folded += plain;
+    index += char.length;
+  }
+  origin.push(index);
+  return { folded, origin };
+}
+
+const WORD = /[\p{L}\p{N}]+/gu;
+
+function wordsOf(folded: string): { word: string; start: number; end: number }[] {
+  return [...folded.matchAll(WORD)].map((match) => ({ word: match[0], start: match.index!, end: match.index! + match[0].length }));
+}
+
+/**
+ * Troca por referência (`[INQ-3]`) os nomes cadastrados que a pessoa digitou na
+ * pergunta, para que o provedor não os receba. Casa o nome completo e, nos
+ * demais casos, uma palavra que identifica um único cadastro (ex.: o sobrenome).
+ * Ignora acento e maiúsculas. Quem chama só passa as entidades que o usuário
+ * pode ver, para a referência nunca revelar mais do que ele já tem acesso.
+ */
+export function pseudonymizeNames(text: string, entries: NameEntry[], refs: RefRegistry): string {
+  if (!entries.length || !text.trim()) return text;
+
+  const phrases = new Map<string, NameEntry>();
+  const tokenOwners = new Map<string, Set<string>>();
+  const tokenEntry = new Map<string, NameEntry>();
+  let longest = 1;
+  for (const entry of entries) {
+    const words = wordsOf(fold(entry.label).folded).map((item) => item.word);
+    if (!words.length) continue;
+    const key = words.join(' ');
+    if (!phrases.has(key)) phrases.set(key, entry);
+    longest = Math.max(longest, words.length);
+    for (const word of new Set(words)) {
+      if (word.length < MIN_TOKEN || GENERIC_WORDS.has(word) || !/\p{L}/u.test(word)) continue;
+      const owners = tokenOwners.get(word) ?? new Set<string>();
+      owners.add(`${entry.entityType}:${entry.entityId}`);
+      tokenOwners.set(word, owners);
+      tokenEntry.set(word, entry);
+    }
+  }
+
+  const { folded, origin } = fold(text);
+  const words = wordsOf(folded);
+  const pieces: string[] = [];
+  let copied = 0;
+  for (let i = 0; i < words.length; ) {
+    let hit: { entry: NameEntry; last: number } | null = null;
+    for (let size = Math.min(longest, words.length - i); size >= 1 && !hit; size--) {
+      const entry = phrases.get(words.slice(i, i + size).map((item) => item.word).join(' '));
+      if (entry) hit = { entry, last: i + size - 1 };
+    }
+    if (!hit) {
+      const word = words[i].word;
+      if (tokenOwners.get(word)?.size === 1) hit = { entry: tokenEntry.get(word)!, last: i };
+    }
+    if (!hit) { i++; continue; }
+    const from = origin[words[i].start];
+    const to = origin[words[hit.last].end];
+    pieces.push(text.slice(copied, from), refs.tag(hit.entry.entityType, hit.entry.entityId, hit.entry.label));
+    copied = to;
+    i = hit.last + 1;
+  }
+  pieces.push(text.slice(copied));
+  return pieces.join('');
+}

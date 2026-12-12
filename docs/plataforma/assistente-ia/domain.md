@@ -45,7 +45,7 @@ Foram escolhas nossas, a partir das perguntas da diretoria; confirme com o clien
 ## Segurança
 - Isolamento: sessão → `runWithTenant` em cada consulta → `company_id` explícito → usuário de banco somente leitura.
 - Permissões: o modelo só recebe as ferramentas permitidas e a permissão é relida antes de cada consulta. `calcular` só aparece para quem consulta algum módulo; contratos e comissão da ficha do imóvel só com `leases`.
-- Entrada: CPF, CNPJ, RG, e-mail e telefone são removidos da pergunta. **Nomes e endereços digitados pelo usuário seguem para o provedor**; os que vêm do banco vão só como referência.
+- Entrada: CPF, CNPJ, RG, e-mail e telefone são removidos da pergunta. Nomes **cadastrados** (inquilino, proprietário, fornecedor, imobiliária e imóvel) que o usuário digitar viram referência antes do envio (`pseudonymizeNames`, com a lista de `infra/ai/name-directory.ts`): nome completo ou uma palavra que identifica um só cadastro, sem diferenciar acento nem maiúsculas; só entram os módulos que o usuário pode ver. Nomes não cadastrados, endereços e palavras genéricas seguem como digitados; os que vêm do banco vão só como referência. A tela e o histórico mostram o texto como a pessoa escreveu.
 - Endereço: o modelo nunca recebe rua nem número; a busca por endereço roda no servidor. No banco, `Address` é liberado por coluna (rua, número, bairro, cidade, UF); CEP, complemento e coordenadas ficam negados.
 - Saída: sem HTML nem imagens; só links `/dashboard/...`; marcador no prompt bloqueia vazamento das instruções.
 - Rota: confere `Origin`, corpo de até 8 KB, validação estrita.

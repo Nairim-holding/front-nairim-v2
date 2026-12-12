@@ -11,7 +11,7 @@
 import { LlmError, type LlmClient, type LlmMessage, type LlmStreamEvent, type LlmUsage } from '../llm-client';
 import type { ChatStore, ConversationState, NewChatMessage, StoredChatMessage, ToolOutcome, ToolRunner } from '../ports';
 import { checkGrounding, collectGroundedNumbers } from '../grounding';
-import { maskPii, RefRegistry, sanitizeDeep, stripInvisible, StreamingRevealer } from '../pseudonymizer';
+import { maskPii, pseudonymizeNames, RefRegistry, sanitizeDeep, stripInvisible, StreamingRevealer, type NameEntry } from '../pseudonymizer';
 import { buildTurnContext, PROMPT_CANARY, PROMPT_VERSION, SYSTEM_PROMPT } from '../system-prompt';
 import type { AnswerKind, ChatError, ChatStreamEvent, DataBlock, SourceRef } from '../types';
 
@@ -49,6 +49,8 @@ export interface SendChatMessageDeps {
   llm: LlmClient;
   store: ChatStore;
   tools: ToolRunner;
+  /** Nomes cadastrados que o usuário pode ver: os que ele digitar na pergunta viram referência antes do envio. */
+  names?: { list(): Promise<NameEntry[]> };
   /** Meia-noite UTC do dia atual em São Paulo. */
   today(): Date;
   now(): number;
@@ -130,7 +132,7 @@ export async function sendChatMessage(
   emit: (event: ChatStreamEvent) => void,
 ): Promise<void> {
   const startedAt = deps.now();
-  const { text: question, removed } = maskPii(input.text.trim());
+  const { text: typed, removed } = maskPii(input.text.trim());
   const today = deps.today();
 
   let conversation: ConversationState;
@@ -142,7 +144,7 @@ export async function sendChatMessage(
     }
     conversation = loaded;
   } else {
-    conversation = await deps.store.create(question.slice(0, 120) || 'Nova conversa', PROMPT_VERSION);
+    conversation = await deps.store.create(typed.slice(0, 120) || 'Nova conversa', PROMPT_VERSION);
   }
 
   // Reenvio da mesma pergunta ("Tentar de novo"): não duplica nem cobra de novo.
@@ -163,6 +165,17 @@ export async function sendChatMessage(
   }
   const past = history.turns.flat();
 
+  // O que a pessoa digitou segue para a tela como ela escreveu; o provedor recebe os nomes cadastrados como referência.
+  const refs = new RefRegistry(conversation.refs);
+  let question = typed;
+  if (deps.names) {
+    try {
+      question = pseudonymizeNames(typed, await deps.names.list(), refs);
+    } catch (error) {
+      deps.onError?.(error);
+    }
+  }
+
   let seq = (conversation.messages.at(-1)?.seq ?? 0) + 1;
   const context = buildTurnContext(today, deps.tools.deniedModules);
   const opening: NewChatMessage[] = [];
@@ -171,9 +184,9 @@ export async function sendChatMessage(
   }
   opening.push({
     seq: seq++, role: 'USER', payload: { role: 'user', content: question },
-    displayText: question, clientMessageId: input.clientMessageId,
+    displayText: typed, clientMessageId: input.clientMessageId,
   });
-  const stored = await deps.store.append(conversation.id, opening);
+  const stored = await deps.store.append(conversation.id, opening, refs.newRefs);
   emit({ type: 'meta', conversationId: conversation.id, messageId: stored[stored.length - 1].id, maskedInput: removed });
 
   const messages: LlmMessage[] = [
@@ -181,7 +194,6 @@ export async function sendChatMessage(
     ...past.map((message) => message.payload),
     ...opening.map((message) => message.payload),
   ];
-  const refs = new RefRegistry(conversation.refs);
   const revealer = new StreamingRevealer((text) => refs.reveal(text), PROMPT_CANARY);
   const turnRows: NewChatMessage[] = [];
   const blocks: DataBlock[] = [];

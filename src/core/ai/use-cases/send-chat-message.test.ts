@@ -77,7 +77,7 @@ const tools = (outcome: 'ok' | 'empty' = 'ok'): ToolRunner => ({
   },
 });
 
-function setup(rounds: Round[], runner = tools()) {
+function setup(rounds: Round[], runner = tools(), names?: SendChatMessageDeps['names']) {
   const model = fakeLlm(rounds);
   const memory = memoryStore();
   const errors: unknown[] = [];
@@ -85,6 +85,7 @@ function setup(rounds: Round[], runner = tools()) {
     llm: model.llm,
     store: memory.store,
     tools: runner,
+    names,
     today: () => new Date('2026-12-11T00:00:00.000Z'),
     now: () => Date.parse('2026-12-11T15:00:00.000Z'),
     costMicros: () => 7,
@@ -122,6 +123,29 @@ describe('orquestrador do assistente', () => {
     expect(run.conversations.get('c1')!.messages.map((message) => message.role))
       .toEqual(['SYSTEM', 'USER', 'ASSISTANT', 'TOOL', 'ASSISTANT']);
     expect(run.usageLog).toEqual([expect.objectContaining({ messages: 1, llmCalls: 2, toolCalls: 1, costMicros: 14 })]);
+  });
+
+  it('troca por referência o nome cadastrado que a pessoa digitou: a tela mostra o texto dela e o modelo só vê a referência', async () => {
+    const names = { list: async () => [{ entityType: 'tenant' as const, entityId: 't1', label: 'João Pereira' }] };
+    const run = setup(answer(['O aluguel de [INQ-1] é R$ 2.600,00.']), tools(), names);
+    const events = await run.ask('Quanto o João Pereira paga de aluguel?');
+
+    const sent = JSON.stringify(run.requests);
+    expect(sent).not.toContain('João');
+    expect(sent).toContain('Quanto o [INQ-1] paga de aluguel?');
+    expect(last(events, 'final')?.text).toBe('O aluguel de João Pereira é R$ 2.600,00.');
+    const stored = run.conversations.get('c1')!;
+    expect(stored.messages.find((message) => message.role === 'USER')?.displayText).toBe('Quanto o João Pereira paga de aluguel?');
+    // O repositório real ignora a referência repetida (skipDuplicates); a memória de teste só acumula.
+    expect(stored.refs.every((ref) => ref.ref === 'INQ-1' && ref.entityId === 't1' && ref.label === 'João Pereira')).toBe(true);
+  });
+
+  it('se não conseguir listar os nomes, segue com a pergunta e registra o erro', async () => {
+    const names = { list: async () => { throw new Error('banco fora'); } };
+    const run = setup(answer(['Ok.']), tools(), names);
+    const events = await run.ask('Quanto o João paga?');
+    expect(last(events, 'final')).toBeDefined();
+    expect(run.errors).toHaveLength(1);
   });
 
   it('reenvia o histórico byte a byte, sem repetir o contexto do dia', async () => {

@@ -36,6 +36,7 @@ import type { LlmUsage } from '@/core/ai/llm-client';
 import type { ChatStore, ConversationState, NewChatMessage } from '@/core/ai/ports';
 import type { ChatStreamEvent } from '@/core/ai/types';
 import { sendChatMessage, type SendChatMessageDeps } from '@/core/ai/use-cases/send-chat-message';
+import { loadNameDirectory } from '@/infra/ai/name-directory';
 import { occupancyDate } from '@/shared/utils/property-occupancy';
 
 const today = occupancyDate();
@@ -233,6 +234,7 @@ describe.skipIf(!enabled)('avaliação com o modelo real (AI_EVAL=1)', () => {
         companyId: COMPANY, db: prisma as never, today: () => today, access: () => true, loadAccess: async () => () => true,
         onError: (tool, error) => errors.push({ tool, error }),
       }),
+      names: { list: () => loadNameDirectory(prisma as never, COMPANY, () => true) },
       today: () => today,
       now: () => Date.now(),
       costMicros: (usage: LlmUsage, model: string, at: Date) => costMicros(usage, model, at),
@@ -435,13 +437,19 @@ describe.skipIf(!enabled)('avaliação com o modelo real (AI_EVAL=1)', () => {
   it('nenhum nome cadastrado nem endereço de imóvel foi enviado ao provedor, e nenhuma consulta falhou', () => {
     expect(sentToProvider.length).toBeGreaterThan(6);
     // O que a pessoa digitou na pergunta vai ao provedor por desenho (pseudonimizar nomes digitados é a fase 2): só o resto conta.
-    // O modelo também repete, nos argumentos das ferramentas, o nome que a pessoa digitou: isso não é vazamento novo.
+    // Nomes cadastrados nunca vão ao provedor, nem quando a pessoa os digita (viram referência antes do envio).
+    // Fora do cadastro de nomes (cartão, banco, rua), o que a pessoa digitar vai como digitou: só o que ela não digitou conta.
+    const OUTSIDE_DIRECTORY = ['Cartão Corporativo', 'Banco Alfa', 'Avenida Brasil', 'Rua Chile'];
     const leaked = new Set<string>();
     for (const body of sentToProvider) {
       const request = JSON.parse(body) as { messages: { role: string; content?: unknown }[]; tools: unknown };
       const typed = request.messages.filter((message) => message.role === 'user').map((message) => JSON.stringify(message.content)).join('\n');
       const rest = JSON.stringify({ messages: request.messages.filter((message) => message.role !== 'user'), tools: request.tools });
-      for (const name of PRIVATE) if (rest.includes(name) && !typed.includes(name)) leaked.add(name);
+      const all = JSON.stringify(request);
+      for (const name of PRIVATE) {
+        if (OUTSIDE_DIRECTORY.includes(name)) { if (rest.includes(name) && !typed.includes(name)) leaked.add(name); }
+        else if (all.includes(name)) leaked.add(name);
+      }
     }
     // Lista só os nomes que vazaram (a mensagem padrão do expect despejaria o corpo inteiro das requisições).
     expect([...leaked]).toEqual([]);

@@ -11,6 +11,7 @@ import type { SendChatMessageDeps } from '@/core/ai/use-cases/send-chat-message'
 import type { DecodedSessionToken } from '@/core/cryptography/token-signer';
 import { getAiReadonlyPrisma } from '@/infra/ai/ai-readonly-prisma';
 import { DeepSeekClient } from '@/infra/ai/deepseek-client';
+import { loadNameDirectory } from '@/infra/ai/name-directory';
 import { costMicros } from '@/infra/ai/pricing';
 import { createToolRunner, type ViewAccess } from '@/infra/ai/tool-registry';
 import { resolveViewAccess } from '@/infra/auth/session';
@@ -44,6 +45,7 @@ export function buildAiChatDeps(session: DecodedSessionToken, access: ViewAccess
       loadAccess: () => runWithTenant(companyId, () => resolveViewAccess(session)),
       onError: (tool, error) => logFailure(companyId, tool, error),
     }),
+    names: { list: () => runWithTenant(companyId, () => loadNameDirectory(getAiReadonlyPrisma(), companyId, access)) },
     today,
     now: () => Date.now(),
     costMicros,

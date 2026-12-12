@@ -1,5 +1,13 @@
 # Histórico
 
+### 2026-12-12 — Nomes digitados viram referência e termos citam a voz
+**Arquivos:** `src/core/ai/pseudonymizer.ts` (`pseudonymizeNames`), `use-cases/send-chat-message.ts`, `src/infra/ai/name-directory.ts` (novo), `src/infra/factories/ai-chat-factory.ts`, `src/shared/data/ai-chat-terms.ts`, testes e `ai-chat.eval.test.ts`.
+**Razão:** dois pontos que estavam em aberto: o provedor recebia os nomes que a pessoa digitava na pergunta, e os termos não citavam o ditado por voz.
+**Impacto:**
+- Nome cadastrado digitado na pergunta é trocado por referência (`[INQ-1]`, `[IMV-2]`…) antes de ir ao provedor; a tela mostra o texto original. Custa uma leitura de nomes por pergunta (até 5 mil por tipo).
+- **Termos novos (versão 2026-12-12): cada empresa precisa aceitar de novo** — até lá o assistente fica desligado para ela (a tela mostra os termos ao administrador). Texto novo: seção "Comando por voz" e a regra dos nomes. Continua sendo minuta, a revisar pelo jurídico.
+- Eval com o modelo real: 18 cenários, e a checagem de privacidade agora falha se qualquer nome cadastrado chegar ao provedor, inclusive os digitados.
+
 ### 2026-12-12 — Cobertura de perguntas e Next 16.4.6
 **Arquivos:** `package.json` (Next e eslint-config-next 16.4.6); `src/infra/ai/tools/{iptu,compare,portfolio-groups,repairs,income-by-property,cards,investments}.ts` (novos); `leases.ts`, `financial.ts`, `portfolio.ts`, `properties.ts`, `property-data.ts`, `directory.ts`, `tool-registry.ts`; `src/core/ai/pseudonymizer.ts` (referência `CAR`), `use-cases/send-chat-message.ts`; `scripts/ai-readonly-grants.sql`; testes de integração e `ai-chat.eval.test.ts`.
 **Razão:** o Next 16.4.3 fazia o build falhar na primeira tentativa por um aviso de segurança; e o objetivo é a pessoa perguntar qualquer coisa sobre os dados e a IA saber responder. Foram levantadas perguntas ainda sem resposta (inadimplência por inquilino, vencimentos de IPTU, comparação entre períodos) e outras por exploração com o modelo real.
@@ -31,4 +39,4 @@
 **Razão:** perguntar em linguagem natural sobre os dados da própria empresa.
 **Impacto:** novas tabelas `Ai*`; permissão "Assistente de IA"; `findOverdueLeasesForCompany` e `PrismaFinancialReportsRepository` aceitam outro client; a regra de situação da locação foi para `shared/utils/lease-status.ts`; "Exclusão de dados da empresa" ganhou o grupo das conversas. O assistente fica invisível até ser ligado, mas a migration precisa estar aplicada antes de ele ser ligado (ver [operação](operacao.md)).
 
-**Ainda não feito:** RLS no banco, regeneração automática quando a conferência falha, pseudonimizar nomes digitados, avaliação 👍/👎, tela de limites e consumo, citar a voz nos termos de uso.
+**Ainda não feito:** RLS no banco, regeneração automática quando a conferência falha, avaliação 👍/👎, tela de limites e consumo (nomes digitados e voz nos termos: feitos em 12/12/2026).

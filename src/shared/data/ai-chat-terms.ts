@@ -6,7 +6,7 @@
  *
  * Camada: shared (texto estático).
  */
-export const AI_TERMS_VERSION = '2026-12-11';
+export const AI_TERMS_VERSION = '2026-12-12';
 
 export const AI_TERMS: { title: string; text: string }[] = [
   {
@@ -19,7 +19,11 @@ export const AI_TERMS: { title: string; text: string }[] = [
   },
   {
     title: 'O que é enviado ao provedor',
-    text: 'A pergunta digitada (com CPF, CNPJ, RG, e-mail e telefone removidos) e valores, datas, situações e categorias ligados a códigos. Nomes de inquilinos, proprietários e imóveis cadastrados, documentos, contatos, endereços e descrições de lançamentos não são enviados. Nomes que a própria pessoa digitar na pergunta são enviados.',
+    text: 'A pergunta digitada (com CPF, CNPJ, RG, e-mail e telefone removidos) e valores, datas, situações e categorias ligados a códigos. Nomes de inquilinos, proprietários, imobiliárias, fornecedores e imóveis cadastrados, documentos, contatos, endereços e descrições de lançamentos não são enviados: os nomes cadastrados que a pessoa digitar na pergunta são trocados por códigos antes do envio. Nomes e endereços que não estejam cadastrados, ou que a pessoa escreva de outra forma, podem ser enviados como digitados.',
+  },
+  {
+    title: 'Comando por voz',
+    text: 'Quem usar o ditado por voz tem o áudio transcrito pelo próprio navegador, que pode enviá-lo ao serviço de reconhecimento de voz do fabricante (por exemplo, Google no Chrome e Microsoft no Edge). O Nairim não recebe nem guarda o áudio: recebe só o texto transcrito, que segue as mesmas regras de envio acima. O ditado é opcional.',
   },
   {
     title: 'Conversas guardadas',

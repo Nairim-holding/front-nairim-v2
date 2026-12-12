@@ -1,7 +1,7 @@
 # Operação e ativação
 
 ## Antes de ligar em um ambiente
-1. **Jurídico/encarregado:** o texto em `src/shared/data/ai-chat-terms.ts` é uma minuta. O provedor trata os dados na China: revise a base legal, o contrato com os clientes e a necessidade de relatório de impacto. **A minuta ainda não fala do ditado por voz** (veja "Voz" abaixo): inclua na próxima revisão e mude a versão do texto, o que pede novo aceite de cada empresa.
+1. **Jurídico/encarregado:** o texto em `src/shared/data/ai-chat-terms.ts` é uma minuta. O provedor trata os dados na China: revise a base legal, o contrato com os clientes e a necessidade de relatório de impacto. A minuta (versão 2026-12-12) já cita o ditado por voz e a troca de nomes cadastrados por código; qualquer mudança futura no texto exige mudar a versão, o que pede novo aceite de cada empresa.
 2. Confirme que a porta do PostgreSQL não está exposta na internet e que a senha do banco é forte. Um usuário novo de banco aumenta o que há para proteger.
 
 ## Antes do push em `main`
@@ -41,7 +41,6 @@ Botão de microfone ao lado do campo, com a Web Speech API do navegador. Não h�
 - No Chrome e no Edge o áudio vai ao serviço de voz do Google ou da Microsoft para virar texto; isso é dito ao usuário no primeiro uso (aviso lembrado em `localStorage`, chave `nairim.ai-chat.voice-notice-v1`). Para exigir o aviso de novo, troque o sufixo da chave.
 - No Firefox e em navegadores sem a API o botão não aparece; o chat segue só digitado.
 - O texto falado passa pelos mesmos filtros da pergunta digitada (mascara CPF, e-mail etc.) e pelas mesmas permissões e limites.
-- Pendência jurídica: a minuta dos termos ainda não menciona a voz (ver "Antes de ligar").
 
 ## Avaliação com o modelo real
 `src/infra/ai/ai-chat.eval.test.ts` faz as perguntas da diretoria contra dados **fictícios** em PGlite, com a chave real, e confere ferramenta usada, números verificados e que nenhum nome cadastrado chegou ao provedor. Roda só com `AI_EVAL=1` e `DEEPSEEK_API_KEY` (`AI_EVAL_LOG=<arquivo>` guarda as respostas para ler). Não roda no CI. Use depois de mexer em prompt, descrição de ferramenta ou regra de conferência.
