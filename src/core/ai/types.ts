@@ -86,4 +86,25 @@ export type ChatStreamEvent =
     }
   | ({ type: 'error' } & ChatError);
 
+/** Conversa anterior na lista do histórico. */
+export interface ConversationSummary {
+  id: string;
+  title: string;
+  /** ISO 8601. */
+  lastMessageAt: string;
+}
+
+/** Mensagem de uma conversa reaberta: o que foi mostrado na tela, com nomes reais. */
+export interface HistoryMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  text: string;
+  blocks: DataBlock[];
+  sources: SourceRef[];
+  answerKind?: AnswerKind;
+  grounding?: GroundingStatus;
+  /** Liga a pergunta à resposta. */
+  clientMessageId: string;
+}
+
 export const AI_CHAT_MAX_INPUT = 2000;

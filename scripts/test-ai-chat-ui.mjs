@@ -29,6 +29,19 @@ try {
     export const acceptAiTermsAction = async () => { state.enabled = true; return { ok: true, data: null }; };
     export const disableAiAssistantAction = async () => { state.enabled = false; return { ok: true, data: null }; };
     export const deleteMyAiConversationsAction = async () => ({ ok: true, data: { deleted: 1 } });
+    state.history ??= [
+      { id: 'c1', title: 'Quais contratos vencem nos próximos 30 dias?', lastMessageAt: '2026-12-11T14:00:00.000Z' },
+      { id: 'c2', title: 'Quanto recebi em novembro?', lastMessageAt: '2026-12-10T09:30:00.000Z' },
+    ];
+    export const listMyAiConversationsAction = async () => ({ ok: true, data: [...state.history] });
+    export const openMyAiConversationAction = async (id) => {
+      state.opened = id;
+      return { ok: true, data: [
+        { id: 'u1', role: 'user', text: 'Quais contratos vencem nos próximos 30 dias?', blocks: [], sources: [], clientMessageId: 'h1' },
+        { id: 'a1', role: 'assistant', text: 'Há 1 contrato reaberto do histórico.', blocks: [block], sources: [source], answerKind: 'ANSWER', grounding: 'VERIFIED', clientMessageId: 'h1' },
+      ] };
+    };
+    export const deleteMyAiConversationAction = async (id) => { state.history = state.history.filter((item) => item.id !== id); return { ok: true, data: null }; };
 
     const source = { module: 'Locações', label: 'Contratos de locação: não cancelados', href: '/dashboard/locacoes' };
     const block = { kind: 'table', id: 'call-1', title: 'Contratos de locação', total: 3, truncated: true, source,
@@ -217,6 +230,28 @@ try {
   await page.waitForFunction(() => document.activeElement?.hasAttribute('data-ai-launcher'));
   await launcher.click();
   await dialog.getByText('Nenhum registro encontrado.').waitFor();
+
+  // Histórico: listar, reabrir, continuar e apagar uma
+  await dialog.getByRole('button', { name: 'Conversas anteriores' }).click();
+  await dialog.getByText('Quanto recebi em novembro?').waitFor();
+  assert.equal(await dialog.getByRole('listitem').count(), 2);
+  await shot(page, '10-historico');
+  await dialog.getByRole('button', { name: /Quais contratos vencem nos próximos 30 dias\?/ }).first().click();
+  await dialog.getByText('Há 1 contrato reaberto do histórico.', { exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => window.__state.opened), 'c1');
+  assert.ok(await dialog.getByText('Joao Inquilino').first().isVisible(), 'A tabela da conversa reaberta volta com os nomes');
+  await input.fill('e os vencidos?');
+  await input.press('Enter');
+  await page.waitForFunction(() => window.__state.calls.at(-1)?.conversationId === 'c1');
+  await dialog.getByRole('button', { name: 'Enviar' }).waitFor();
+  await dialog.getByRole('button', { name: 'Conversas anteriores' }).click();
+  await dialog.getByRole('button', { name: 'Apagar a conversa: Quanto recebi em novembro?' }).click();
+  await page.getByRole('button', { name: 'Confirmar' }).click();
+  await page.waitForFunction(() => window.__state.messages.includes('Conversa apagada.'));
+  await page.waitForFunction(() => window.__state.history.length === 1);
+  await dialog.getByText('Quanto recebi em novembro?').waitFor({ state: 'detached' });
+  await dialog.getByRole('button', { name: 'Conversas anteriores' }).click();
+  await input.waitFor();
 
   // Limite
   await input.fill('cota');

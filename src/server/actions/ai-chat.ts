@@ -5,22 +5,25 @@
  * Handler `/api/ai/chat`): visibilidade do botão, estado inicial, opt-in da
  * empresa e exclusão das conversas.
  */
-import { ForbiddenError, ValidationError } from '@/core/errors/domain-errors';
+import { ForbiddenError, NotFoundError, ValidationError } from '@/core/errors/domain-errors';
 import { checkQuota } from '@/infra/ai/usage-guard';
 import { isAdminRole, resolveViewAccess, withTenant } from '@/infra/auth/session';
 import { isAiChatConfigured } from '@/infra/config/env';
 import prisma from '@/infra/database/prisma';
 import {
+  deleteUserConversation,
   deleteUserConversations,
   disableAiAssistant,
   enableAiAssistant,
   findAiSettings,
+  listUserConversations,
   readAiUsage,
+  readUserConversation,
 } from '@/infra/repositories/prisma-ai-chat-repository';
 import { type ActionResult, runAction } from '@/shared/actions/action-result';
 import { AI_TERMS_VERSION } from '@/shared/data/ai-chat-terms';
 import { occupancyDate } from '@/shared/utils/property-occupancy';
-import type { ChatError } from '@/core/ai/types';
+import type { ChatError, ConversationSummary, HistoryMessage } from '@/core/ai/types';
 
 export interface AiChatStatus {
   /** Mostra o botão: configurado, com permissão e (habilitado ou é admin). */
@@ -121,4 +124,37 @@ export async function deleteMyAiConversationsAction(): Promise<ActionResult<{ de
   return runAction(() => withTenant(async (session) => ({
     deleted: await deleteUserConversations(session.company_id, session.id),
   })));
+}
+
+async function requireChatAccess(session: Parameters<typeof resolveViewAccess>[0]): Promise<void> {
+  if (!isAiChatConfigured() || !(await resolveViewAccess(session))('ai-assistant')) {
+    throw new ForbiddenError('Assistente indisponível para este usuário.');
+  }
+}
+
+/** Conversas anteriores do próprio usuário nesta empresa. */
+export async function listMyAiConversationsAction(): Promise<ActionResult<ConversationSummary[]>> {
+  return runAction(() => withTenant(async (session) => {
+    await requireChatAccess(session);
+    return listUserConversations(session.company_id, session.id);
+  }));
+}
+
+/** Reabre uma conversa anterior. Conversa de outra pessoa ou empresa dá "não encontrada". */
+export async function openMyAiConversationAction(conversationId: string): Promise<ActionResult<HistoryMessage[]>> {
+  return runAction(() => withTenant(async (session) => {
+    await requireChatAccess(session);
+    const messages = await readUserConversation(session.company_id, session.id, String(conversationId));
+    if (!messages) throw new NotFoundError('Conversa não encontrada.');
+    return messages;
+  }));
+}
+
+export async function deleteMyAiConversationAction(conversationId: string): Promise<ActionResult<null>> {
+  return runAction(() => withTenant(async (session) => {
+    if (!(await deleteUserConversation(session.company_id, session.id, String(conversationId)))) {
+      throw new NotFoundError('Conversa não encontrada.');
+    }
+    return null;
+  }));
 }

@@ -447,6 +447,29 @@ describe('POST /api/ai/chat', () => {
     expect(await prisma.aiConversation.count({ where: { company_id: 'a' } })).toBe(1);
   });
 
+  it('lista e reabre só as conversas do próprio usuário, sem o que é trocado com o modelo', async () => {
+    const mine = await actions.listMyAiConversationsAction();
+    if (!mine.ok) throw new Error(mine.error);
+    expect(mine.data).toHaveLength(1);
+    expect(mine.data[0].title).toContain('Quais contratos vencem');
+
+    const opened = await actions.openMyAiConversationAction(mine.data[0].id);
+    if (!opened.ok) throw new Error(opened.error);
+    expect(opened.data.map((message) => message.role)).toEqual(['user', 'assistant']);
+    expect(opened.data[1]).toMatchObject({
+      answerKind: 'ANSWER', text: 'Há 1 contrato, de Joao Inquilino, com aluguel de R$ 2.600,00.',
+    });
+    expect(opened.data[1].blocks).toHaveLength(1);
+    expect(JSON.stringify(opened.data)).not.toMatch(/tool_calls|llm_payload|\[INQ-/);
+
+    state.company = 'b';
+    state.user = 'user-b';
+    expect(await actions.listMyAiConversationsAction()).toMatchObject({ ok: true, data: [] });
+    expect(await actions.openMyAiConversationAction(mine.data[0].id)).toMatchObject({ ok: false });
+    expect(await actions.deleteMyAiConversationAction(mine.data[0].id)).toMatchObject({ ok: false });
+    expect(await prisma.aiConversation.count({ where: { company_id: 'a' } })).toBe(1);
+  });
+
   it('respeita a permissão do grupo e a cota diária', async () => {
     await prisma.userGroup.create({ data: { id: 'sem-chat', company_id: 'a', description: 'Sem chat' } });
     await prisma.user.update({ where: { id: 'user-a' }, data: { user_group_id: 'sem-chat' } });
@@ -459,7 +482,10 @@ describe('POST /api/ai/chat', () => {
   });
 
   it('apaga as conversas do usuário com mensagens e referências', async () => {
-    expect(await actions.deleteMyAiConversationsAction()).toMatchObject({ ok: true, data: { deleted: 1 } });
+    const conversation = await prisma.aiConversation.findFirstOrThrow({ where: { company_id: 'a' } });
+    expect(await actions.deleteMyAiConversationAction(conversation.id)).toMatchObject({ ok: true });
+    expect(await actions.deleteMyAiConversationAction(conversation.id)).toMatchObject({ ok: false });
+    expect(await actions.deleteMyAiConversationsAction()).toMatchObject({ ok: true, data: { deleted: 0 } });
     expect(await prisma.aiMessage.count({ where: { user_id: 'user-a' } })).toBe(0);
     expect(await prisma.aiEntityRef.count({ where: { company_id: 'a' } })).toBe(0);
   });

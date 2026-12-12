@@ -7,6 +7,9 @@
 | `getAiChatBootstrapAction()` | `ai-assistant:view` | habilitado, empresa, sugestões, cota esgotada |
 | `acceptAiTermsAction(versao)` | admin + `ai-assistant:view` | habilita o assistente na empresa |
 | `disableAiAssistantAction()` | admin | desliga na empresa |
+| `listMyAiConversationsAction()` | sessão + permissão do assistente | últimas 30 conversas do próprio usuário (título e data) |
+| `openMyAiConversationAction(id)` | sessão + permissão do assistente | pergunta e resposta final de uma conversa do usuário, com nomes e tabelas como foram exibidos; de outro usuário ou empresa dá "não encontrada" |
+| `deleteMyAiConversationAction(id)` | sessão | apaga uma conversa do próprio usuário |
 | `deleteMyAiConversationsAction()` | sessão | apaga as próprias conversas na empresa |
 
 ## `POST /api/ai/chat`

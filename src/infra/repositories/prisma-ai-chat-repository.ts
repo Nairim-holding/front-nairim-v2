@@ -10,7 +10,7 @@
 import type { ChatStore, ConversationState, NewChatMessage, StoredChatMessage, UsageDelta } from '@/core/ai/ports';
 import type { EntityRef, RefEntityType } from '@/core/ai/pseudonymizer';
 import type { LlmMessage } from '@/core/ai/llm-client';
-import type { DataBlock, SourceRef } from '@/core/ai/types';
+import type { ConversationSummary, DataBlock, HistoryMessage, SourceRef } from '@/core/ai/types';
 import { NotFoundError } from '@/core/errors/domain-errors';
 import type { AiMessage, Prisma } from '@/generated/prisma/client';
 import prisma from '@/infra/database/prisma';
@@ -202,6 +202,61 @@ export async function readAiUsage(companyId: string, userId: string, today: Date
     userTokensToday: (mine?.cache_miss_tokens ?? 0) + (mine?.output_tokens ?? 0),
     companyCostThisMonthMicros: month._sum.cost_micros ?? 0,
   };
+}
+
+/** Conversas anteriores do usuário, da mais recente para a mais antiga. */
+export async function listUserConversations(companyId: string, userId: string, limit = 30): Promise<ConversationSummary[]> {
+  const rows = await prisma.aiConversation.findMany({
+    where: { company_id: companyId, user_id: userId },
+    orderBy: { last_message_at: 'desc' },
+    take: limit,
+    select: { id: true, title: true, last_message_at: true },
+  });
+  return rows.map((row) => ({ id: row.id, title: row.title, lastMessageAt: row.last_message_at.toISOString() }));
+}
+
+/**
+ * Reabre uma conversa do próprio usuário: só pergunta e resposta final, com o
+ * texto e as tabelas exatamente como foram exibidos. Mensagens de sistema,
+ * chamadas de ferramenta e o que foi trocado com o modelo não saem daqui.
+ */
+export async function readUserConversation(
+  companyId: string, userId: string, conversationId: string,
+): Promise<HistoryMessage[] | null> {
+  const owner = { company_id: companyId, user_id: userId };
+  const conversation = await prisma.aiConversation.findFirst({ where: { id: conversationId, ...owner }, select: { id: true } });
+  if (!conversation) return null;
+  const rows = await prisma.aiMessage.findMany({
+    where: { conversation_id: conversation.id, ...owner, role: { in: ['USER', 'ASSISTANT'] } },
+    orderBy: { seq: 'asc' },
+  });
+  const messages: HistoryMessage[] = [];
+  let clientMessageId = '';
+  for (const row of rows) {
+    if (row.role === 'USER') {
+      clientMessageId = row.client_message_id ?? row.id;
+      messages.push({
+        id: row.id, role: 'user', text: row.display_text ?? '', blocks: [], sources: [], clientMessageId,
+      });
+    } else if (row.answer_kind) { // sem tipo = rodada intermediária de chamada de ferramenta
+      messages.push({
+        id: row.id,
+        role: 'assistant',
+        text: row.display_text ?? '',
+        blocks: (row.display_blocks as unknown as DataBlock[] | null) ?? [],
+        sources: (row.sources as unknown as SourceRef[] | null) ?? [],
+        answerKind: row.answer_kind,
+        grounding: row.grounding ?? undefined,
+        clientMessageId,
+      });
+    }
+  }
+  return messages;
+}
+
+export async function deleteUserConversation(companyId: string, userId: string, conversationId: string): Promise<boolean> {
+  const result = await prisma.aiConversation.deleteMany({ where: { id: conversationId, company_id: companyId, user_id: userId } });
+  return result.count > 0;
 }
 
 /** Apaga as conversas do usuário na empresa (mensagens e referências em cascata). */

@@ -1,5 +1,10 @@
 # Histórico
 
+### 2026-12-12 — Histórico de conversas
+**Arquivos:** `src/components/chat/HistoryList.tsx` (novo), `ChatPanel.tsx`, `src/hooks/useChatStream.ts`, `src/server/actions/ai-chat.ts`, `src/infra/repositories/prisma-ai-chat-repository.ts`, `src/core/ai/types.ts`.
+**Razão:** o diretor perguntou como ver as conversas anteriores; elas já eram gravadas, mas não havia tela.
+**Impacto:** três ações novas (listar, reabrir, apagar uma). Sem migration e sem mudança de permissões no banco. Conversa de outro usuário ou empresa não abre.
+
 ### 2026-12-11 — Perguntas da diretoria: contas, imóveis, IPTU, comissão e voz
 **Arquivos:** `src/core/ai/calc.ts`, `grounding.ts`, `pseudonymizer.ts`, `system-prompt.ts`, `ports.ts`, `use-cases/send-chat-message.ts`; `src/infra/ai/tools/{calculator,properties,property-data,financial,directory,portfolio,shared}.ts`, `tool-registry.ts`; `src/components/chat/ChatInput.tsx`, `src/hooks/useSpeechInput.ts`, `src/shared/utils/speech-recognition.ts`; `scripts/ai-readonly-grants.sql` (novo), `scripts/ai-readonly-role.sql`, `scripts/test-ai-chat-ui.mjs`; `src/infra/ai/ai-chat.eval.test.ts` (novo).
 **Razão:** o diretor testou o assistente e seis perguntas dele falharam: média das receitas dos últimos 6 meses (recusou dividir), imóveis vagos e quais, último imóvel comprado, patrimônio em imóveis, IPTU de um imóvel pelo endereço e repasse/imobiliária de um imóvel. Ele também pediu comando por voz.
@@ -16,4 +21,4 @@
 **Razão:** perguntar em linguagem natural sobre os dados da própria empresa.
 **Impacto:** novas tabelas `Ai*`; permissão "Assistente de IA"; `findOverdueLeasesForCompany` e `PrismaFinancialReportsRepository` aceitam outro client; a regra de situação da locação foi para `shared/utils/lease-status.ts`; "Exclusão de dados da empresa" ganhou o grupo das conversas. O assistente fica invisível até ser ligado, mas a migration precisa estar aplicada antes de ele ser ligado (ver [operação](operacao.md)).
 
-**Ainda não feito:** RLS no banco, regeneração automática quando a conferência falha, pseudonimizar nomes digitados, lista de conversas anteriores, avaliação 👍/👎, tela de limites e consumo, citar a voz nos termos de uso.
+**Ainda não feito:** RLS no banco, regeneração automática quando a conferência falha, pseudonimizar nomes digitados, avaliação 👍/👎, tela de limites e consumo, citar a voz nos termos de uso.

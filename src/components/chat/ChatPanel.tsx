@@ -8,19 +8,24 @@
  */
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { Loader2, Power, SquarePen, Trash2, X } from 'lucide-react';
+import { History, Loader2, Power, SquarePen, Trash2, X } from 'lucide-react';
 import Popup from '@/components/feedback/ConfirmDialog';
 import { useMessageContext } from '@/contexts';
+import type { ConversationSummary } from '@/core/ai/types';
 import { useChatStream } from '@/hooks/useChatStream';
 import {
   acceptAiTermsAction,
+  deleteMyAiConversationAction,
   deleteMyAiConversationsAction,
   disableAiAssistantAction,
   getAiChatBootstrapAction,
+  listMyAiConversationsAction,
+  openMyAiConversationAction,
   type AiChatBootstrap,
 } from '@/server/actions/ai-chat';
 import { AI_TERMS_VERSION } from '@/shared/data/ai-chat-terms';
 import ChatInput from './ChatInput';
+import HistoryList from './HistoryList';
 import MessageList from './MessageList';
 import TermsGate from './TermsGate';
 import { InlineError, LimitReachedBanner } from './states';
@@ -51,7 +56,12 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose():
   const input = useRef<HTMLTextAreaElement>(null);
   const [bootstrap, setBootstrap] = useState<AiChatBootstrap | null>(null);
   const [loadError, setLoadError] = useState('');
-  const [confirm, setConfirm] = useState<'delete' | 'disable' | null>(null);
+  const [confirm, setConfirm] = useState<'delete' | 'delete-one' | 'disable' | null>(null);
+  const [view, setView] = useState<'chat' | 'history'>('chat');
+  const [history, setHistory] = useState<ConversationSummary[] | null>(null);
+  const [historyError, setHistoryError] = useState('');
+  const [historyBusy, setHistoryBusy] = useState<string | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -71,6 +81,36 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose():
   }, [load]);
 
   const enabled = bootstrap?.enabled === true;
+
+  const loadHistory = useCallback(async () => {
+    setHistoryError('');
+    const result = await listMyAiConversationsAction();
+    if (result.ok) setHistory(result.data);
+    else setHistoryError(result.error);
+  }, []);
+
+  const toggleHistory = () => {
+    if (view === 'history') {
+      setView('chat');
+      return;
+    }
+    setView('history');
+    setHistory(null);
+    void loadHistory();
+  };
+
+  const openConversation = async (id: string) => {
+    setHistoryBusy(id);
+    const result = await openMyAiConversationAction(id);
+    setHistoryBusy(null);
+    if (!result.ok) {
+      showMessage(result.error, 'error');
+      void loadHistory();
+      return;
+    }
+    chat.open(id, result.data);
+    setView('chat');
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -136,8 +176,18 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose():
     setConfirm(null);
     if (action === 'delete') {
       chat.reset();
+      setHistory([]);
       const result = await deleteMyAiConversationsAction();
       showMessage(result.ok ? 'Conversas apagadas.' : result.error, result.ok ? 'success' : 'error');
+    } else if (action === 'delete-one' && pendingDelete) {
+      const id = pendingDelete;
+      setPendingDelete(null);
+      setHistoryBusy(id);
+      const result = await deleteMyAiConversationAction(id);
+      setHistoryBusy(null);
+      if (result.ok && id === chat.activeId) chat.reset();
+      showMessage(result.ok ? 'Conversa apagada.' : result.error, result.ok ? 'success' : 'error');
+      void loadHistory();
     } else if (action === 'disable') {
       chat.reset();
       const result = await disableAiAssistantAction();
@@ -175,7 +225,17 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose():
           <div className="flex shrink-0 items-center">
             {enabled && (
               <>
-                <button type="button" className={ICON_BUTTON} onClick={chat.reset} disabled={!chat.messages.length} aria-label="Nova conversa" title="Nova conversa">
+                <button
+                  type="button"
+                  className={ICON_BUTTON}
+                  onClick={toggleHistory}
+                  aria-label="Conversas anteriores"
+                  aria-pressed={view === 'history'}
+                  title="Conversas anteriores"
+                >
+                  <History size={17} aria-hidden="true" />
+                </button>
+                <button type="button" className={ICON_BUTTON} onClick={() => { chat.reset(); setView('chat'); }} disabled={!chat.messages.length && view === 'chat'} aria-label="Nova conversa" title="Nova conversa">
                   <SquarePen size={17} aria-hidden="true" />
                 </button>
                 <button type="button" className={ICON_BUTTON} onClick={() => setConfirm('delete')} aria-label="Apagar minhas conversas" title="Apagar minhas conversas">
@@ -203,6 +263,17 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose():
         ) : !enabled ? (
           <TermsGate isAdmin={bootstrap.isAdmin} busy={busy} onAccept={accept} />
         ) : (
+          view === 'history' ? (
+            <HistoryList
+              items={history}
+              error={historyError}
+              activeId={chat.activeId}
+              busyId={historyBusy}
+              onOpen={(id) => { void openConversation(id); }}
+              onDelete={(id) => { setPendingDelete(id); setConfirm('delete-one'); }}
+              onRetry={() => { setHistory(null); void loadHistory(); }}
+            />
+          ) : (
           <>
             <MessageList
               messages={chat.messages}
@@ -221,17 +292,20 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose():
               onStop={chat.stop}
             />
           </>
+          )
         )}
       </div>
 
       <Popup
         visible={confirm !== null}
-        title={confirm === 'disable' ? 'Desativar o assistente' : 'Apagar conversas'}
+        title={confirm === 'disable' ? 'Desativar o assistente' : confirm === 'delete-one' ? 'Apagar conversa' : 'Apagar conversas'}
         content={confirm === 'disable'
           ? 'Ninguém desta empresa poderá usar o assistente até um administrador habilitar de novo.'
-          : 'Todas as suas conversas com o assistente nesta empresa serão apagadas. Não há como desfazer.'}
+          : confirm === 'delete-one'
+            ? 'Esta conversa será apagada. Não há como desfazer.'
+            : 'Todas as suas conversas com o assistente nesta empresa serão apagadas. Não há como desfazer.'}
         onConfirm={confirmAction}
-        onCancel={() => setConfirm(null)}
+        onCancel={() => { setConfirm(null); setPendingDelete(null); }}
       />
     </>,
     document.body,

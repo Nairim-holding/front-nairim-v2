@@ -7,7 +7,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
-  AnswerKind, ChatError, ChatPhase, ChatStreamEvent, DataBlock, GroundingStatus, SourceRef,
+  AnswerKind, ChatError, ChatPhase, ChatStreamEvent, DataBlock, GroundingStatus, HistoryMessage, SourceRef,
 } from '@/core/ai/types';
 
 export interface ChatMessageView {
@@ -46,6 +46,7 @@ export function useChatStream() {
   const [messages, setMessages] = useState<ChatMessageView[]>([]);
   const [streaming, setStreaming] = useState(false);
   const [limit, setLimit] = useState<ChatError | null>(null);
+  const [activeId, setActiveId] = useState<string | null>(null);
   const conversationId = useRef<string | null>(null);
   const abort = useRef<AbortController | null>(null);
 
@@ -95,6 +96,7 @@ export function useChatStream() {
       switch (event.type) {
         case 'meta':
           conversationId.current = event.conversationId;
+          setActiveId(event.conversationId);
           if (event.maskedInput.length) patch('user', () => ({ maskedInput: event.maskedInput }));
           break;
         case 'status':
@@ -204,9 +206,37 @@ export function useChatStream() {
     abort.current?.abort();
     abort.current = null;
     conversationId.current = null;
+    setActiveId(null);
     setStreaming(false);
     setMessages([]);
   }, []);
 
-  return { messages, streaming, limit, setLimit, send, retry, stop, reset };
+  /** Reabre uma conversa anterior; a próxima pergunta continua nela. */
+  const open = useCallback((id: string, history: HistoryMessage[]) => {
+    abort.current?.abort();
+    abort.current = null;
+    conversationId.current = id;
+    setActiveId(id);
+    setStreaming(false);
+    setMessages(history.map((message): ChatMessageView => {
+      if (message.role === 'user') {
+        return { id: message.id, role: 'user', text: message.text, blocks: [], sources: [], status: 'done', clientMessageId: message.clientMessageId };
+      }
+      const failed = message.answerKind === 'ERROR';
+      return {
+        id: message.id,
+        role: 'assistant',
+        text: message.text,
+        blocks: message.blocks,
+        sources: message.sources,
+        status: failed ? 'error' : message.answerKind === 'ABORTED' ? 'aborted' : 'done',
+        answerKind: message.answerKind,
+        grounding: message.grounding,
+        error: failed ? { code: 'INTERNAL', message: 'Esta resposta não foi concluída.', retryable: false } : undefined,
+        clientMessageId: message.clientMessageId,
+      };
+    }));
+  }, []);
+
+  return { messages, streaming, limit, setLimit, activeId, send, retry, stop, reset, open };
 }
