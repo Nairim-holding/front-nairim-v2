@@ -89,6 +89,21 @@ export function assertAdmin(session: DecodedSessionToken): void {
   }
 }
 
+export function isAdminRole(role: string): boolean {
+  return ADMIN_ROLES.includes(role);
+}
+
+/**
+ * Mesma regra de {@link withPermissions} para a ação `view`, resolvida de uma
+ * vez para vários recursos. Chamar dentro do contexto de tenant.
+ */
+export async function resolveViewAccess(session: DecodedSessionToken): Promise<(resource: string) => boolean> {
+  if (session.role === 'SUPER_ADMIN') return () => true;
+  const perms = await prismaUserGroupPermissionsRepository.resolveForUser(session.id);
+  if (perms === null && ADMIN_ROLES.includes(session.role)) return () => true;
+  return (resource) => perms?.get(resource)?.has('view') ?? false;
+}
+
 /** Exige papel de super administrador. */
 export function assertSuperAdmin(session: DecodedSessionToken): void {
   if (session.role !== SUPER_ADMIN_ROLE) {

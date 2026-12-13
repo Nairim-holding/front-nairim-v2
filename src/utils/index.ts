@@ -16,3 +16,4 @@ export {
 } from './mapTiles';
 export type { CartoBasemap } from './mapTiles';
 export { formatCurrency, formatDate } from './formatters';
+export { normalizeSearchText } from './normalizeSearchText';

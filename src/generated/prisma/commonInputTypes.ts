@@ -752,6 +752,57 @@ export type EnumLeaseNotificationChannelWithAggregatesFilter<$PrismaModel = neve
   _max?: Prisma.NestedEnumLeaseNotificationChannelFilter<$PrismaModel>
 }
 
+export type EnumAiMessageRoleFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiMessageRole | Prisma.EnumAiMessageRoleFieldRefInput<$PrismaModel>
+  in?: $Enums.AiMessageRole[] | Prisma.ListEnumAiMessageRoleFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiMessageRole[] | Prisma.ListEnumAiMessageRoleFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiMessageRoleFilter<$PrismaModel> | $Enums.AiMessageRole
+}
+
+export type EnumAiAnswerKindNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiAnswerKind | Prisma.EnumAiAnswerKindFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AiAnswerKind[] | Prisma.ListEnumAiAnswerKindFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AiAnswerKind[] | Prisma.ListEnumAiAnswerKindFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAiAnswerKindNullableFilter<$PrismaModel> | $Enums.AiAnswerKind | null
+}
+
+export type EnumAiGroundingNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiGrounding | Prisma.EnumAiGroundingFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AiGrounding[] | Prisma.ListEnumAiGroundingFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AiGrounding[] | Prisma.ListEnumAiGroundingFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAiGroundingNullableFilter<$PrismaModel> | $Enums.AiGrounding | null
+}
+
+export type EnumAiMessageRoleWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiMessageRole | Prisma.EnumAiMessageRoleFieldRefInput<$PrismaModel>
+  in?: $Enums.AiMessageRole[] | Prisma.ListEnumAiMessageRoleFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiMessageRole[] | Prisma.ListEnumAiMessageRoleFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiMessageRoleWithAggregatesFilter<$PrismaModel> | $Enums.AiMessageRole
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAiMessageRoleFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAiMessageRoleFilter<$PrismaModel>
+}
+
+export type EnumAiAnswerKindNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiAnswerKind | Prisma.EnumAiAnswerKindFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AiAnswerKind[] | Prisma.ListEnumAiAnswerKindFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AiAnswerKind[] | Prisma.ListEnumAiAnswerKindFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAiAnswerKindNullableWithAggregatesFilter<$PrismaModel> | $Enums.AiAnswerKind | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAiAnswerKindNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAiAnswerKindNullableFilter<$PrismaModel>
+}
+
+export type EnumAiGroundingNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiGrounding | Prisma.EnumAiGroundingFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AiGrounding[] | Prisma.ListEnumAiGroundingFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AiGrounding[] | Prisma.ListEnumAiGroundingFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAiGroundingNullableWithAggregatesFilter<$PrismaModel> | $Enums.AiGrounding | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAiGroundingNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAiGroundingNullableFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1425,6 +1476,57 @@ export type NestedEnumLeaseNotificationChannelWithAggregatesFilter<$PrismaModel 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumLeaseNotificationChannelFilter<$PrismaModel>
   _max?: Prisma.NestedEnumLeaseNotificationChannelFilter<$PrismaModel>
+}
+
+export type NestedEnumAiMessageRoleFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiMessageRole | Prisma.EnumAiMessageRoleFieldRefInput<$PrismaModel>
+  in?: $Enums.AiMessageRole[] | Prisma.ListEnumAiMessageRoleFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiMessageRole[] | Prisma.ListEnumAiMessageRoleFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiMessageRoleFilter<$PrismaModel> | $Enums.AiMessageRole
+}
+
+export type NestedEnumAiAnswerKindNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiAnswerKind | Prisma.EnumAiAnswerKindFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AiAnswerKind[] | Prisma.ListEnumAiAnswerKindFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AiAnswerKind[] | Prisma.ListEnumAiAnswerKindFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAiAnswerKindNullableFilter<$PrismaModel> | $Enums.AiAnswerKind | null
+}
+
+export type NestedEnumAiGroundingNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiGrounding | Prisma.EnumAiGroundingFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AiGrounding[] | Prisma.ListEnumAiGroundingFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AiGrounding[] | Prisma.ListEnumAiGroundingFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAiGroundingNullableFilter<$PrismaModel> | $Enums.AiGrounding | null
+}
+
+export type NestedEnumAiMessageRoleWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiMessageRole | Prisma.EnumAiMessageRoleFieldRefInput<$PrismaModel>
+  in?: $Enums.AiMessageRole[] | Prisma.ListEnumAiMessageRoleFieldRefInput<$PrismaModel>
+  notIn?: $Enums.AiMessageRole[] | Prisma.ListEnumAiMessageRoleFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumAiMessageRoleWithAggregatesFilter<$PrismaModel> | $Enums.AiMessageRole
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAiMessageRoleFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAiMessageRoleFilter<$PrismaModel>
+}
+
+export type NestedEnumAiAnswerKindNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiAnswerKind | Prisma.EnumAiAnswerKindFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AiAnswerKind[] | Prisma.ListEnumAiAnswerKindFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AiAnswerKind[] | Prisma.ListEnumAiAnswerKindFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAiAnswerKindNullableWithAggregatesFilter<$PrismaModel> | $Enums.AiAnswerKind | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAiAnswerKindNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAiAnswerKindNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumAiGroundingNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AiGrounding | Prisma.EnumAiGroundingFieldRefInput<$PrismaModel> | null
+  in?: $Enums.AiGrounding[] | Prisma.ListEnumAiGroundingFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.AiGrounding[] | Prisma.ListEnumAiGroundingFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumAiGroundingNullableWithAggregatesFilter<$PrismaModel> | $Enums.AiGrounding | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAiGroundingNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAiGroundingNullableFilter<$PrismaModel>
 }
 
 

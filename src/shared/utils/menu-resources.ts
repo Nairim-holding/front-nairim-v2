@@ -63,6 +63,13 @@ export const MENU_RESOURCES: MenuResource[] = [
     actions: ['view'],
     routes: ['/dashboard'],
   },
+  {
+    key: 'ai-assistant',
+    label: 'Assistente de IA',
+    group: 'Principal',
+    actions: ['view'],
+    routes: ['/api/ai'],
+  },
 
   // ─── Cadastrar ─────────────────────────────────────────────────────────────
   {

@@ -356,6 +356,18 @@ Teste local do workflow e do deploy com Docker simulado:
 node --test deploy/iholding/actions.test.mjs deploy/iholding/compose.test.mjs
 ```
 
+### Assistente de Dados (IA)
+
+Depois do deploy que aplicou a migration do assistente, rode uma vez:
+
+```bash
+cd /var/www/iholding && bash deploy/iholding/setup-ai.sh
+```
+
+O script pede a chave da DeepSeek sem mostrar na tela, cria o usuario somente
+leitura do banco, grava as variaveis em `.env.iholding` e recria o front. Sem
+ele o chat fica oculto. Detalhes em `docs/plataforma/assistente-ia/operacao.md`.
+
 ### Empresa da pagina principal
 
 Como SUPER_ADMIN, abra Configuracoes > Pagina principal, selecione uma empresa

@@ -29,6 +29,21 @@ Referência das variáveis usadas pelo `front-nairim-v2`. O modelo sem segredos 
 | `MONGODB_LOGS_URI` | — | Conexão do MongoDB de logs de auditoria. | `infra/database/mongodb.ts`, worker, scripts de logs |
 | `MONGODB_LOGS_DATABASE` | — | Database dos logs (`audit_logs`). Deve ser exclusivo por ambiente. | idem |
 
+## Assistente de IA (opcional)
+
+O botão do assistente só aparece com `AI_CHAT_ENABLED=true` **e** `DEEPSEEK_API_KEY`, `AI_DATABASE_URL` e `AI_CACHE_KEY_SECRET` preenchidas; faltando uma, o servidor registra um aviso com o nome dela e o resto do sistema funciona normalmente. Todas são lidas só no servidor — nunca use o prefixo `NEXT_PUBLIC_` nem passe como build-arg do Docker.
+
+| Variável | Padrão | Para quê |
+| --- | --- | --- |
+| `AI_CHAT_ENABLED` | `false` | Liga o recurso no ambiente. Cada empresa ainda precisa aceitar os termos. |
+| `DEEPSEEK_API_KEY` | — | Chave da API. Use uma por ambiente, para separar consumo e revogar sem afetar os outros. |
+| `AI_DATABASE_URL` | — | Conexão com o usuário somente leitura criado por `scripts/ai-readonly-role.sql`. |
+| `AI_CACHE_KEY_SECRET` | — | Segredo do HMAC enviado ao provedor para isolar o cache por empresa. |
+| `DEEPSEEK_MODEL` | `deepseek-flash` | Modelo. Os nomes mudam: confira o changelog do provedor. |
+| `DEEPSEEK_BASE_URL` | `https://api.deepseek.com` | Endereço da API. |
+
+Passo a passo de ativação, rotação da chave e custos: [`docs/plataforma/assistente-ia/operacao.md`](docs/plataforma/assistente-ia/operacao.md).
+
 ## Open Finance (opcional)
 
 | Variável | Uso |
@@ -56,6 +71,7 @@ Usadas por `docker-compose.yml`, `docker-compose.logs.yml` e `worker/logs`. Ver 
 
 | Variável | Uso |
 |---|---|
+| `POSTGRES_PASSWORD_PROD`, `POSTGRES_PASSWORD_TEST2`, `POSTGRES_PASSWORD_HOMOLOG` | Senha de criação do PostgreSQL de cada ambiente (só vale ao criar o volume; padrão `nairim`, **apenas para desenvolvimento**). A senha em uso é a das `DATABASE_URL`: ao trocá-la, rode `ALTER USER nairim PASSWORD ...` no banco e recrie os serviços que o usam. As portas do Postgres (5432, 5434, 5436) são publicadas só em `127.0.0.1`. |
 | `MONGODB_LOGS_USER`, `MONGODB_LOGS_PASSWORD`, `MONGODB_LOGS_PORT` | Credenciais e porta do MongoDB de **produção** (`mongodb-logs-prod`). |
 | `LOGS_WORKER_DATABASE_URL` | PostgreSQL de onde o worker lê a fila `AuditLogOutbox` (mesmo banco do `DATABASE_URL`; no Docker local use `host.docker.internal`). |
 | `MONGODB_LOGS_STAGING_USER`, `MONGODB_LOGS_STAGING_PASSWORD`, `MONGODB_LOGS_STAGING_PORT` | MongoDB de teste/homologação. A senha **deve ser diferente** da de produção. |

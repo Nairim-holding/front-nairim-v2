@@ -40,7 +40,7 @@ import { DELETION_GROUPS } from '@/shared/data/company-data-deletion';
 import { transferModels } from '@/shared/validators/table-transfer';
 const all = DELETION_GROUPS.map(group => group.key);
 const input = (groups: string[] = all) => ({ companyId: 'a', groups, confirmation: 'CONFIRMAR' });
-const extra = ['PropertyValue','PropertyIptu','PropertyAddress','OwnerAddress','TenantAddress','AgencyAddress','SupplierAddress','PlanningMonth','InvestmentTransaction','InvestmentMonthBalance','AdjustmentIndexValue','RepairProfessional','RepairItem','RepairMedia','Contact','ContactChannel','Address'];
+const extra = ['PropertyValue','PropertyIptu','PropertyAddress','OwnerAddress','TenantAddress','AgencyAddress','SupplierAddress','PlanningMonth','InvestmentTransaction','InvestmentMonthBalance','AdjustmentIndexValue','RepairProfessional','RepairItem','RepairMedia','Contact','ContactChannel','Address','AiMessage','AiEntityRef'];
 async function seed(company: string) {
   const models = [...new Set([...DELETION_GROUPS.flatMap(group => [...group.models]), ...extra])];
   const done = new Set<string>();
@@ -58,6 +58,7 @@ async function seed(company: string) {
     for (const rel of transferModels[model].relations) if (rel.model !== model && models.includes(rel.model)) values[rel.fields[0]] = company + '-' + rel.model;
     if (model === 'LeaseExpiryReminder') values.user_id = 'root';
     if (model === 'Favorite') values.user_id = 'root';
+    if (model === 'AiConversation') values.user_id = 'root';
     if (model === 'Investment') values.invested_amount = 0;
     const columns = Object.keys(values);
     await db.query('INSERT INTO "' + (model === 'Invoice' ? 'invoices' : model) + '" (' + columns.map(col => '"' + col + '"').join(',') + ') VALUES (' + columns.map((_, i) => '$' + (i + 1)).join(',') + ')', Object.values(values));

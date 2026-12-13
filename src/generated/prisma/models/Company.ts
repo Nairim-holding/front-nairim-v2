@@ -279,6 +279,10 @@ export type CompanyWhereInput = {
   user_access_schedules?: Prisma.UserAccessScheduleListRelationFilter
   iptu_audit_settings?: Prisma.XOR<Prisma.IptuAuditSettingsNullableScalarRelationFilter, Prisma.IptuAuditSettingsWhereInput> | null
   roi_settings?: Prisma.XOR<Prisma.RoiSettingsNullableScalarRelationFilter, Prisma.RoiSettingsWhereInput> | null
+  ai_settings?: Prisma.XOR<Prisma.AiSettingsNullableScalarRelationFilter, Prisma.AiSettingsWhereInput> | null
+  ai_conversations?: Prisma.AiConversationListRelationFilter
+  ai_messages?: Prisma.AiMessageListRelationFilter
+  ai_usage_daily?: Prisma.AiUsageDailyListRelationFilter
 }
 
 export type CompanyOrderByWithRelationInput = {
@@ -329,6 +333,10 @@ export type CompanyOrderByWithRelationInput = {
   user_access_schedules?: Prisma.UserAccessScheduleOrderByRelationAggregateInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsOrderByWithRelationInput
   roi_settings?: Prisma.RoiSettingsOrderByWithRelationInput
+  ai_settings?: Prisma.AiSettingsOrderByWithRelationInput
+  ai_conversations?: Prisma.AiConversationOrderByRelationAggregateInput
+  ai_messages?: Prisma.AiMessageOrderByRelationAggregateInput
+  ai_usage_daily?: Prisma.AiUsageDailyOrderByRelationAggregateInput
 }
 
 export type CompanyWhereUniqueInput = Prisma.AtLeast<{
@@ -382,6 +390,10 @@ export type CompanyWhereUniqueInput = Prisma.AtLeast<{
   user_access_schedules?: Prisma.UserAccessScheduleListRelationFilter
   iptu_audit_settings?: Prisma.XOR<Prisma.IptuAuditSettingsNullableScalarRelationFilter, Prisma.IptuAuditSettingsWhereInput> | null
   roi_settings?: Prisma.XOR<Prisma.RoiSettingsNullableScalarRelationFilter, Prisma.RoiSettingsWhereInput> | null
+  ai_settings?: Prisma.XOR<Prisma.AiSettingsNullableScalarRelationFilter, Prisma.AiSettingsWhereInput> | null
+  ai_conversations?: Prisma.AiConversationListRelationFilter
+  ai_messages?: Prisma.AiMessageListRelationFilter
+  ai_usage_daily?: Prisma.AiUsageDailyListRelationFilter
 }, "id" | "slug">
 
 export type CompanyOrderByWithAggregationInput = {
@@ -462,6 +474,10 @@ export type CompanyCreateInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateInput = {
@@ -512,6 +528,10 @@ export type CompanyUncheckedCreateInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUpdateInput = {
@@ -562,6 +582,10 @@ export type CompanyUpdateInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateInput = {
@@ -612,6 +636,10 @@ export type CompanyUncheckedUpdateInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateManyInput = {
@@ -1263,6 +1291,62 @@ export type CompanyUpdateOneRequiredWithoutLease_expiry_remindersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CompanyUpdateToOneWithWhereWithoutLease_expiry_remindersInput, Prisma.CompanyUpdateWithoutLease_expiry_remindersInput>, Prisma.CompanyUncheckedUpdateWithoutLease_expiry_remindersInput>
 }
 
+export type CompanyCreateNestedOneWithoutAi_settingsInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutAi_settingsInput, Prisma.CompanyUncheckedCreateWithoutAi_settingsInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutAi_settingsInput
+  connect?: Prisma.CompanyWhereUniqueInput
+}
+
+export type CompanyUpdateOneRequiredWithoutAi_settingsNestedInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutAi_settingsInput, Prisma.CompanyUncheckedCreateWithoutAi_settingsInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutAi_settingsInput
+  upsert?: Prisma.CompanyUpsertWithoutAi_settingsInput
+  connect?: Prisma.CompanyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CompanyUpdateToOneWithWhereWithoutAi_settingsInput, Prisma.CompanyUpdateWithoutAi_settingsInput>, Prisma.CompanyUncheckedUpdateWithoutAi_settingsInput>
+}
+
+export type CompanyCreateNestedOneWithoutAi_conversationsInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutAi_conversationsInput, Prisma.CompanyUncheckedCreateWithoutAi_conversationsInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutAi_conversationsInput
+  connect?: Prisma.CompanyWhereUniqueInput
+}
+
+export type CompanyUpdateOneRequiredWithoutAi_conversationsNestedInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutAi_conversationsInput, Prisma.CompanyUncheckedCreateWithoutAi_conversationsInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutAi_conversationsInput
+  upsert?: Prisma.CompanyUpsertWithoutAi_conversationsInput
+  connect?: Prisma.CompanyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CompanyUpdateToOneWithWhereWithoutAi_conversationsInput, Prisma.CompanyUpdateWithoutAi_conversationsInput>, Prisma.CompanyUncheckedUpdateWithoutAi_conversationsInput>
+}
+
+export type CompanyCreateNestedOneWithoutAi_messagesInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutAi_messagesInput, Prisma.CompanyUncheckedCreateWithoutAi_messagesInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutAi_messagesInput
+  connect?: Prisma.CompanyWhereUniqueInput
+}
+
+export type CompanyUpdateOneRequiredWithoutAi_messagesNestedInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutAi_messagesInput, Prisma.CompanyUncheckedCreateWithoutAi_messagesInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutAi_messagesInput
+  upsert?: Prisma.CompanyUpsertWithoutAi_messagesInput
+  connect?: Prisma.CompanyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CompanyUpdateToOneWithWhereWithoutAi_messagesInput, Prisma.CompanyUpdateWithoutAi_messagesInput>, Prisma.CompanyUncheckedUpdateWithoutAi_messagesInput>
+}
+
+export type CompanyCreateNestedOneWithoutAi_usage_dailyInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutAi_usage_dailyInput, Prisma.CompanyUncheckedCreateWithoutAi_usage_dailyInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutAi_usage_dailyInput
+  connect?: Prisma.CompanyWhereUniqueInput
+}
+
+export type CompanyUpdateOneRequiredWithoutAi_usage_dailyNestedInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutAi_usage_dailyInput, Prisma.CompanyUncheckedCreateWithoutAi_usage_dailyInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutAi_usage_dailyInput
+  upsert?: Prisma.CompanyUpsertWithoutAi_usage_dailyInput
+  connect?: Prisma.CompanyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CompanyUpdateToOneWithWhereWithoutAi_usage_dailyInput, Prisma.CompanyUpdateWithoutAi_usage_dailyInput>, Prisma.CompanyUncheckedUpdateWithoutAi_usage_dailyInput>
+}
+
 export type CompanyCreateWithoutPublic_site_settingsInput = {
   id?: string
   name: string
@@ -1310,6 +1394,10 @@ export type CompanyCreateWithoutPublic_site_settingsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutPublic_site_settingsInput = {
@@ -1359,6 +1447,10 @@ export type CompanyUncheckedCreateWithoutPublic_site_settingsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutPublic_site_settingsInput = {
@@ -1424,6 +1516,10 @@ export type CompanyUpdateWithoutPublic_site_settingsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutPublic_site_settingsInput = {
@@ -1473,6 +1569,10 @@ export type CompanyUncheckedUpdateWithoutPublic_site_settingsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutBrandingInput = {
@@ -1522,6 +1622,10 @@ export type CompanyCreateWithoutBrandingInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutBrandingInput = {
@@ -1571,6 +1675,10 @@ export type CompanyUncheckedCreateWithoutBrandingInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutBrandingInput = {
@@ -1636,6 +1744,10 @@ export type CompanyUpdateWithoutBrandingInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutBrandingInput = {
@@ -1685,6 +1797,10 @@ export type CompanyUncheckedUpdateWithoutBrandingInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutAgenciesInput = {
@@ -1734,6 +1850,10 @@ export type CompanyCreateWithoutAgenciesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutAgenciesInput = {
@@ -1783,6 +1903,10 @@ export type CompanyUncheckedCreateWithoutAgenciesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutAgenciesInput = {
@@ -1848,6 +1972,10 @@ export type CompanyUpdateWithoutAgenciesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutAgenciesInput = {
@@ -1897,6 +2025,10 @@ export type CompanyUncheckedUpdateWithoutAgenciesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutPropertiesInput = {
@@ -1946,6 +2078,10 @@ export type CompanyCreateWithoutPropertiesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutPropertiesInput = {
@@ -1995,6 +2131,10 @@ export type CompanyUncheckedCreateWithoutPropertiesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutPropertiesInput = {
@@ -2060,6 +2200,10 @@ export type CompanyUpdateWithoutPropertiesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutPropertiesInput = {
@@ -2109,6 +2253,10 @@ export type CompanyUncheckedUpdateWithoutPropertiesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutRepairsInput = {
@@ -2158,6 +2306,10 @@ export type CompanyCreateWithoutRepairsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutRepairsInput = {
@@ -2207,6 +2359,10 @@ export type CompanyUncheckedCreateWithoutRepairsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutRepairsInput = {
@@ -2272,6 +2428,10 @@ export type CompanyUpdateWithoutRepairsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutRepairsInput = {
@@ -2321,6 +2481,10 @@ export type CompanyUncheckedUpdateWithoutRepairsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutRepair_professionalsInput = {
@@ -2370,6 +2534,10 @@ export type CompanyCreateWithoutRepair_professionalsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutRepair_professionalsInput = {
@@ -2419,6 +2587,10 @@ export type CompanyUncheckedCreateWithoutRepair_professionalsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutRepair_professionalsInput = {
@@ -2484,6 +2656,10 @@ export type CompanyUpdateWithoutRepair_professionalsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutRepair_professionalsInput = {
@@ -2533,6 +2709,10 @@ export type CompanyUncheckedUpdateWithoutRepair_professionalsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutRepair_itemsInput = {
@@ -2582,6 +2762,10 @@ export type CompanyCreateWithoutRepair_itemsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutRepair_itemsInput = {
@@ -2631,6 +2815,10 @@ export type CompanyUncheckedCreateWithoutRepair_itemsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutRepair_itemsInput = {
@@ -2696,6 +2884,10 @@ export type CompanyUpdateWithoutRepair_itemsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutRepair_itemsInput = {
@@ -2745,6 +2937,10 @@ export type CompanyUncheckedUpdateWithoutRepair_itemsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutRepair_mediaInput = {
@@ -2794,6 +2990,10 @@ export type CompanyCreateWithoutRepair_mediaInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutRepair_mediaInput = {
@@ -2843,6 +3043,10 @@ export type CompanyUncheckedCreateWithoutRepair_mediaInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutRepair_mediaInput = {
@@ -2908,6 +3112,10 @@ export type CompanyUpdateWithoutRepair_mediaInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutRepair_mediaInput = {
@@ -2957,6 +3165,10 @@ export type CompanyUncheckedUpdateWithoutRepair_mediaInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutUsersInput = {
@@ -3006,6 +3218,10 @@ export type CompanyCreateWithoutUsersInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutUsersInput = {
@@ -3055,6 +3271,10 @@ export type CompanyUncheckedCreateWithoutUsersInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutUsersInput = {
@@ -3120,6 +3340,10 @@ export type CompanyUpdateWithoutUsersInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutUsersInput = {
@@ -3169,6 +3393,10 @@ export type CompanyUncheckedUpdateWithoutUsersInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutUser_access_schedulesInput = {
@@ -3218,6 +3446,10 @@ export type CompanyCreateWithoutUser_access_schedulesInput = {
   user_group_permissions?: Prisma.UserGroupPermissionCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutUser_access_schedulesInput = {
@@ -3267,6 +3499,10 @@ export type CompanyUncheckedCreateWithoutUser_access_schedulesInput = {
   user_group_permissions?: Prisma.UserGroupPermissionUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutUser_access_schedulesInput = {
@@ -3332,6 +3568,10 @@ export type CompanyUpdateWithoutUser_access_schedulesInput = {
   user_group_permissions?: Prisma.UserGroupPermissionUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutUser_access_schedulesInput = {
@@ -3381,6 +3621,10 @@ export type CompanyUncheckedUpdateWithoutUser_access_schedulesInput = {
   user_group_permissions?: Prisma.UserGroupPermissionUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutUser_groupsInput = {
@@ -3430,6 +3674,10 @@ export type CompanyCreateWithoutUser_groupsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutUser_groupsInput = {
@@ -3479,6 +3727,10 @@ export type CompanyUncheckedCreateWithoutUser_groupsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutUser_groupsInput = {
@@ -3544,6 +3796,10 @@ export type CompanyUpdateWithoutUser_groupsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutUser_groupsInput = {
@@ -3593,6 +3849,10 @@ export type CompanyUncheckedUpdateWithoutUser_groupsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutUser_group_permissionsInput = {
@@ -3642,6 +3902,10 @@ export type CompanyCreateWithoutUser_group_permissionsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutUser_group_permissionsInput = {
@@ -3691,6 +3955,10 @@ export type CompanyUncheckedCreateWithoutUser_group_permissionsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutUser_group_permissionsInput = {
@@ -3756,6 +4024,10 @@ export type CompanyUpdateWithoutUser_group_permissionsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutUser_group_permissionsInput = {
@@ -3805,6 +4077,10 @@ export type CompanyUncheckedUpdateWithoutUser_group_permissionsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutUser_column_preferencesInput = {
@@ -3854,6 +4130,10 @@ export type CompanyCreateWithoutUser_column_preferencesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutUser_column_preferencesInput = {
@@ -3903,6 +4183,10 @@ export type CompanyUncheckedCreateWithoutUser_column_preferencesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutUser_column_preferencesInput = {
@@ -3968,6 +4252,10 @@ export type CompanyUpdateWithoutUser_column_preferencesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutUser_column_preferencesInput = {
@@ -4017,6 +4305,10 @@ export type CompanyUncheckedUpdateWithoutUser_column_preferencesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutUser_dashboard_layoutsInput = {
@@ -4066,6 +4358,10 @@ export type CompanyCreateWithoutUser_dashboard_layoutsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutUser_dashboard_layoutsInput = {
@@ -4115,6 +4411,10 @@ export type CompanyUncheckedCreateWithoutUser_dashboard_layoutsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutUser_dashboard_layoutsInput = {
@@ -4180,6 +4480,10 @@ export type CompanyUpdateWithoutUser_dashboard_layoutsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutUser_dashboard_layoutsInput = {
@@ -4229,6 +4533,10 @@ export type CompanyUncheckedUpdateWithoutUser_dashboard_layoutsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutDocumentsInput = {
@@ -4278,6 +4586,10 @@ export type CompanyCreateWithoutDocumentsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutDocumentsInput = {
@@ -4327,6 +4639,10 @@ export type CompanyUncheckedCreateWithoutDocumentsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutDocumentsInput = {
@@ -4392,6 +4708,10 @@ export type CompanyUpdateWithoutDocumentsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutDocumentsInput = {
@@ -4441,6 +4761,10 @@ export type CompanyUncheckedUpdateWithoutDocumentsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutOwnersInput = {
@@ -4490,6 +4814,10 @@ export type CompanyCreateWithoutOwnersInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutOwnersInput = {
@@ -4539,6 +4867,10 @@ export type CompanyUncheckedCreateWithoutOwnersInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutOwnersInput = {
@@ -4604,6 +4936,10 @@ export type CompanyUpdateWithoutOwnersInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutOwnersInput = {
@@ -4653,6 +4989,10 @@ export type CompanyUncheckedUpdateWithoutOwnersInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutTenantsInput = {
@@ -4702,6 +5042,10 @@ export type CompanyCreateWithoutTenantsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutTenantsInput = {
@@ -4751,6 +5095,10 @@ export type CompanyUncheckedCreateWithoutTenantsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutTenantsInput = {
@@ -4816,6 +5164,10 @@ export type CompanyUpdateWithoutTenantsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutTenantsInput = {
@@ -4865,6 +5217,10 @@ export type CompanyUncheckedUpdateWithoutTenantsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutLeasesInput = {
@@ -4914,6 +5270,10 @@ export type CompanyCreateWithoutLeasesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutLeasesInput = {
@@ -4963,6 +5323,10 @@ export type CompanyUncheckedCreateWithoutLeasesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutLeasesInput = {
@@ -5028,6 +5392,10 @@ export type CompanyUpdateWithoutLeasesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutLeasesInput = {
@@ -5077,6 +5445,10 @@ export type CompanyUncheckedUpdateWithoutLeasesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutProperty_typesInput = {
@@ -5126,6 +5498,10 @@ export type CompanyCreateWithoutProperty_typesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutProperty_typesInput = {
@@ -5175,6 +5551,10 @@ export type CompanyUncheckedCreateWithoutProperty_typesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutProperty_typesInput = {
@@ -5240,6 +5620,10 @@ export type CompanyUpdateWithoutProperty_typesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutProperty_typesInput = {
@@ -5289,6 +5673,10 @@ export type CompanyUncheckedUpdateWithoutProperty_typesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutFavoritesInput = {
@@ -5338,6 +5726,10 @@ export type CompanyCreateWithoutFavoritesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutFavoritesInput = {
@@ -5387,6 +5779,10 @@ export type CompanyUncheckedCreateWithoutFavoritesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutFavoritesInput = {
@@ -5452,6 +5848,10 @@ export type CompanyUpdateWithoutFavoritesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutFavoritesInput = {
@@ -5501,6 +5901,10 @@ export type CompanyUncheckedUpdateWithoutFavoritesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutFinancial_institutionsInput = {
@@ -5550,6 +5954,10 @@ export type CompanyCreateWithoutFinancial_institutionsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutFinancial_institutionsInput = {
@@ -5599,6 +6007,10 @@ export type CompanyUncheckedCreateWithoutFinancial_institutionsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutFinancial_institutionsInput = {
@@ -5664,6 +6076,10 @@ export type CompanyUpdateWithoutFinancial_institutionsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutFinancial_institutionsInput = {
@@ -5713,6 +6129,10 @@ export type CompanyUncheckedUpdateWithoutFinancial_institutionsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutOpen_finance_connectionInput = {
@@ -5762,6 +6182,10 @@ export type CompanyCreateWithoutOpen_finance_connectionInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutOpen_finance_connectionInput = {
@@ -5811,6 +6235,10 @@ export type CompanyUncheckedCreateWithoutOpen_finance_connectionInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutOpen_finance_connectionInput = {
@@ -5876,6 +6304,10 @@ export type CompanyUpdateWithoutOpen_finance_connectionInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutOpen_finance_connectionInput = {
@@ -5925,6 +6357,10 @@ export type CompanyUncheckedUpdateWithoutOpen_finance_connectionInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutCategoriesInput = {
@@ -5974,6 +6410,10 @@ export type CompanyCreateWithoutCategoriesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutCategoriesInput = {
@@ -6023,6 +6463,10 @@ export type CompanyUncheckedCreateWithoutCategoriesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutCategoriesInput = {
@@ -6088,6 +6532,10 @@ export type CompanyUpdateWithoutCategoriesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutCategoriesInput = {
@@ -6137,6 +6585,10 @@ export type CompanyUncheckedUpdateWithoutCategoriesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutSubcategoriesInput = {
@@ -6186,6 +6638,10 @@ export type CompanyCreateWithoutSubcategoriesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutSubcategoriesInput = {
@@ -6235,6 +6691,10 @@ export type CompanyUncheckedCreateWithoutSubcategoriesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutSubcategoriesInput = {
@@ -6300,6 +6760,10 @@ export type CompanyUpdateWithoutSubcategoriesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutSubcategoriesInput = {
@@ -6349,6 +6813,10 @@ export type CompanyUncheckedUpdateWithoutSubcategoriesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutIptu_audit_settingsInput = {
@@ -6398,6 +6866,10 @@ export type CompanyCreateWithoutIptu_audit_settingsInput = {
   user_group_permissions?: Prisma.UserGroupPermissionCreateNestedManyWithoutCompanyInput
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutIptu_audit_settingsInput = {
@@ -6447,6 +6919,10 @@ export type CompanyUncheckedCreateWithoutIptu_audit_settingsInput = {
   user_group_permissions?: Prisma.UserGroupPermissionUncheckedCreateNestedManyWithoutCompanyInput
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutIptu_audit_settingsInput = {
@@ -6512,6 +6988,10 @@ export type CompanyUpdateWithoutIptu_audit_settingsInput = {
   user_group_permissions?: Prisma.UserGroupPermissionUpdateManyWithoutCompanyNestedInput
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutIptu_audit_settingsInput = {
@@ -6561,6 +7041,10 @@ export type CompanyUncheckedUpdateWithoutIptu_audit_settingsInput = {
   user_group_permissions?: Prisma.UserGroupPermissionUncheckedUpdateManyWithoutCompanyNestedInput
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutRoi_settingsInput = {
@@ -6610,6 +7094,10 @@ export type CompanyCreateWithoutRoi_settingsInput = {
   user_group_permissions?: Prisma.UserGroupPermissionCreateNestedManyWithoutCompanyInput
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutRoi_settingsInput = {
@@ -6659,6 +7147,10 @@ export type CompanyUncheckedCreateWithoutRoi_settingsInput = {
   user_group_permissions?: Prisma.UserGroupPermissionUncheckedCreateNestedManyWithoutCompanyInput
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutRoi_settingsInput = {
@@ -6724,6 +7216,10 @@ export type CompanyUpdateWithoutRoi_settingsInput = {
   user_group_permissions?: Prisma.UserGroupPermissionUpdateManyWithoutCompanyNestedInput
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutRoi_settingsInput = {
@@ -6773,6 +7269,10 @@ export type CompanyUncheckedUpdateWithoutRoi_settingsInput = {
   user_group_permissions?: Prisma.UserGroupPermissionUncheckedUpdateManyWithoutCompanyNestedInput
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutCardsInput = {
@@ -6822,6 +7322,10 @@ export type CompanyCreateWithoutCardsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutCardsInput = {
@@ -6871,6 +7375,10 @@ export type CompanyUncheckedCreateWithoutCardsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutCardsInput = {
@@ -6936,6 +7444,10 @@ export type CompanyUpdateWithoutCardsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutCardsInput = {
@@ -6985,6 +7497,10 @@ export type CompanyUncheckedUpdateWithoutCardsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutCentersInput = {
@@ -7034,6 +7550,10 @@ export type CompanyCreateWithoutCentersInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutCentersInput = {
@@ -7083,6 +7603,10 @@ export type CompanyUncheckedCreateWithoutCentersInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutCentersInput = {
@@ -7148,6 +7672,10 @@ export type CompanyUpdateWithoutCentersInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutCentersInput = {
@@ -7197,6 +7725,10 @@ export type CompanyUncheckedUpdateWithoutCentersInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutSuppliersInput = {
@@ -7246,6 +7778,10 @@ export type CompanyCreateWithoutSuppliersInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutSuppliersInput = {
@@ -7295,6 +7831,10 @@ export type CompanyUncheckedCreateWithoutSuppliersInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutSuppliersInput = {
@@ -7360,6 +7900,10 @@ export type CompanyUpdateWithoutSuppliersInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutSuppliersInput = {
@@ -7409,6 +7953,10 @@ export type CompanyUncheckedUpdateWithoutSuppliersInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutTransactionsInput = {
@@ -7458,6 +8006,10 @@ export type CompanyCreateWithoutTransactionsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutTransactionsInput = {
@@ -7507,6 +8059,10 @@ export type CompanyUncheckedCreateWithoutTransactionsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutTransactionsInput = {
@@ -7572,6 +8128,10 @@ export type CompanyUpdateWithoutTransactionsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutTransactionsInput = {
@@ -7621,6 +8181,10 @@ export type CompanyUncheckedUpdateWithoutTransactionsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutInvoicesInput = {
@@ -7670,6 +8234,10 @@ export type CompanyCreateWithoutInvoicesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutInvoicesInput = {
@@ -7719,6 +8287,10 @@ export type CompanyUncheckedCreateWithoutInvoicesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutInvoicesInput = {
@@ -7784,6 +8356,10 @@ export type CompanyUpdateWithoutInvoicesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutInvoicesInput = {
@@ -7833,6 +8409,10 @@ export type CompanyUncheckedUpdateWithoutInvoicesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutRecurring_configsInput = {
@@ -7882,6 +8462,10 @@ export type CompanyCreateWithoutRecurring_configsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutRecurring_configsInput = {
@@ -7931,6 +8515,10 @@ export type CompanyUncheckedCreateWithoutRecurring_configsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutRecurring_configsInput = {
@@ -7996,6 +8584,10 @@ export type CompanyUpdateWithoutRecurring_configsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutRecurring_configsInput = {
@@ -8045,6 +8637,10 @@ export type CompanyUncheckedUpdateWithoutRecurring_configsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutPlanningsInput = {
@@ -8094,6 +8690,10 @@ export type CompanyCreateWithoutPlanningsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutPlanningsInput = {
@@ -8143,6 +8743,10 @@ export type CompanyUncheckedCreateWithoutPlanningsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutPlanningsInput = {
@@ -8208,6 +8812,10 @@ export type CompanyUpdateWithoutPlanningsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutPlanningsInput = {
@@ -8257,6 +8865,10 @@ export type CompanyUncheckedUpdateWithoutPlanningsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutInvestmentsInput = {
@@ -8306,6 +8918,10 @@ export type CompanyCreateWithoutInvestmentsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutInvestmentsInput = {
@@ -8355,6 +8971,10 @@ export type CompanyUncheckedCreateWithoutInvestmentsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutInvestmentsInput = {
@@ -8420,6 +9040,10 @@ export type CompanyUpdateWithoutInvestmentsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutInvestmentsInput = {
@@ -8469,6 +9093,10 @@ export type CompanyUncheckedUpdateWithoutInvestmentsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutInvestment_settingsInput = {
@@ -8518,6 +9146,10 @@ export type CompanyCreateWithoutInvestment_settingsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutInvestment_settingsInput = {
@@ -8567,6 +9199,10 @@ export type CompanyUncheckedCreateWithoutInvestment_settingsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutInvestment_settingsInput = {
@@ -8632,6 +9268,10 @@ export type CompanyUpdateWithoutInvestment_settingsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutInvestment_settingsInput = {
@@ -8681,6 +9321,10 @@ export type CompanyUncheckedUpdateWithoutInvestment_settingsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutAdjustment_indexesInput = {
@@ -8730,6 +9374,10 @@ export type CompanyCreateWithoutAdjustment_indexesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutAdjustment_indexesInput = {
@@ -8779,6 +9427,10 @@ export type CompanyUncheckedCreateWithoutAdjustment_indexesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutAdjustment_indexesInput = {
@@ -8844,6 +9496,10 @@ export type CompanyUpdateWithoutAdjustment_indexesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutAdjustment_indexesInput = {
@@ -8893,6 +9549,10 @@ export type CompanyUncheckedUpdateWithoutAdjustment_indexesInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutHolidaysInput = {
@@ -8942,6 +9602,10 @@ export type CompanyCreateWithoutHolidaysInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutHolidaysInput = {
@@ -8991,6 +9655,10 @@ export type CompanyUncheckedCreateWithoutHolidaysInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutHolidaysInput = {
@@ -9056,6 +9724,10 @@ export type CompanyUpdateWithoutHolidaysInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutHolidaysInput = {
@@ -9105,6 +9777,10 @@ export type CompanyUncheckedUpdateWithoutHolidaysInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutLease_notificationsInput = {
@@ -9154,6 +9830,10 @@ export type CompanyCreateWithoutLease_notificationsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutLease_notificationsInput = {
@@ -9203,6 +9883,10 @@ export type CompanyUncheckedCreateWithoutLease_notificationsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutLease_notificationsInput = {
@@ -9268,6 +9952,10 @@ export type CompanyUpdateWithoutLease_notificationsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutLease_notificationsInput = {
@@ -9317,6 +10005,10 @@ export type CompanyUncheckedUpdateWithoutLease_notificationsInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutLease_expiry_remindersInput = {
@@ -9366,6 +10058,10 @@ export type CompanyCreateWithoutLease_expiry_remindersInput = {
   user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutLease_expiry_remindersInput = {
@@ -9415,6 +10111,10 @@ export type CompanyUncheckedCreateWithoutLease_expiry_remindersInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
   roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutLease_expiry_remindersInput = {
@@ -9480,6 +10180,10 @@ export type CompanyUpdateWithoutLease_expiry_remindersInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutLease_expiry_remindersInput = {
@@ -9529,6 +10233,922 @@ export type CompanyUncheckedUpdateWithoutLease_expiry_remindersInput = {
   user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
   iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
   roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyCreateWithoutAi_settingsInput = {
+  id?: string
+  name: string
+  slug: string
+  is_active?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+  db_quota_mb?: number | null
+  branding?: Prisma.CompanyBrandingCreateNestedOneWithoutCompanyInput
+  public_site_settings?: Prisma.PublicSiteSettingsCreateNestedOneWithoutCompanyInput
+  users?: Prisma.UserCreateNestedManyWithoutCompanyInput
+  properties?: Prisma.PropertyCreateNestedManyWithoutCompanyInput
+  repairs?: Prisma.RepairCreateNestedManyWithoutCompanyInput
+  repair_media?: Prisma.RepairMediaCreateNestedManyWithoutCompanyInput
+  repair_professionals?: Prisma.RepairProfessionalCreateNestedManyWithoutCompanyInput
+  repair_items?: Prisma.RepairItemCreateNestedManyWithoutCompanyInput
+  property_types?: Prisma.PropertyTypeCreateNestedManyWithoutCompanyInput
+  owners?: Prisma.OwnerCreateNestedManyWithoutCompanyInput
+  agencies?: Prisma.AgencyCreateNestedManyWithoutCompanyInput
+  tenants?: Prisma.TenantCreateNestedManyWithoutCompanyInput
+  suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
+  leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
+  financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
+  cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutCompanyInput
+  subcategories?: Prisma.SubcategoryCreateNestedManyWithoutCompanyInput
+  centers?: Prisma.CenterCreateNestedManyWithoutCompanyInput
+  recurring_configs?: Prisma.RecurringConfigCreateNestedManyWithoutCompanyInput
+  plannings?: Prisma.PlanningCreateNestedManyWithoutCompanyInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutCompanyInput
+  investment_settings?: Prisma.InvestmentSettingsCreateNestedOneWithoutCompanyInput
+  adjustment_indexes?: Prisma.AdjustmentIndexCreateNestedManyWithoutCompanyInput
+  holidays?: Prisma.HolidayCreateNestedManyWithoutCompanyInput
+  lease_expiry_reminders?: Prisma.LeaseExpiryReminderCreateNestedManyWithoutCompanyInput
+  lease_notifications?: Prisma.LeaseNotificationCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutCompanyInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutCompanyInput
+  user_column_preferences?: Prisma.UserColumnPreferenceCreateNestedManyWithoutCompanyInput
+  user_dashboard_layouts?: Prisma.UserDashboardLayoutCreateNestedManyWithoutCompanyInput
+  user_groups?: Prisma.UserGroupCreateNestedManyWithoutCompanyInput
+  user_group_permissions?: Prisma.UserGroupPermissionCreateNestedManyWithoutCompanyInput
+  user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
+  iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
+  roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyUncheckedCreateWithoutAi_settingsInput = {
+  id?: string
+  name: string
+  slug: string
+  is_active?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+  db_quota_mb?: number | null
+  branding?: Prisma.CompanyBrandingUncheckedCreateNestedOneWithoutCompanyInput
+  public_site_settings?: Prisma.PublicSiteSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutCompanyInput
+  properties?: Prisma.PropertyUncheckedCreateNestedManyWithoutCompanyInput
+  repairs?: Prisma.RepairUncheckedCreateNestedManyWithoutCompanyInput
+  repair_media?: Prisma.RepairMediaUncheckedCreateNestedManyWithoutCompanyInput
+  repair_professionals?: Prisma.RepairProfessionalUncheckedCreateNestedManyWithoutCompanyInput
+  repair_items?: Prisma.RepairItemUncheckedCreateNestedManyWithoutCompanyInput
+  property_types?: Prisma.PropertyTypeUncheckedCreateNestedManyWithoutCompanyInput
+  owners?: Prisma.OwnerUncheckedCreateNestedManyWithoutCompanyInput
+  agencies?: Prisma.AgencyUncheckedCreateNestedManyWithoutCompanyInput
+  tenants?: Prisma.TenantUncheckedCreateNestedManyWithoutCompanyInput
+  suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
+  leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
+  financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
+  cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutCompanyInput
+  subcategories?: Prisma.SubcategoryUncheckedCreateNestedManyWithoutCompanyInput
+  centers?: Prisma.CenterUncheckedCreateNestedManyWithoutCompanyInput
+  recurring_configs?: Prisma.RecurringConfigUncheckedCreateNestedManyWithoutCompanyInput
+  plannings?: Prisma.PlanningUncheckedCreateNestedManyWithoutCompanyInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutCompanyInput
+  investment_settings?: Prisma.InvestmentSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  adjustment_indexes?: Prisma.AdjustmentIndexUncheckedCreateNestedManyWithoutCompanyInput
+  holidays?: Prisma.HolidayUncheckedCreateNestedManyWithoutCompanyInput
+  lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedCreateNestedManyWithoutCompanyInput
+  lease_notifications?: Prisma.LeaseNotificationUncheckedCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCompanyInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutCompanyInput
+  user_column_preferences?: Prisma.UserColumnPreferenceUncheckedCreateNestedManyWithoutCompanyInput
+  user_dashboard_layouts?: Prisma.UserDashboardLayoutUncheckedCreateNestedManyWithoutCompanyInput
+  user_groups?: Prisma.UserGroupUncheckedCreateNestedManyWithoutCompanyInput
+  user_group_permissions?: Prisma.UserGroupPermissionUncheckedCreateNestedManyWithoutCompanyInput
+  user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
+  iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyCreateOrConnectWithoutAi_settingsInput = {
+  where: Prisma.CompanyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutAi_settingsInput, Prisma.CompanyUncheckedCreateWithoutAi_settingsInput>
+}
+
+export type CompanyUpsertWithoutAi_settingsInput = {
+  update: Prisma.XOR<Prisma.CompanyUpdateWithoutAi_settingsInput, Prisma.CompanyUncheckedUpdateWithoutAi_settingsInput>
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutAi_settingsInput, Prisma.CompanyUncheckedCreateWithoutAi_settingsInput>
+  where?: Prisma.CompanyWhereInput
+}
+
+export type CompanyUpdateToOneWithWhereWithoutAi_settingsInput = {
+  where?: Prisma.CompanyWhereInput
+  data: Prisma.XOR<Prisma.CompanyUpdateWithoutAi_settingsInput, Prisma.CompanyUncheckedUpdateWithoutAi_settingsInput>
+}
+
+export type CompanyUpdateWithoutAi_settingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  db_quota_mb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  branding?: Prisma.CompanyBrandingUpdateOneWithoutCompanyNestedInput
+  public_site_settings?: Prisma.PublicSiteSettingsUpdateOneWithoutCompanyNestedInput
+  users?: Prisma.UserUpdateManyWithoutCompanyNestedInput
+  properties?: Prisma.PropertyUpdateManyWithoutCompanyNestedInput
+  repairs?: Prisma.RepairUpdateManyWithoutCompanyNestedInput
+  repair_media?: Prisma.RepairMediaUpdateManyWithoutCompanyNestedInput
+  repair_professionals?: Prisma.RepairProfessionalUpdateManyWithoutCompanyNestedInput
+  repair_items?: Prisma.RepairItemUpdateManyWithoutCompanyNestedInput
+  property_types?: Prisma.PropertyTypeUpdateManyWithoutCompanyNestedInput
+  owners?: Prisma.OwnerUpdateManyWithoutCompanyNestedInput
+  agencies?: Prisma.AgencyUpdateManyWithoutCompanyNestedInput
+  tenants?: Prisma.TenantUpdateManyWithoutCompanyNestedInput
+  suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
+  leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
+  financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
+  cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutCompanyNestedInput
+  subcategories?: Prisma.SubcategoryUpdateManyWithoutCompanyNestedInput
+  centers?: Prisma.CenterUpdateManyWithoutCompanyNestedInput
+  recurring_configs?: Prisma.RecurringConfigUpdateManyWithoutCompanyNestedInput
+  plannings?: Prisma.PlanningUpdateManyWithoutCompanyNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutCompanyNestedInput
+  investment_settings?: Prisma.InvestmentSettingsUpdateOneWithoutCompanyNestedInput
+  adjustment_indexes?: Prisma.AdjustmentIndexUpdateManyWithoutCompanyNestedInput
+  holidays?: Prisma.HolidayUpdateManyWithoutCompanyNestedInput
+  lease_expiry_reminders?: Prisma.LeaseExpiryReminderUpdateManyWithoutCompanyNestedInput
+  lease_notifications?: Prisma.LeaseNotificationUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutCompanyNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutCompanyNestedInput
+  user_column_preferences?: Prisma.UserColumnPreferenceUpdateManyWithoutCompanyNestedInput
+  user_dashboard_layouts?: Prisma.UserDashboardLayoutUpdateManyWithoutCompanyNestedInput
+  user_groups?: Prisma.UserGroupUpdateManyWithoutCompanyNestedInput
+  user_group_permissions?: Prisma.UserGroupPermissionUpdateManyWithoutCompanyNestedInput
+  user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
+  iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
+  roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyUncheckedUpdateWithoutAi_settingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  db_quota_mb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  branding?: Prisma.CompanyBrandingUncheckedUpdateOneWithoutCompanyNestedInput
+  public_site_settings?: Prisma.PublicSiteSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutCompanyNestedInput
+  properties?: Prisma.PropertyUncheckedUpdateManyWithoutCompanyNestedInput
+  repairs?: Prisma.RepairUncheckedUpdateManyWithoutCompanyNestedInput
+  repair_media?: Prisma.RepairMediaUncheckedUpdateManyWithoutCompanyNestedInput
+  repair_professionals?: Prisma.RepairProfessionalUncheckedUpdateManyWithoutCompanyNestedInput
+  repair_items?: Prisma.RepairItemUncheckedUpdateManyWithoutCompanyNestedInput
+  property_types?: Prisma.PropertyTypeUncheckedUpdateManyWithoutCompanyNestedInput
+  owners?: Prisma.OwnerUncheckedUpdateManyWithoutCompanyNestedInput
+  agencies?: Prisma.AgencyUncheckedUpdateManyWithoutCompanyNestedInput
+  tenants?: Prisma.TenantUncheckedUpdateManyWithoutCompanyNestedInput
+  suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
+  leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
+  financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
+  cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutCompanyNestedInput
+  subcategories?: Prisma.SubcategoryUncheckedUpdateManyWithoutCompanyNestedInput
+  centers?: Prisma.CenterUncheckedUpdateManyWithoutCompanyNestedInput
+  recurring_configs?: Prisma.RecurringConfigUncheckedUpdateManyWithoutCompanyNestedInput
+  plannings?: Prisma.PlanningUncheckedUpdateManyWithoutCompanyNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutCompanyNestedInput
+  investment_settings?: Prisma.InvestmentSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  adjustment_indexes?: Prisma.AdjustmentIndexUncheckedUpdateManyWithoutCompanyNestedInput
+  holidays?: Prisma.HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+  lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedUpdateManyWithoutCompanyNestedInput
+  lease_notifications?: Prisma.LeaseNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutCompanyNestedInput
+  user_column_preferences?: Prisma.UserColumnPreferenceUncheckedUpdateManyWithoutCompanyNestedInput
+  user_dashboard_layouts?: Prisma.UserDashboardLayoutUncheckedUpdateManyWithoutCompanyNestedInput
+  user_groups?: Prisma.UserGroupUncheckedUpdateManyWithoutCompanyNestedInput
+  user_group_permissions?: Prisma.UserGroupPermissionUncheckedUpdateManyWithoutCompanyNestedInput
+  user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+  iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyCreateWithoutAi_conversationsInput = {
+  id?: string
+  name: string
+  slug: string
+  is_active?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+  db_quota_mb?: number | null
+  branding?: Prisma.CompanyBrandingCreateNestedOneWithoutCompanyInput
+  public_site_settings?: Prisma.PublicSiteSettingsCreateNestedOneWithoutCompanyInput
+  users?: Prisma.UserCreateNestedManyWithoutCompanyInput
+  properties?: Prisma.PropertyCreateNestedManyWithoutCompanyInput
+  repairs?: Prisma.RepairCreateNestedManyWithoutCompanyInput
+  repair_media?: Prisma.RepairMediaCreateNestedManyWithoutCompanyInput
+  repair_professionals?: Prisma.RepairProfessionalCreateNestedManyWithoutCompanyInput
+  repair_items?: Prisma.RepairItemCreateNestedManyWithoutCompanyInput
+  property_types?: Prisma.PropertyTypeCreateNestedManyWithoutCompanyInput
+  owners?: Prisma.OwnerCreateNestedManyWithoutCompanyInput
+  agencies?: Prisma.AgencyCreateNestedManyWithoutCompanyInput
+  tenants?: Prisma.TenantCreateNestedManyWithoutCompanyInput
+  suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
+  leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
+  financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
+  cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutCompanyInput
+  subcategories?: Prisma.SubcategoryCreateNestedManyWithoutCompanyInput
+  centers?: Prisma.CenterCreateNestedManyWithoutCompanyInput
+  recurring_configs?: Prisma.RecurringConfigCreateNestedManyWithoutCompanyInput
+  plannings?: Prisma.PlanningCreateNestedManyWithoutCompanyInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutCompanyInput
+  investment_settings?: Prisma.InvestmentSettingsCreateNestedOneWithoutCompanyInput
+  adjustment_indexes?: Prisma.AdjustmentIndexCreateNestedManyWithoutCompanyInput
+  holidays?: Prisma.HolidayCreateNestedManyWithoutCompanyInput
+  lease_expiry_reminders?: Prisma.LeaseExpiryReminderCreateNestedManyWithoutCompanyInput
+  lease_notifications?: Prisma.LeaseNotificationCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutCompanyInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutCompanyInput
+  user_column_preferences?: Prisma.UserColumnPreferenceCreateNestedManyWithoutCompanyInput
+  user_dashboard_layouts?: Prisma.UserDashboardLayoutCreateNestedManyWithoutCompanyInput
+  user_groups?: Prisma.UserGroupCreateNestedManyWithoutCompanyInput
+  user_group_permissions?: Prisma.UserGroupPermissionCreateNestedManyWithoutCompanyInput
+  user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
+  iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
+  roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyUncheckedCreateWithoutAi_conversationsInput = {
+  id?: string
+  name: string
+  slug: string
+  is_active?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+  db_quota_mb?: number | null
+  branding?: Prisma.CompanyBrandingUncheckedCreateNestedOneWithoutCompanyInput
+  public_site_settings?: Prisma.PublicSiteSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutCompanyInput
+  properties?: Prisma.PropertyUncheckedCreateNestedManyWithoutCompanyInput
+  repairs?: Prisma.RepairUncheckedCreateNestedManyWithoutCompanyInput
+  repair_media?: Prisma.RepairMediaUncheckedCreateNestedManyWithoutCompanyInput
+  repair_professionals?: Prisma.RepairProfessionalUncheckedCreateNestedManyWithoutCompanyInput
+  repair_items?: Prisma.RepairItemUncheckedCreateNestedManyWithoutCompanyInput
+  property_types?: Prisma.PropertyTypeUncheckedCreateNestedManyWithoutCompanyInput
+  owners?: Prisma.OwnerUncheckedCreateNestedManyWithoutCompanyInput
+  agencies?: Prisma.AgencyUncheckedCreateNestedManyWithoutCompanyInput
+  tenants?: Prisma.TenantUncheckedCreateNestedManyWithoutCompanyInput
+  suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
+  leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
+  financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
+  cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutCompanyInput
+  subcategories?: Prisma.SubcategoryUncheckedCreateNestedManyWithoutCompanyInput
+  centers?: Prisma.CenterUncheckedCreateNestedManyWithoutCompanyInput
+  recurring_configs?: Prisma.RecurringConfigUncheckedCreateNestedManyWithoutCompanyInput
+  plannings?: Prisma.PlanningUncheckedCreateNestedManyWithoutCompanyInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutCompanyInput
+  investment_settings?: Prisma.InvestmentSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  adjustment_indexes?: Prisma.AdjustmentIndexUncheckedCreateNestedManyWithoutCompanyInput
+  holidays?: Prisma.HolidayUncheckedCreateNestedManyWithoutCompanyInput
+  lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedCreateNestedManyWithoutCompanyInput
+  lease_notifications?: Prisma.LeaseNotificationUncheckedCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCompanyInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutCompanyInput
+  user_column_preferences?: Prisma.UserColumnPreferenceUncheckedCreateNestedManyWithoutCompanyInput
+  user_dashboard_layouts?: Prisma.UserDashboardLayoutUncheckedCreateNestedManyWithoutCompanyInput
+  user_groups?: Prisma.UserGroupUncheckedCreateNestedManyWithoutCompanyInput
+  user_group_permissions?: Prisma.UserGroupPermissionUncheckedCreateNestedManyWithoutCompanyInput
+  user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
+  iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyCreateOrConnectWithoutAi_conversationsInput = {
+  where: Prisma.CompanyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutAi_conversationsInput, Prisma.CompanyUncheckedCreateWithoutAi_conversationsInput>
+}
+
+export type CompanyUpsertWithoutAi_conversationsInput = {
+  update: Prisma.XOR<Prisma.CompanyUpdateWithoutAi_conversationsInput, Prisma.CompanyUncheckedUpdateWithoutAi_conversationsInput>
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutAi_conversationsInput, Prisma.CompanyUncheckedCreateWithoutAi_conversationsInput>
+  where?: Prisma.CompanyWhereInput
+}
+
+export type CompanyUpdateToOneWithWhereWithoutAi_conversationsInput = {
+  where?: Prisma.CompanyWhereInput
+  data: Prisma.XOR<Prisma.CompanyUpdateWithoutAi_conversationsInput, Prisma.CompanyUncheckedUpdateWithoutAi_conversationsInput>
+}
+
+export type CompanyUpdateWithoutAi_conversationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  db_quota_mb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  branding?: Prisma.CompanyBrandingUpdateOneWithoutCompanyNestedInput
+  public_site_settings?: Prisma.PublicSiteSettingsUpdateOneWithoutCompanyNestedInput
+  users?: Prisma.UserUpdateManyWithoutCompanyNestedInput
+  properties?: Prisma.PropertyUpdateManyWithoutCompanyNestedInput
+  repairs?: Prisma.RepairUpdateManyWithoutCompanyNestedInput
+  repair_media?: Prisma.RepairMediaUpdateManyWithoutCompanyNestedInput
+  repair_professionals?: Prisma.RepairProfessionalUpdateManyWithoutCompanyNestedInput
+  repair_items?: Prisma.RepairItemUpdateManyWithoutCompanyNestedInput
+  property_types?: Prisma.PropertyTypeUpdateManyWithoutCompanyNestedInput
+  owners?: Prisma.OwnerUpdateManyWithoutCompanyNestedInput
+  agencies?: Prisma.AgencyUpdateManyWithoutCompanyNestedInput
+  tenants?: Prisma.TenantUpdateManyWithoutCompanyNestedInput
+  suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
+  leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
+  financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
+  cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutCompanyNestedInput
+  subcategories?: Prisma.SubcategoryUpdateManyWithoutCompanyNestedInput
+  centers?: Prisma.CenterUpdateManyWithoutCompanyNestedInput
+  recurring_configs?: Prisma.RecurringConfigUpdateManyWithoutCompanyNestedInput
+  plannings?: Prisma.PlanningUpdateManyWithoutCompanyNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutCompanyNestedInput
+  investment_settings?: Prisma.InvestmentSettingsUpdateOneWithoutCompanyNestedInput
+  adjustment_indexes?: Prisma.AdjustmentIndexUpdateManyWithoutCompanyNestedInput
+  holidays?: Prisma.HolidayUpdateManyWithoutCompanyNestedInput
+  lease_expiry_reminders?: Prisma.LeaseExpiryReminderUpdateManyWithoutCompanyNestedInput
+  lease_notifications?: Prisma.LeaseNotificationUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutCompanyNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutCompanyNestedInput
+  user_column_preferences?: Prisma.UserColumnPreferenceUpdateManyWithoutCompanyNestedInput
+  user_dashboard_layouts?: Prisma.UserDashboardLayoutUpdateManyWithoutCompanyNestedInput
+  user_groups?: Prisma.UserGroupUpdateManyWithoutCompanyNestedInput
+  user_group_permissions?: Prisma.UserGroupPermissionUpdateManyWithoutCompanyNestedInput
+  user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
+  iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
+  roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyUncheckedUpdateWithoutAi_conversationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  db_quota_mb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  branding?: Prisma.CompanyBrandingUncheckedUpdateOneWithoutCompanyNestedInput
+  public_site_settings?: Prisma.PublicSiteSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutCompanyNestedInput
+  properties?: Prisma.PropertyUncheckedUpdateManyWithoutCompanyNestedInput
+  repairs?: Prisma.RepairUncheckedUpdateManyWithoutCompanyNestedInput
+  repair_media?: Prisma.RepairMediaUncheckedUpdateManyWithoutCompanyNestedInput
+  repair_professionals?: Prisma.RepairProfessionalUncheckedUpdateManyWithoutCompanyNestedInput
+  repair_items?: Prisma.RepairItemUncheckedUpdateManyWithoutCompanyNestedInput
+  property_types?: Prisma.PropertyTypeUncheckedUpdateManyWithoutCompanyNestedInput
+  owners?: Prisma.OwnerUncheckedUpdateManyWithoutCompanyNestedInput
+  agencies?: Prisma.AgencyUncheckedUpdateManyWithoutCompanyNestedInput
+  tenants?: Prisma.TenantUncheckedUpdateManyWithoutCompanyNestedInput
+  suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
+  leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
+  financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
+  cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutCompanyNestedInput
+  subcategories?: Prisma.SubcategoryUncheckedUpdateManyWithoutCompanyNestedInput
+  centers?: Prisma.CenterUncheckedUpdateManyWithoutCompanyNestedInput
+  recurring_configs?: Prisma.RecurringConfigUncheckedUpdateManyWithoutCompanyNestedInput
+  plannings?: Prisma.PlanningUncheckedUpdateManyWithoutCompanyNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutCompanyNestedInput
+  investment_settings?: Prisma.InvestmentSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  adjustment_indexes?: Prisma.AdjustmentIndexUncheckedUpdateManyWithoutCompanyNestedInput
+  holidays?: Prisma.HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+  lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedUpdateManyWithoutCompanyNestedInput
+  lease_notifications?: Prisma.LeaseNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutCompanyNestedInput
+  user_column_preferences?: Prisma.UserColumnPreferenceUncheckedUpdateManyWithoutCompanyNestedInput
+  user_dashboard_layouts?: Prisma.UserDashboardLayoutUncheckedUpdateManyWithoutCompanyNestedInput
+  user_groups?: Prisma.UserGroupUncheckedUpdateManyWithoutCompanyNestedInput
+  user_group_permissions?: Prisma.UserGroupPermissionUncheckedUpdateManyWithoutCompanyNestedInput
+  user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+  iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyCreateWithoutAi_messagesInput = {
+  id?: string
+  name: string
+  slug: string
+  is_active?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+  db_quota_mb?: number | null
+  branding?: Prisma.CompanyBrandingCreateNestedOneWithoutCompanyInput
+  public_site_settings?: Prisma.PublicSiteSettingsCreateNestedOneWithoutCompanyInput
+  users?: Prisma.UserCreateNestedManyWithoutCompanyInput
+  properties?: Prisma.PropertyCreateNestedManyWithoutCompanyInput
+  repairs?: Prisma.RepairCreateNestedManyWithoutCompanyInput
+  repair_media?: Prisma.RepairMediaCreateNestedManyWithoutCompanyInput
+  repair_professionals?: Prisma.RepairProfessionalCreateNestedManyWithoutCompanyInput
+  repair_items?: Prisma.RepairItemCreateNestedManyWithoutCompanyInput
+  property_types?: Prisma.PropertyTypeCreateNestedManyWithoutCompanyInput
+  owners?: Prisma.OwnerCreateNestedManyWithoutCompanyInput
+  agencies?: Prisma.AgencyCreateNestedManyWithoutCompanyInput
+  tenants?: Prisma.TenantCreateNestedManyWithoutCompanyInput
+  suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
+  leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
+  financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
+  cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutCompanyInput
+  subcategories?: Prisma.SubcategoryCreateNestedManyWithoutCompanyInput
+  centers?: Prisma.CenterCreateNestedManyWithoutCompanyInput
+  recurring_configs?: Prisma.RecurringConfigCreateNestedManyWithoutCompanyInput
+  plannings?: Prisma.PlanningCreateNestedManyWithoutCompanyInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutCompanyInput
+  investment_settings?: Prisma.InvestmentSettingsCreateNestedOneWithoutCompanyInput
+  adjustment_indexes?: Prisma.AdjustmentIndexCreateNestedManyWithoutCompanyInput
+  holidays?: Prisma.HolidayCreateNestedManyWithoutCompanyInput
+  lease_expiry_reminders?: Prisma.LeaseExpiryReminderCreateNestedManyWithoutCompanyInput
+  lease_notifications?: Prisma.LeaseNotificationCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutCompanyInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutCompanyInput
+  user_column_preferences?: Prisma.UserColumnPreferenceCreateNestedManyWithoutCompanyInput
+  user_dashboard_layouts?: Prisma.UserDashboardLayoutCreateNestedManyWithoutCompanyInput
+  user_groups?: Prisma.UserGroupCreateNestedManyWithoutCompanyInput
+  user_group_permissions?: Prisma.UserGroupPermissionCreateNestedManyWithoutCompanyInput
+  user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
+  iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
+  roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyUncheckedCreateWithoutAi_messagesInput = {
+  id?: string
+  name: string
+  slug: string
+  is_active?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+  db_quota_mb?: number | null
+  branding?: Prisma.CompanyBrandingUncheckedCreateNestedOneWithoutCompanyInput
+  public_site_settings?: Prisma.PublicSiteSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutCompanyInput
+  properties?: Prisma.PropertyUncheckedCreateNestedManyWithoutCompanyInput
+  repairs?: Prisma.RepairUncheckedCreateNestedManyWithoutCompanyInput
+  repair_media?: Prisma.RepairMediaUncheckedCreateNestedManyWithoutCompanyInput
+  repair_professionals?: Prisma.RepairProfessionalUncheckedCreateNestedManyWithoutCompanyInput
+  repair_items?: Prisma.RepairItemUncheckedCreateNestedManyWithoutCompanyInput
+  property_types?: Prisma.PropertyTypeUncheckedCreateNestedManyWithoutCompanyInput
+  owners?: Prisma.OwnerUncheckedCreateNestedManyWithoutCompanyInput
+  agencies?: Prisma.AgencyUncheckedCreateNestedManyWithoutCompanyInput
+  tenants?: Prisma.TenantUncheckedCreateNestedManyWithoutCompanyInput
+  suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
+  leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
+  financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
+  cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutCompanyInput
+  subcategories?: Prisma.SubcategoryUncheckedCreateNestedManyWithoutCompanyInput
+  centers?: Prisma.CenterUncheckedCreateNestedManyWithoutCompanyInput
+  recurring_configs?: Prisma.RecurringConfigUncheckedCreateNestedManyWithoutCompanyInput
+  plannings?: Prisma.PlanningUncheckedCreateNestedManyWithoutCompanyInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutCompanyInput
+  investment_settings?: Prisma.InvestmentSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  adjustment_indexes?: Prisma.AdjustmentIndexUncheckedCreateNestedManyWithoutCompanyInput
+  holidays?: Prisma.HolidayUncheckedCreateNestedManyWithoutCompanyInput
+  lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedCreateNestedManyWithoutCompanyInput
+  lease_notifications?: Prisma.LeaseNotificationUncheckedCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCompanyInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutCompanyInput
+  user_column_preferences?: Prisma.UserColumnPreferenceUncheckedCreateNestedManyWithoutCompanyInput
+  user_dashboard_layouts?: Prisma.UserDashboardLayoutUncheckedCreateNestedManyWithoutCompanyInput
+  user_groups?: Prisma.UserGroupUncheckedCreateNestedManyWithoutCompanyInput
+  user_group_permissions?: Prisma.UserGroupPermissionUncheckedCreateNestedManyWithoutCompanyInput
+  user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
+  iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyCreateOrConnectWithoutAi_messagesInput = {
+  where: Prisma.CompanyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutAi_messagesInput, Prisma.CompanyUncheckedCreateWithoutAi_messagesInput>
+}
+
+export type CompanyUpsertWithoutAi_messagesInput = {
+  update: Prisma.XOR<Prisma.CompanyUpdateWithoutAi_messagesInput, Prisma.CompanyUncheckedUpdateWithoutAi_messagesInput>
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutAi_messagesInput, Prisma.CompanyUncheckedCreateWithoutAi_messagesInput>
+  where?: Prisma.CompanyWhereInput
+}
+
+export type CompanyUpdateToOneWithWhereWithoutAi_messagesInput = {
+  where?: Prisma.CompanyWhereInput
+  data: Prisma.XOR<Prisma.CompanyUpdateWithoutAi_messagesInput, Prisma.CompanyUncheckedUpdateWithoutAi_messagesInput>
+}
+
+export type CompanyUpdateWithoutAi_messagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  db_quota_mb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  branding?: Prisma.CompanyBrandingUpdateOneWithoutCompanyNestedInput
+  public_site_settings?: Prisma.PublicSiteSettingsUpdateOneWithoutCompanyNestedInput
+  users?: Prisma.UserUpdateManyWithoutCompanyNestedInput
+  properties?: Prisma.PropertyUpdateManyWithoutCompanyNestedInput
+  repairs?: Prisma.RepairUpdateManyWithoutCompanyNestedInput
+  repair_media?: Prisma.RepairMediaUpdateManyWithoutCompanyNestedInput
+  repair_professionals?: Prisma.RepairProfessionalUpdateManyWithoutCompanyNestedInput
+  repair_items?: Prisma.RepairItemUpdateManyWithoutCompanyNestedInput
+  property_types?: Prisma.PropertyTypeUpdateManyWithoutCompanyNestedInput
+  owners?: Prisma.OwnerUpdateManyWithoutCompanyNestedInput
+  agencies?: Prisma.AgencyUpdateManyWithoutCompanyNestedInput
+  tenants?: Prisma.TenantUpdateManyWithoutCompanyNestedInput
+  suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
+  leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
+  financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
+  cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutCompanyNestedInput
+  subcategories?: Prisma.SubcategoryUpdateManyWithoutCompanyNestedInput
+  centers?: Prisma.CenterUpdateManyWithoutCompanyNestedInput
+  recurring_configs?: Prisma.RecurringConfigUpdateManyWithoutCompanyNestedInput
+  plannings?: Prisma.PlanningUpdateManyWithoutCompanyNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutCompanyNestedInput
+  investment_settings?: Prisma.InvestmentSettingsUpdateOneWithoutCompanyNestedInput
+  adjustment_indexes?: Prisma.AdjustmentIndexUpdateManyWithoutCompanyNestedInput
+  holidays?: Prisma.HolidayUpdateManyWithoutCompanyNestedInput
+  lease_expiry_reminders?: Prisma.LeaseExpiryReminderUpdateManyWithoutCompanyNestedInput
+  lease_notifications?: Prisma.LeaseNotificationUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutCompanyNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutCompanyNestedInput
+  user_column_preferences?: Prisma.UserColumnPreferenceUpdateManyWithoutCompanyNestedInput
+  user_dashboard_layouts?: Prisma.UserDashboardLayoutUpdateManyWithoutCompanyNestedInput
+  user_groups?: Prisma.UserGroupUpdateManyWithoutCompanyNestedInput
+  user_group_permissions?: Prisma.UserGroupPermissionUpdateManyWithoutCompanyNestedInput
+  user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
+  iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
+  roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyUncheckedUpdateWithoutAi_messagesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  db_quota_mb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  branding?: Prisma.CompanyBrandingUncheckedUpdateOneWithoutCompanyNestedInput
+  public_site_settings?: Prisma.PublicSiteSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutCompanyNestedInput
+  properties?: Prisma.PropertyUncheckedUpdateManyWithoutCompanyNestedInput
+  repairs?: Prisma.RepairUncheckedUpdateManyWithoutCompanyNestedInput
+  repair_media?: Prisma.RepairMediaUncheckedUpdateManyWithoutCompanyNestedInput
+  repair_professionals?: Prisma.RepairProfessionalUncheckedUpdateManyWithoutCompanyNestedInput
+  repair_items?: Prisma.RepairItemUncheckedUpdateManyWithoutCompanyNestedInput
+  property_types?: Prisma.PropertyTypeUncheckedUpdateManyWithoutCompanyNestedInput
+  owners?: Prisma.OwnerUncheckedUpdateManyWithoutCompanyNestedInput
+  agencies?: Prisma.AgencyUncheckedUpdateManyWithoutCompanyNestedInput
+  tenants?: Prisma.TenantUncheckedUpdateManyWithoutCompanyNestedInput
+  suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
+  leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
+  financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
+  cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutCompanyNestedInput
+  subcategories?: Prisma.SubcategoryUncheckedUpdateManyWithoutCompanyNestedInput
+  centers?: Prisma.CenterUncheckedUpdateManyWithoutCompanyNestedInput
+  recurring_configs?: Prisma.RecurringConfigUncheckedUpdateManyWithoutCompanyNestedInput
+  plannings?: Prisma.PlanningUncheckedUpdateManyWithoutCompanyNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutCompanyNestedInput
+  investment_settings?: Prisma.InvestmentSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  adjustment_indexes?: Prisma.AdjustmentIndexUncheckedUpdateManyWithoutCompanyNestedInput
+  holidays?: Prisma.HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+  lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedUpdateManyWithoutCompanyNestedInput
+  lease_notifications?: Prisma.LeaseNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutCompanyNestedInput
+  user_column_preferences?: Prisma.UserColumnPreferenceUncheckedUpdateManyWithoutCompanyNestedInput
+  user_dashboard_layouts?: Prisma.UserDashboardLayoutUncheckedUpdateManyWithoutCompanyNestedInput
+  user_groups?: Prisma.UserGroupUncheckedUpdateManyWithoutCompanyNestedInput
+  user_group_permissions?: Prisma.UserGroupPermissionUncheckedUpdateManyWithoutCompanyNestedInput
+  user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+  iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyCreateWithoutAi_usage_dailyInput = {
+  id?: string
+  name: string
+  slug: string
+  is_active?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+  db_quota_mb?: number | null
+  branding?: Prisma.CompanyBrandingCreateNestedOneWithoutCompanyInput
+  public_site_settings?: Prisma.PublicSiteSettingsCreateNestedOneWithoutCompanyInput
+  users?: Prisma.UserCreateNestedManyWithoutCompanyInput
+  properties?: Prisma.PropertyCreateNestedManyWithoutCompanyInput
+  repairs?: Prisma.RepairCreateNestedManyWithoutCompanyInput
+  repair_media?: Prisma.RepairMediaCreateNestedManyWithoutCompanyInput
+  repair_professionals?: Prisma.RepairProfessionalCreateNestedManyWithoutCompanyInput
+  repair_items?: Prisma.RepairItemCreateNestedManyWithoutCompanyInput
+  property_types?: Prisma.PropertyTypeCreateNestedManyWithoutCompanyInput
+  owners?: Prisma.OwnerCreateNestedManyWithoutCompanyInput
+  agencies?: Prisma.AgencyCreateNestedManyWithoutCompanyInput
+  tenants?: Prisma.TenantCreateNestedManyWithoutCompanyInput
+  suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
+  leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
+  financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
+  cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutCompanyInput
+  subcategories?: Prisma.SubcategoryCreateNestedManyWithoutCompanyInput
+  centers?: Prisma.CenterCreateNestedManyWithoutCompanyInput
+  recurring_configs?: Prisma.RecurringConfigCreateNestedManyWithoutCompanyInput
+  plannings?: Prisma.PlanningCreateNestedManyWithoutCompanyInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutCompanyInput
+  investment_settings?: Prisma.InvestmentSettingsCreateNestedOneWithoutCompanyInput
+  adjustment_indexes?: Prisma.AdjustmentIndexCreateNestedManyWithoutCompanyInput
+  holidays?: Prisma.HolidayCreateNestedManyWithoutCompanyInput
+  lease_expiry_reminders?: Prisma.LeaseExpiryReminderCreateNestedManyWithoutCompanyInput
+  lease_notifications?: Prisma.LeaseNotificationCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutCompanyInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutCompanyInput
+  user_column_preferences?: Prisma.UserColumnPreferenceCreateNestedManyWithoutCompanyInput
+  user_dashboard_layouts?: Prisma.UserDashboardLayoutCreateNestedManyWithoutCompanyInput
+  user_groups?: Prisma.UserGroupCreateNestedManyWithoutCompanyInput
+  user_group_permissions?: Prisma.UserGroupPermissionCreateNestedManyWithoutCompanyInput
+  user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
+  iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
+  roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyUncheckedCreateWithoutAi_usage_dailyInput = {
+  id?: string
+  name: string
+  slug: string
+  is_active?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+  db_quota_mb?: number | null
+  branding?: Prisma.CompanyBrandingUncheckedCreateNestedOneWithoutCompanyInput
+  public_site_settings?: Prisma.PublicSiteSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutCompanyInput
+  properties?: Prisma.PropertyUncheckedCreateNestedManyWithoutCompanyInput
+  repairs?: Prisma.RepairUncheckedCreateNestedManyWithoutCompanyInput
+  repair_media?: Prisma.RepairMediaUncheckedCreateNestedManyWithoutCompanyInput
+  repair_professionals?: Prisma.RepairProfessionalUncheckedCreateNestedManyWithoutCompanyInput
+  repair_items?: Prisma.RepairItemUncheckedCreateNestedManyWithoutCompanyInput
+  property_types?: Prisma.PropertyTypeUncheckedCreateNestedManyWithoutCompanyInput
+  owners?: Prisma.OwnerUncheckedCreateNestedManyWithoutCompanyInput
+  agencies?: Prisma.AgencyUncheckedCreateNestedManyWithoutCompanyInput
+  tenants?: Prisma.TenantUncheckedCreateNestedManyWithoutCompanyInput
+  suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
+  leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
+  financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
+  cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutCompanyInput
+  subcategories?: Prisma.SubcategoryUncheckedCreateNestedManyWithoutCompanyInput
+  centers?: Prisma.CenterUncheckedCreateNestedManyWithoutCompanyInput
+  recurring_configs?: Prisma.RecurringConfigUncheckedCreateNestedManyWithoutCompanyInput
+  plannings?: Prisma.PlanningUncheckedCreateNestedManyWithoutCompanyInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutCompanyInput
+  investment_settings?: Prisma.InvestmentSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  adjustment_indexes?: Prisma.AdjustmentIndexUncheckedCreateNestedManyWithoutCompanyInput
+  holidays?: Prisma.HolidayUncheckedCreateNestedManyWithoutCompanyInput
+  lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedCreateNestedManyWithoutCompanyInput
+  lease_notifications?: Prisma.LeaseNotificationUncheckedCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCompanyInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutCompanyInput
+  user_column_preferences?: Prisma.UserColumnPreferenceUncheckedCreateNestedManyWithoutCompanyInput
+  user_dashboard_layouts?: Prisma.UserDashboardLayoutUncheckedCreateNestedManyWithoutCompanyInput
+  user_groups?: Prisma.UserGroupUncheckedCreateNestedManyWithoutCompanyInput
+  user_group_permissions?: Prisma.UserGroupPermissionUncheckedCreateNestedManyWithoutCompanyInput
+  user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
+  iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyCreateOrConnectWithoutAi_usage_dailyInput = {
+  where: Prisma.CompanyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutAi_usage_dailyInput, Prisma.CompanyUncheckedCreateWithoutAi_usage_dailyInput>
+}
+
+export type CompanyUpsertWithoutAi_usage_dailyInput = {
+  update: Prisma.XOR<Prisma.CompanyUpdateWithoutAi_usage_dailyInput, Prisma.CompanyUncheckedUpdateWithoutAi_usage_dailyInput>
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutAi_usage_dailyInput, Prisma.CompanyUncheckedCreateWithoutAi_usage_dailyInput>
+  where?: Prisma.CompanyWhereInput
+}
+
+export type CompanyUpdateToOneWithWhereWithoutAi_usage_dailyInput = {
+  where?: Prisma.CompanyWhereInput
+  data: Prisma.XOR<Prisma.CompanyUpdateWithoutAi_usage_dailyInput, Prisma.CompanyUncheckedUpdateWithoutAi_usage_dailyInput>
+}
+
+export type CompanyUpdateWithoutAi_usage_dailyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  db_quota_mb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  branding?: Prisma.CompanyBrandingUpdateOneWithoutCompanyNestedInput
+  public_site_settings?: Prisma.PublicSiteSettingsUpdateOneWithoutCompanyNestedInput
+  users?: Prisma.UserUpdateManyWithoutCompanyNestedInput
+  properties?: Prisma.PropertyUpdateManyWithoutCompanyNestedInput
+  repairs?: Prisma.RepairUpdateManyWithoutCompanyNestedInput
+  repair_media?: Prisma.RepairMediaUpdateManyWithoutCompanyNestedInput
+  repair_professionals?: Prisma.RepairProfessionalUpdateManyWithoutCompanyNestedInput
+  repair_items?: Prisma.RepairItemUpdateManyWithoutCompanyNestedInput
+  property_types?: Prisma.PropertyTypeUpdateManyWithoutCompanyNestedInput
+  owners?: Prisma.OwnerUpdateManyWithoutCompanyNestedInput
+  agencies?: Prisma.AgencyUpdateManyWithoutCompanyNestedInput
+  tenants?: Prisma.TenantUpdateManyWithoutCompanyNestedInput
+  suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
+  leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
+  financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
+  cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutCompanyNestedInput
+  subcategories?: Prisma.SubcategoryUpdateManyWithoutCompanyNestedInput
+  centers?: Prisma.CenterUpdateManyWithoutCompanyNestedInput
+  recurring_configs?: Prisma.RecurringConfigUpdateManyWithoutCompanyNestedInput
+  plannings?: Prisma.PlanningUpdateManyWithoutCompanyNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutCompanyNestedInput
+  investment_settings?: Prisma.InvestmentSettingsUpdateOneWithoutCompanyNestedInput
+  adjustment_indexes?: Prisma.AdjustmentIndexUpdateManyWithoutCompanyNestedInput
+  holidays?: Prisma.HolidayUpdateManyWithoutCompanyNestedInput
+  lease_expiry_reminders?: Prisma.LeaseExpiryReminderUpdateManyWithoutCompanyNestedInput
+  lease_notifications?: Prisma.LeaseNotificationUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutCompanyNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutCompanyNestedInput
+  user_column_preferences?: Prisma.UserColumnPreferenceUpdateManyWithoutCompanyNestedInput
+  user_dashboard_layouts?: Prisma.UserDashboardLayoutUpdateManyWithoutCompanyNestedInput
+  user_groups?: Prisma.UserGroupUpdateManyWithoutCompanyNestedInput
+  user_group_permissions?: Prisma.UserGroupPermissionUpdateManyWithoutCompanyNestedInput
+  user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
+  iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
+  roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyUncheckedUpdateWithoutAi_usage_dailyInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  db_quota_mb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  branding?: Prisma.CompanyBrandingUncheckedUpdateOneWithoutCompanyNestedInput
+  public_site_settings?: Prisma.PublicSiteSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutCompanyNestedInput
+  properties?: Prisma.PropertyUncheckedUpdateManyWithoutCompanyNestedInput
+  repairs?: Prisma.RepairUncheckedUpdateManyWithoutCompanyNestedInput
+  repair_media?: Prisma.RepairMediaUncheckedUpdateManyWithoutCompanyNestedInput
+  repair_professionals?: Prisma.RepairProfessionalUncheckedUpdateManyWithoutCompanyNestedInput
+  repair_items?: Prisma.RepairItemUncheckedUpdateManyWithoutCompanyNestedInput
+  property_types?: Prisma.PropertyTypeUncheckedUpdateManyWithoutCompanyNestedInput
+  owners?: Prisma.OwnerUncheckedUpdateManyWithoutCompanyNestedInput
+  agencies?: Prisma.AgencyUncheckedUpdateManyWithoutCompanyNestedInput
+  tenants?: Prisma.TenantUncheckedUpdateManyWithoutCompanyNestedInput
+  suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
+  leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
+  financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
+  cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutCompanyNestedInput
+  subcategories?: Prisma.SubcategoryUncheckedUpdateManyWithoutCompanyNestedInput
+  centers?: Prisma.CenterUncheckedUpdateManyWithoutCompanyNestedInput
+  recurring_configs?: Prisma.RecurringConfigUncheckedUpdateManyWithoutCompanyNestedInput
+  plannings?: Prisma.PlanningUncheckedUpdateManyWithoutCompanyNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutCompanyNestedInput
+  investment_settings?: Prisma.InvestmentSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  adjustment_indexes?: Prisma.AdjustmentIndexUncheckedUpdateManyWithoutCompanyNestedInput
+  holidays?: Prisma.HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+  lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedUpdateManyWithoutCompanyNestedInput
+  lease_notifications?: Prisma.LeaseNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutCompanyNestedInput
+  user_column_preferences?: Prisma.UserColumnPreferenceUncheckedUpdateManyWithoutCompanyNestedInput
+  user_dashboard_layouts?: Prisma.UserDashboardLayoutUncheckedUpdateManyWithoutCompanyNestedInput
+  user_groups?: Prisma.UserGroupUncheckedUpdateManyWithoutCompanyNestedInput
+  user_group_permissions?: Prisma.UserGroupPermissionUncheckedUpdateManyWithoutCompanyNestedInput
+  user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+  iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
 }
 
 
@@ -9570,6 +11190,9 @@ export type CompanyCountOutputType = {
   user_groups: number
   user_group_permissions: number
   user_access_schedules: number
+  ai_conversations: number
+  ai_messages: number
+  ai_usage_daily: number
 }
 
 export type CompanyCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -9606,6 +11229,9 @@ export type CompanyCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   user_groups?: boolean | CompanyCountOutputTypeCountUser_groupsArgs
   user_group_permissions?: boolean | CompanyCountOutputTypeCountUser_group_permissionsArgs
   user_access_schedules?: boolean | CompanyCountOutputTypeCountUser_access_schedulesArgs
+  ai_conversations?: boolean | CompanyCountOutputTypeCountAi_conversationsArgs
+  ai_messages?: boolean | CompanyCountOutputTypeCountAi_messagesArgs
+  ai_usage_daily?: boolean | CompanyCountOutputTypeCountAi_usage_dailyArgs
 }
 
 /**
@@ -9849,6 +11475,27 @@ export type CompanyCountOutputTypeCountUser_access_schedulesArgs<ExtArgs extends
   where?: Prisma.UserAccessScheduleWhereInput
 }
 
+/**
+ * CompanyCountOutputType without action
+ */
+export type CompanyCountOutputTypeCountAi_conversationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AiConversationWhereInput
+}
+
+/**
+ * CompanyCountOutputType without action
+ */
+export type CompanyCountOutputTypeCountAi_messagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AiMessageWhereInput
+}
+
+/**
+ * CompanyCountOutputType without action
+ */
+export type CompanyCountOutputTypeCountAi_usage_dailyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AiUsageDailyWhereInput
+}
+
 
 export type CompanySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -9898,6 +11545,10 @@ export type CompanySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   user_access_schedules?: boolean | Prisma.Company$user_access_schedulesArgs<ExtArgs>
   iptu_audit_settings?: boolean | Prisma.Company$iptu_audit_settingsArgs<ExtArgs>
   roi_settings?: boolean | Prisma.Company$roi_settingsArgs<ExtArgs>
+  ai_settings?: boolean | Prisma.Company$ai_settingsArgs<ExtArgs>
+  ai_conversations?: boolean | Prisma.Company$ai_conversationsArgs<ExtArgs>
+  ai_messages?: boolean | Prisma.Company$ai_messagesArgs<ExtArgs>
+  ai_usage_daily?: boolean | Prisma.Company$ai_usage_dailyArgs<ExtArgs>
   _count?: boolean | Prisma.CompanyCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["company"]>
 
@@ -9975,6 +11626,10 @@ export type CompanyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   user_access_schedules?: boolean | Prisma.Company$user_access_schedulesArgs<ExtArgs>
   iptu_audit_settings?: boolean | Prisma.Company$iptu_audit_settingsArgs<ExtArgs>
   roi_settings?: boolean | Prisma.Company$roi_settingsArgs<ExtArgs>
+  ai_settings?: boolean | Prisma.Company$ai_settingsArgs<ExtArgs>
+  ai_conversations?: boolean | Prisma.Company$ai_conversationsArgs<ExtArgs>
+  ai_messages?: boolean | Prisma.Company$ai_messagesArgs<ExtArgs>
+  ai_usage_daily?: boolean | Prisma.Company$ai_usage_dailyArgs<ExtArgs>
   _count?: boolean | Prisma.CompanyCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CompanyIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -10022,6 +11677,10 @@ export type $CompanyPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     user_access_schedules: Prisma.$UserAccessSchedulePayload<ExtArgs>[]
     iptu_audit_settings: Prisma.$IptuAuditSettingsPayload<ExtArgs> | null
     roi_settings: Prisma.$RoiSettingsPayload<ExtArgs> | null
+    ai_settings: Prisma.$AiSettingsPayload<ExtArgs> | null
+    ai_conversations: Prisma.$AiConversationPayload<ExtArgs>[]
+    ai_messages: Prisma.$AiMessagePayload<ExtArgs>[]
+    ai_usage_daily: Prisma.$AiUsageDailyPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -10468,6 +12127,10 @@ export interface Prisma__CompanyClient<T, Null = never, ExtArgs extends runtime.
   user_access_schedules<T extends Prisma.Company$user_access_schedulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$user_access_schedulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserAccessSchedulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   iptu_audit_settings<T extends Prisma.Company$iptu_audit_settingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$iptu_audit_settingsArgs<ExtArgs>>): Prisma.Prisma__IptuAuditSettingsClient<runtime.Types.Result.GetResult<Prisma.$IptuAuditSettingsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   roi_settings<T extends Prisma.Company$roi_settingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$roi_settingsArgs<ExtArgs>>): Prisma.Prisma__RoiSettingsClient<runtime.Types.Result.GetResult<Prisma.$RoiSettingsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  ai_settings<T extends Prisma.Company$ai_settingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$ai_settingsArgs<ExtArgs>>): Prisma.Prisma__AiSettingsClient<runtime.Types.Result.GetResult<Prisma.$AiSettingsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  ai_conversations<T extends Prisma.Company$ai_conversationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$ai_conversationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ai_messages<T extends Prisma.Company$ai_messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$ai_messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ai_usage_daily<T extends Prisma.Company$ai_usage_dailyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$ai_usage_dailyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiUsageDailyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -11801,6 +13464,97 @@ export type Company$roi_settingsArgs<ExtArgs extends runtime.Types.Extensions.In
    */
   include?: Prisma.RoiSettingsInclude<ExtArgs> | null
   where?: Prisma.RoiSettingsWhereInput
+}
+
+/**
+ * Company.ai_settings
+ */
+export type Company$ai_settingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AiSettings
+   */
+  select?: Prisma.AiSettingsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AiSettings
+   */
+  omit?: Prisma.AiSettingsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiSettingsInclude<ExtArgs> | null
+  where?: Prisma.AiSettingsWhereInput
+}
+
+/**
+ * Company.ai_conversations
+ */
+export type Company$ai_conversationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AiConversation
+   */
+  select?: Prisma.AiConversationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AiConversation
+   */
+  omit?: Prisma.AiConversationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiConversationInclude<ExtArgs> | null
+  where?: Prisma.AiConversationWhereInput
+  orderBy?: Prisma.AiConversationOrderByWithRelationInput | Prisma.AiConversationOrderByWithRelationInput[]
+  cursor?: Prisma.AiConversationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AiConversationScalarFieldEnum | Prisma.AiConversationScalarFieldEnum[]
+}
+
+/**
+ * Company.ai_messages
+ */
+export type Company$ai_messagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AiMessage
+   */
+  select?: Prisma.AiMessageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AiMessage
+   */
+  omit?: Prisma.AiMessageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiMessageInclude<ExtArgs> | null
+  where?: Prisma.AiMessageWhereInput
+  orderBy?: Prisma.AiMessageOrderByWithRelationInput | Prisma.AiMessageOrderByWithRelationInput[]
+  cursor?: Prisma.AiMessageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AiMessageScalarFieldEnum | Prisma.AiMessageScalarFieldEnum[]
+}
+
+/**
+ * Company.ai_usage_daily
+ */
+export type Company$ai_usage_dailyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AiUsageDaily
+   */
+  select?: Prisma.AiUsageDailySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AiUsageDaily
+   */
+  omit?: Prisma.AiUsageDailyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiUsageDailyInclude<ExtArgs> | null
+  where?: Prisma.AiUsageDailyWhereInput
+  orderBy?: Prisma.AiUsageDailyOrderByWithRelationInput | Prisma.AiUsageDailyOrderByWithRelationInput[]
+  cursor?: Prisma.AiUsageDailyWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AiUsageDailyScalarFieldEnum | Prisma.AiUsageDailyScalarFieldEnum[]
 }
 
 /**

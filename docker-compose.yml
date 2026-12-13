@@ -55,8 +55,9 @@ services:
       POSTGRES_USER: nairim
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configure POSTGRES_PASSWORD no arquivo .env}
       POSTGRES_DB: nairim_db
+    # Só no próprio servidor (túnel SSH): nunca publique o banco na internet.
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
@@ -157,7 +158,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_TEST2_PASSWORD:?Configure POSTGRES_TEST2_PASSWORD no arquivo .env}
       POSTGRES_DB: nairim_test2_db
     ports:
-      - "5434:5432"
+      - "127.0.0.1:5434:5432"
     volumes:
       - postgres_test2_data:/var/lib/postgresql/data
     networks:
@@ -220,7 +221,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_HOMOLOG_PASSWORD:?Configure POSTGRES_HOMOLOG_PASSWORD no arquivo .env}
       POSTGRES_DB: nairim_homolog_db
     ports:
-      - "5436:5432"
+      - "127.0.0.1:5436:5432"
     volumes:
       - postgres_homolog_data:/var/lib/postgresql/data
     networks:

@@ -15,6 +15,7 @@ import type {
   UpdateLeaseData,
 } from '@/core/entities/lease';
 import { buildDateOnlyCondition, buildDateTimeCondition, parseLocalDate } from '@/shared/utils/date-utils';
+import { leaseStatusByDate } from '@/shared/utils/lease-status';
 
 /**
  * Implementação Prisma de {@link LeasesRepository}.
@@ -116,22 +117,11 @@ function normalizeText(text: string): string {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[çÇ]/g, 'c').replace(/[ñÑ]/g, 'n').toLowerCase().trim();
 }
 
-/** Status calculado por data (idêntico a `LeaseService.determineStatus`). */
-function determineStatus(endDate: Date): 'EXPIRED' | 'EXPIRING' | 'ACTIVE' {
-  const now = occupancyDate();
-  const end = new Date(endDate.toISOString().slice(0, 10) + 'T00:00:00.000Z');
-  const oneMonthFromNow = new Date(now);
-  oneMonthFromNow.setUTCMonth(now.getUTCMonth() + 1);
-  if (end < now) return 'EXPIRED';
-  if (end <= oneMonthFromNow) return 'EXPIRING';
-  return 'ACTIVE';
-}
-
 /** Recalcula o status de exibição (CANCELED nunca é sobrescrito). */
 function processLeaseStatus<T extends { status?: string; end_date?: Date }>(lease: T): T {
   if (!lease) return lease;
   if (lease.status === 'CANCELED' || !lease.end_date) return lease;
-  return { ...lease, status: determineStatus(lease.end_date) };
+  return { ...lease, status: leaseStatusByDate(lease.end_date) };
 }
 
 /**
@@ -471,7 +461,7 @@ export class PrismaLeasesRepository implements LeasesRepository {
     if (!companyId) throw new Error('Contexto de empresa não identificado.');
 
     const created = await prisma.$transaction(async (tx: any) => {
-      const calculatedStatus = data.status === 'CANCELED' ? 'CANCELED' : determineStatus(new Date(data.end_date));
+      const calculatedStatus = data.status === 'CANCELED' ? 'CANCELED' : leaseStatusByDate(new Date(data.end_date));
 
       const newLease = await tx.lease.create({
         data: {
@@ -498,7 +488,7 @@ export class PrismaLeasesRepository implements LeasesRepository {
       if (!existing) throw new Error('Lease not found');
 
       const calculatedStatus = data.status === 'CANCELED' || (data.status === undefined && existing.status === 'CANCELED')
-        ? 'CANCELED' : determineStatus(new Date(data.end_date || existing.end_date));
+        ? 'CANCELED' : leaseStatusByDate(new Date(data.end_date || existing.end_date));
       const cancellationDate = calculatedStatus === 'CANCELED'
         ? (existing.canceled_at ?? parseLocalDate(data.canceled_at || new Date())) : null;
 
@@ -578,7 +568,7 @@ export class PrismaLeasesRepository implements LeasesRepository {
     const result = await prisma.$transaction(async (tx: any) => {
       const updatedLease = await tx.lease.update({
         where: { id },
-        data: { deleted_at: null, status: determineStatus(existing.end_date), canceled_at: null, cancellation_penalty: null, other_cancellation_amounts: null, cancellation_justification: null },
+        data: { deleted_at: null, status: leaseStatusByDate(existing.end_date), canceled_at: null, cancellation_penalty: null, other_cancellation_amounts: null, cancellation_justification: null },
       });
 
       await syncPropertyOccupancy(tx, existing.property_id);

@@ -17,6 +17,7 @@ export const DELETION_GROUPS = [
   { key: 'indexes', label: 'Índices de reajuste', resource: 'adjustment-indexes', models: ['AdjustmentIndex'] },
   { key: 'holidays', label: 'Feriados', resource: 'financial-transactions', models: ['Holiday'] },
   { key: 'documents', label: 'Registros de documentos e anexos', resource: 'properties', models: ['Document'] },
+  { key: 'ai-chat', label: 'Conversas do assistente de IA', resource: 'settings', models: ['AiConversation'] },
 ] as const;
 export type DeletionGroupKey = typeof DELETION_GROUPS[number]['key'];
 export interface CompanyDeletionPreview {

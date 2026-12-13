@@ -203,3 +203,34 @@ export const LeaseOverdueStatus = {
 } as const
 
 export type LeaseOverdueStatus = (typeof LeaseOverdueStatus)[keyof typeof LeaseOverdueStatus]
+
+
+export const AiMessageRole = {
+  SYSTEM: 'SYSTEM',
+  USER: 'USER',
+  ASSISTANT: 'ASSISTANT',
+  TOOL: 'TOOL'
+} as const
+
+export type AiMessageRole = (typeof AiMessageRole)[keyof typeof AiMessageRole]
+
+
+export const AiAnswerKind = {
+  ANSWER: 'ANSWER',
+  NOT_FOUND: 'NOT_FOUND',
+  FORBIDDEN: 'FORBIDDEN',
+  REFUSAL: 'REFUSAL',
+  ERROR: 'ERROR',
+  ABORTED: 'ABORTED'
+} as const
+
+export type AiAnswerKind = (typeof AiAnswerKind)[keyof typeof AiAnswerKind]
+
+
+export const AiGrounding = {
+  VERIFIED: 'VERIFIED',
+  UNVERIFIED: 'UNVERIFIED',
+  NOT_APPLICABLE: 'NOT_APPLICABLE'
+} as const
+
+export type AiGrounding = (typeof AiGrounding)[keyof typeof AiGrounding]

@@ -1,8 +1,12 @@
 'use client';
 
 import { useState, useEffect, type ReactNode } from 'react';
+import dynamic from 'next/dynamic';
 import Aside from '@/components/layout/Sidebar';
 import { Menu } from 'lucide-react';
+
+// Assistente de IA: só no navegador; o botão decide sozinho se aparece.
+const ChatLauncher = dynamic(() => import('@/components/chat/ChatLauncher'), { ssr: false });
 
 interface DashboardShellProps {
   children: ReactNode;
@@ -81,6 +85,7 @@ export default function DashboardShell({ children }: DashboardShellProps) {
           `--page-header-offset` reserva, no título das telas, o espaço do
           seletor que fica sobreposto quando o menu está encolhido. */}
       <main
+        data-dashboard-main
         style={{ ['--page-header-offset' as string]: isMounted && !isOpen ? '4rem' : '2.75rem' }}
         className={`flex-1 w-full min-h-screen transition-all duration-300 ease-in-out ${
           isOpen ? 'md:ml-[280px]' : 'ml-0'
@@ -88,6 +93,8 @@ export default function DashboardShell({ children }: DashboardShellProps) {
       >
         {children}
       </main>
+
+      <ChatLauncher />
     </div>
   );
 }

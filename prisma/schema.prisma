@@ -60,6 +60,10 @@ model Company {
   user_access_schedules   UserAccessSchedule[]
   iptu_audit_settings     IptuAuditSettings?
   roi_settings            RoiSettings?
+  ai_settings             AiSettings?
+  ai_conversations        AiConversation[]
+  ai_messages             AiMessage[]
+  ai_usage_daily          AiUsageDaily[]
 }
 
 /// Configuracao global da vitrine desta instalacao, independente da sessao.
@@ -377,6 +381,7 @@ model User {
   access_schedules     UserAccessSchedule[]
   lease_expiry_reminders LeaseExpiryReminder[]
   lease_notifications  LeaseNotification[]
+  ai_conversations     AiConversation[]
 
   // Auditoria do próprio usuário (auto-relação)
   created_by String?
@@ -1623,4 +1628,141 @@ model LeaseExpiryReminder {
 
   @@unique([user_id, lease_id, end_date])
   @@index([company_id, user_id])
+}
+
+// ─── ASSISTENTE DE DADOS (IA) ────────────────────────────────────────────────
+// Conversas, referências opacas e consumo do chat. O conteúdo das conversas
+// fica de fora da auditoria, do backup e da transferência de tabelas de
+// propósito — ver docs/plataforma/assistente-ia/.
+
+enum AiMessageRole {
+  SYSTEM
+  USER
+  ASSISTANT
+  TOOL
+}
+
+enum AiAnswerKind {
+  ANSWER
+  NOT_FOUND
+  FORBIDDEN
+  REFUSAL
+  ERROR
+  ABORTED
+}
+
+enum AiGrounding {
+  VERIFIED
+  UNVERIFIED
+  NOT_APPLICABLE
+}
+
+/// Opt-in, aceite de termos e limites do assistente por empresa.
+model AiSettings {
+  id                      String    @id @default(uuid())
+  company_id              String    @unique
+  enabled                 Boolean   @default(false)
+  terms_version           String?   @db.VarChar(20)
+  terms_accepted_at       DateTime?
+  terms_accepted_by       String?
+  daily_messages_per_user Int       @default(40)
+  /// Conta tokens de entrada sem cache + tokens de saída.
+  daily_tokens_per_user   Int       @default(150000)
+  /// US$ x 1.000.000 (5000000 = US$ 5,00).
+  monthly_cost_cap_micros Int       @default(5000000)
+  retention_days          Int       @default(90)
+  created_at              DateTime  @default(now())
+  updated_at              DateTime  @updatedAt
+  company                 Company   @relation(fields: [company_id], references: [id])
+}
+
+model AiConversation {
+  id                String        @id @default(uuid())
+  company_id        String
+  user_id           String
+  title             String        @db.VarChar(120)
+  prompt_version    String        @db.VarChar(20)
+  /// Primeiro `seq` reenviado ao modelo (corte do histórico longo).
+  history_start_seq Int           @default(0)
+  last_message_at   DateTime      @default(now())
+  created_at        DateTime      @default(now())
+  updated_at        DateTime      @updatedAt
+  company           Company       @relation(fields: [company_id], references: [id])
+  user              User          @relation(fields: [user_id], references: [id])
+  messages          AiMessage[]
+  entity_refs       AiEntityRef[]
+
+  @@index([company_id, user_id, last_message_at])
+}
+
+model AiMessage {
+  id                String         @id @default(uuid())
+  company_id        String
+  conversation_id   String
+  user_id           String
+  seq               Int
+  role              AiMessageRole
+  /// Mensagem exata trocada com o modelo (pseudonimizada).
+  llm_payload       Json
+  /// Texto exibido, com nomes reais; nunca vai ao modelo.
+  display_text      String?
+  display_blocks    Json?
+  sources           Json?
+  client_message_id String?        @db.VarChar(64)
+  tool_name         String?        @db.VarChar(60)
+  tool_row_count    Int?
+  answer_kind       AiAnswerKind?
+  grounding         AiGrounding?
+  grounding_issues  Json?
+  model             String?        @db.VarChar(60)
+  cache_hit_tokens  Int            @default(0)
+  cache_miss_tokens Int            @default(0)
+  output_tokens     Int            @default(0)
+  cost_micros       Int            @default(0)
+  latency_ms        Int?
+  error_code        String?        @db.VarChar(40)
+  created_at        DateTime       @default(now())
+  conversation      AiConversation @relation(fields: [conversation_id], references: [id], onDelete: Cascade)
+  company           Company        @relation(fields: [company_id], references: [id])
+
+  @@unique([conversation_id, seq])
+  @@unique([conversation_id, client_message_id])
+  @@index([company_id, created_at])
+}
+
+/// Referência opaca (ex.: INQ-2) válida só dentro de uma conversa.
+model AiEntityRef {
+  id              String         @id @default(uuid())
+  company_id      String
+  conversation_id String
+  ref             String         @db.VarChar(16)
+  entity_type     String         @db.VarChar(20)
+  entity_id       String
+  /// Nome real, usado só para trocar a referência na tela.
+  label           String         @db.VarChar(200)
+  created_at      DateTime       @default(now())
+  conversation    AiConversation @relation(fields: [conversation_id], references: [id], onDelete: Cascade)
+
+  @@unique([conversation_id, ref])
+  @@unique([conversation_id, entity_type, entity_id])
+  @@index([company_id])
+}
+
+model AiUsageDaily {
+  id                String   @id @default(uuid())
+  company_id        String
+  user_id           String
+  /// Dia no fuso America/Sao_Paulo.
+  day               DateTime @db.Date
+  messages          Int      @default(0)
+  llm_calls         Int      @default(0)
+  tool_calls        Int      @default(0)
+  cache_hit_tokens  Int      @default(0)
+  cache_miss_tokens Int      @default(0)
+  output_tokens     Int      @default(0)
+  cost_micros       Int      @default(0)
+  company           Company  @relation(fields: [company_id], references: [id])
+
+  @@unique([company_id, user_id, day])
+  @@index([company_id, day])
 }

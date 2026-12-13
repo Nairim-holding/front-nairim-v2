@@ -1,0 +1,70 @@
+# Histórico
+
+### 2026-12-13 — Assistente na instalação da iHolding
+**Arquivos:** `docker-compose.iholding.yml`, `deploy/iholding/setup-ai.sh` (novo), `deploy/iholding/scheduler.mjs`, textos do assistente, testes do deploy.
+**Razão:** publicar o assistente em `iholding.com.br`, que tem banco, variáveis e deploy próprios.
+**Impacto:** o chat fica oculto até rodar o `setup-ai.sh` na VPS. O agendador da iHolding passa a chamar o expurgo das conversas uma vez por dia. Nessa instalação os textos dizem "o sistema", sem o nome da plataforma.
+
+### 2026-12-13 — Largura ajustável do painel
+**Arquivos:** `src/hooks/useResizableWidth.ts` e `src/components/chat/ResizeHandle.tsx` (novos), `ChatPanel.tsx`, `scripts/test-ai-chat-ui.mjs`.
+**Razão:** no computador, tabelas e respostas ficavam apertadas nos 400 px.
+**Impacto:** a partir de 640 px de tela, o painel pode ser alargado até 1.200 px (ou o que couber), arrastando a borda esquerda, pelo botão do cabeçalho ou pelas setas. A escolha fica no navegador. No celular nada muda.
+
+### 2026-12-13 — Pesquisa na internet
+**Arquivos:** `src/infra/ai/tools/web-search.ts` e `deepseek-search-client.ts` (novos), `tool-registry.ts`, `ai-chat-factory.ts`, `src/core/ai/{ports,types,system-prompt}.ts`, `DataBlockView.tsx`, `ai-chat-terms.ts`, testes.
+**Razão:** o sistema não tem preços de mercado; para analisar o valor de um imóvel o assistente precisa buscar fora.
+**Impacto:**
+- Ferramenta nova `pesquisar_na_internet` (Search API da DeepSeek, mesma chave, US$ 0,75 por mil buscas, somada ao custo do assistente). Só funciona com saldo na conta.
+- **Termos novos (versão 2026-12-13): cada empresa precisa aceitar de novo.** Bairro e cidade do imóvel passam a ser enviados nas buscas sobre ele. Minuta, a revisar pelo jurídico.
+- A tela mostra os links das páginas; o modelo não abre páginas.
+- `valor_atualizado_imovel` recebe os anúncios comparáveis (mínimo dois) e devolve a faixa de valor, em vez de o modelo fazer as contas.
+- `PROMPT_VERSION` `2026-12-13.2`.
+
+### 2026-12-13 — Valor de venda de um imóvel
+**Arquivos:** `src/infra/ai/tools/valuation.ts` (novo), `properties.ts`, `tool-registry.ts`, `src/core/ai/system-prompt.ts`, `scripts/ai-readonly-grants.sql`, testes e `ai-chat.eval.test.ts`.
+**Razão:** perguntado sobre o valor de venda de um imóvel, o assistente recusava e citava uma "tela de avaliação/laudo" que não existe.
+**Impacto:**
+- Ferramenta nova `valor_atualizado_imovel`: valor de compra corrigido pela inflação, valor por m², faixa da carteira e simulação com o m² que o usuário informar. O sistema continua sem dados de mercado: o assistente diz isso e não cita preços de memória.
+- **Banco: grant novo** em `AdjustmentIndexValue`. Aplicar em cada ambiente antes do deploy; sem ele, a correção pela inflação falha. Sem migration.
+- O assistente não indica mais telas que não vieram de uma consulta. `PROMPT_VERSION` `2026-12-13.1`.
+
+### 2026-12-12 — Nomes digitados viram referência e termos citam a voz
+**Arquivos:** `src/core/ai/pseudonymizer.ts` (`pseudonymizeNames`), `use-cases/send-chat-message.ts`, `src/infra/ai/name-directory.ts` (novo), `src/infra/factories/ai-chat-factory.ts`, `src/shared/data/ai-chat-terms.ts`, testes e `ai-chat.eval.test.ts`.
+**Razão:** dois pontos que estavam em aberto: o provedor recebia os nomes que a pessoa digitava na pergunta, e os termos não citavam o ditado por voz.
+**Impacto:**
+- Nome cadastrado digitado na pergunta é trocado por referência (`[INQ-1]`, `[IMV-2]`…) antes de ir ao provedor; a tela mostra o texto original. Custa uma leitura de nomes por pergunta (até 5 mil por tipo).
+- **Termos novos (versão 2026-12-12): cada empresa precisa aceitar de novo** — até lá o assistente fica desligado para ela (a tela mostra os termos ao administrador). Texto novo: seção "Comando por voz" e a regra dos nomes. Continua sendo minuta, a revisar pelo jurídico.
+- Eval com o modelo real: 18 cenários, e a checagem de privacidade agora falha se qualquer nome cadastrado chegar ao provedor, inclusive os digitados.
+
+### 2026-12-12 — Cobertura de perguntas e Next 16.4.6
+**Arquivos:** `package.json` (Next e eslint-config-next 16.4.6); `src/infra/ai/tools/{iptu,compare,portfolio-groups,repairs,income-by-property,cards,investments}.ts` (novos); `leases.ts`, `financial.ts`, `portfolio.ts`, `properties.ts`, `property-data.ts`, `directory.ts`, `tool-registry.ts`; `src/core/ai/pseudonymizer.ts` (referência `CAR`), `use-cases/send-chat-message.ts`; `scripts/ai-readonly-grants.sql`; testes de integração e `ai-chat.eval.test.ts`.
+**Razão:** o Next 16.4.3 fazia o build falhar na primeira tentativa por um aviso de segurança; e o objetivo é a pessoa perguntar qualquer coisa sobre os dados e a IA saber responder. Foram levantadas perguntas ainda sem resposta (inadimplência por inquilino, vencimentos de IPTU, comparação entre períodos) e outras por exploração com o modelo real.
+**Impacto:**
+- Ferramentas novas: `vencimentos_iptu`, `comparar_periodos`, `carteira_agrupada`, `listar_reparos`, `receita_por_imovel`, `faturas_cartao`, `resumo_investimentos`. Ampliadas: `alugueis_em_atraso` (ranking por inquilino ou imóvel), `listar_contratos` (índice de reajuste), `listar_imoveis`/`detalhe_imovel` (características, área, vacância), `resumo_financeiro` (por subcategoria, centro, fornecedor ou mês), `listar_lancamentos`/`buscar_cadastro` (fornecedor), `resumo_carteira` (contagem de cadastros).
+- **Banco: grants novos** em `ai-readonly-grants.sql` (`PropertyType`, `Repair`, `AdjustmentIndex`, `invoices`, `Investment`, `InvestmentTransaction`, `InvestmentMonthBalance`). Aplicar em cada ambiente **antes** do deploy; sem eles, só as ferramentas novas falham. Sem migration.
+- Orquestrador: até 7 rodadas e 10 consultas por pergunta (antes 4 e 6), e a chamada de ferramenta escrita como texto pelo modelo é descartada e refeita.
+- Avaliação com o modelo real (dados fictícios): 16 cenários passam e as perguntas livres de exploração foram lidas uma a uma. O que a pessoa digita continua indo ao provedor; a checagem de privacidade só conta nomes que o usuário não digitou.
+- Fora do alcance por enquanto: saldo bancário, planejamento × realizado, datas de reajuste (o sistema guarda só o índice do contrato) e ROI.
+
+### 2026-12-12 — Histórico de conversas
+**Arquivos:** `src/components/chat/HistoryList.tsx` (novo), `ChatPanel.tsx`, `src/hooks/useChatStream.ts`, `src/server/actions/ai-chat.ts`, `src/infra/repositories/prisma-ai-chat-repository.ts`, `src/core/ai/types.ts`.
+**Razão:** o diretor perguntou como ver as conversas anteriores; elas já eram gravadas, mas não havia tela.
+**Impacto:** três ações novas (listar, reabrir, apagar uma). Sem migration e sem mudança de permissões no banco. Conversa de outro usuário ou empresa não abre.
+
+### 2026-12-11 — Perguntas da diretoria: contas, imóveis, IPTU, comissão e voz
+**Arquivos:** `src/core/ai/calc.ts`, `grounding.ts`, `pseudonymizer.ts`, `system-prompt.ts`, `ports.ts`, `use-cases/send-chat-message.ts`; `src/infra/ai/tools/{calculator,properties,property-data,financial,directory,portfolio,shared}.ts`, `tool-registry.ts`; `src/components/chat/ChatInput.tsx`, `src/hooks/useSpeechInput.ts`, `src/shared/utils/speech-recognition.ts`; `scripts/ai-readonly-grants.sql` (novo), `scripts/ai-readonly-role.sql`, `scripts/test-ai-chat-ui.mjs`; `src/infra/ai/ai-chat.eval.test.ts` (novo).
+**Razão:** o diretor testou o assistente e seis perguntas dele falharam: média das receitas dos últimos 6 meses (recusou dividir), imóveis vagos e quais, último imóvel comprado, patrimônio em imóveis, IPTU de um imóvel pelo endereço e repasse/imobiliária de um imóvel. Ele também pediu comando por voz.
+**Impacto:**
+- Ferramentas novas `listar_imoveis`, `patrimonio_imoveis`, `detalhe_imovel` e `calcular`; `resumo_financeiro` devolve a média mensal; `buscar_cadastro` acha imóvel por endereço; referência nova `IMB` (imobiliária); `resumo_carteira` usa a regra de vago do Dashboard.
+- **Banco: novo arquivo de grants** (`ai-readonly-grants.sql`): `PropertyIptu` e as colunas de rua, número e bairro de `Address`. Aplicar em cada ambiente **antes** do deploy ([operação](operacao.md)). Sem migration.
+- `PROMPT_VERSION` `2026-12-11.2` (regras sobre contas, referência de contrato e não anunciar consulta). Quebra o cache do provedor uma vez.
+- **Conferência relaxada:** números de consultas de turnos anteriores da conversa passam a valer. Antes, a explicação correta de um valor já mostrado ("só dividir por 6") saía como "não verificada".
+- Voz: ditado pelo navegador, com aviso de privacidade no primeiro uso. Os termos **não foram alterados** (mudar a versão exigiria novo aceite de todas as empresas); a minuta precisa citar a voz na próxima revisão jurídica.
+- Verificado com o modelo real sobre dados fictícios: as seis perguntas passam, 3 execuções seguidas, sem nome cadastrado nos pedidos ao provedor.
+
+### 2026-12-11 — Primeira versão (MVP)
+**Arquivos:** `src/core/ai/`, `src/infra/ai/`, `src/components/chat/`, `src/app/api/ai/chat/`, `src/app/api/cron/ai-retention/`, `src/server/actions/ai-chat.ts`, migration `20261211000000_ai_chat_assistant`, `scripts/ai-readonly-role.sql`.
+**Razão:** perguntar em linguagem natural sobre os dados da própria empresa.
+**Impacto:** novas tabelas `Ai*`; permissão "Assistente de IA"; `findOverdueLeasesForCompany` e `PrismaFinancialReportsRepository` aceitam outro client; a regra de situação da locação foi para `shared/utils/lease-status.ts`; "Exclusão de dados da empresa" ganhou o grupo das conversas. O assistente fica invisível até ser ligado, mas a migration precisa estar aplicada antes de ele ser ligado (ver [operação](operacao.md)).
+
+**Ainda não feito:** RLS no banco, regeneração automática quando a conferência falha, avaliação 👍/👎, tela de limites e consumo (nomes digitados e voz nos termos: feitos em 12/12/2026).

@@ -346,3 +346,28 @@ export type LeaseNotification = Prisma.LeaseNotificationModel
  * 
  */
 export type LeaseExpiryReminder = Prisma.LeaseExpiryReminderModel
+/**
+ * Model AiSettings
+ * Opt-in, aceite de termos e limites do assistente por empresa.
+ */
+export type AiSettings = Prisma.AiSettingsModel
+/**
+ * Model AiConversation
+ * 
+ */
+export type AiConversation = Prisma.AiConversationModel
+/**
+ * Model AiMessage
+ * 
+ */
+export type AiMessage = Prisma.AiMessageModel
+/**
+ * Model AiEntityRef
+ * Referência opaca (ex.: INQ-2) válida só dentro de uma conversa.
+ */
+export type AiEntityRef = Prisma.AiEntityRefModel
+/**
+ * Model AiUsageDaily
+ * 
+ */
+export type AiUsageDaily = Prisma.AiUsageDailyModel

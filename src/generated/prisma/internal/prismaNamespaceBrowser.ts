@@ -105,7 +105,12 @@ export const ModelName = {
   AdjustmentIndexValue: 'AdjustmentIndexValue',
   Holiday: 'Holiday',
   LeaseNotification: 'LeaseNotification',
-  LeaseExpiryReminder: 'LeaseExpiryReminder'
+  LeaseExpiryReminder: 'LeaseExpiryReminder',
+  AiSettings: 'AiSettings',
+  AiConversation: 'AiConversation',
+  AiMessage: 'AiMessage',
+  AiEntityRef: 'AiEntityRef',
+  AiUsageDaily: 'AiUsageDaily'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1139,6 +1144,100 @@ export const LeaseExpiryReminderScalarFieldEnum = {
 } as const
 
 export type LeaseExpiryReminderScalarFieldEnum = (typeof LeaseExpiryReminderScalarFieldEnum)[keyof typeof LeaseExpiryReminderScalarFieldEnum]
+
+
+export const AiSettingsScalarFieldEnum = {
+  id: 'id',
+  company_id: 'company_id',
+  enabled: 'enabled',
+  terms_version: 'terms_version',
+  terms_accepted_at: 'terms_accepted_at',
+  terms_accepted_by: 'terms_accepted_by',
+  daily_messages_per_user: 'daily_messages_per_user',
+  daily_tokens_per_user: 'daily_tokens_per_user',
+  monthly_cost_cap_micros: 'monthly_cost_cap_micros',
+  retention_days: 'retention_days',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type AiSettingsScalarFieldEnum = (typeof AiSettingsScalarFieldEnum)[keyof typeof AiSettingsScalarFieldEnum]
+
+
+export const AiConversationScalarFieldEnum = {
+  id: 'id',
+  company_id: 'company_id',
+  user_id: 'user_id',
+  title: 'title',
+  prompt_version: 'prompt_version',
+  history_start_seq: 'history_start_seq',
+  last_message_at: 'last_message_at',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type AiConversationScalarFieldEnum = (typeof AiConversationScalarFieldEnum)[keyof typeof AiConversationScalarFieldEnum]
+
+
+export const AiMessageScalarFieldEnum = {
+  id: 'id',
+  company_id: 'company_id',
+  conversation_id: 'conversation_id',
+  user_id: 'user_id',
+  seq: 'seq',
+  role: 'role',
+  llm_payload: 'llm_payload',
+  display_text: 'display_text',
+  display_blocks: 'display_blocks',
+  sources: 'sources',
+  client_message_id: 'client_message_id',
+  tool_name: 'tool_name',
+  tool_row_count: 'tool_row_count',
+  answer_kind: 'answer_kind',
+  grounding: 'grounding',
+  grounding_issues: 'grounding_issues',
+  model: 'model',
+  cache_hit_tokens: 'cache_hit_tokens',
+  cache_miss_tokens: 'cache_miss_tokens',
+  output_tokens: 'output_tokens',
+  cost_micros: 'cost_micros',
+  latency_ms: 'latency_ms',
+  error_code: 'error_code',
+  created_at: 'created_at'
+} as const
+
+export type AiMessageScalarFieldEnum = (typeof AiMessageScalarFieldEnum)[keyof typeof AiMessageScalarFieldEnum]
+
+
+export const AiEntityRefScalarFieldEnum = {
+  id: 'id',
+  company_id: 'company_id',
+  conversation_id: 'conversation_id',
+  ref: 'ref',
+  entity_type: 'entity_type',
+  entity_id: 'entity_id',
+  label: 'label',
+  created_at: 'created_at'
+} as const
+
+export type AiEntityRefScalarFieldEnum = (typeof AiEntityRefScalarFieldEnum)[keyof typeof AiEntityRefScalarFieldEnum]
+
+
+export const AiUsageDailyScalarFieldEnum = {
+  id: 'id',
+  company_id: 'company_id',
+  user_id: 'user_id',
+  day: 'day',
+  messages: 'messages',
+  llm_calls: 'llm_calls',
+  tool_calls: 'tool_calls',
+  cache_hit_tokens: 'cache_hit_tokens',
+  cache_miss_tokens: 'cache_miss_tokens',
+  output_tokens: 'output_tokens',
+  cost_micros: 'cost_micros'
+} as const
+
+export type AiUsageDailyScalarFieldEnum = (typeof AiUsageDailyScalarFieldEnum)[keyof typeof AiUsageDailyScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -6446,5 +6446,565 @@
         ]
       }
     ]
+  },
+  "AiSettings": {
+    "fields": [
+      {
+        "name": "id",
+        "type": "String",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "company_id",
+        "type": "String",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "enabled",
+        "type": "Boolean",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "terms_version",
+        "type": "String",
+        "list": false,
+        "required": false,
+        "nullable": true
+      },
+      {
+        "name": "terms_accepted_at",
+        "type": "DateTime",
+        "list": false,
+        "required": false,
+        "nullable": true
+      },
+      {
+        "name": "terms_accepted_by",
+        "type": "String",
+        "list": false,
+        "required": false,
+        "nullable": true
+      },
+      {
+        "name": "daily_messages_per_user",
+        "type": "Int",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "daily_tokens_per_user",
+        "type": "Int",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "monthly_cost_cap_micros",
+        "type": "Int",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "retention_days",
+        "type": "Int",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "created_at",
+        "type": "DateTime",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "updated_at",
+        "type": "DateTime",
+        "list": false,
+        "required": false,
+        "nullable": false
+      }
+    ],
+    "relations": [
+      {
+        "model": "Company",
+        "fields": [
+          "company_id"
+        ],
+        "references": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "AiConversation": {
+    "fields": [
+      {
+        "name": "id",
+        "type": "String",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "company_id",
+        "type": "String",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "user_id",
+        "type": "String",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "title",
+        "type": "String",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "prompt_version",
+        "type": "String",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "history_start_seq",
+        "type": "Int",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "last_message_at",
+        "type": "DateTime",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "created_at",
+        "type": "DateTime",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "updated_at",
+        "type": "DateTime",
+        "list": false,
+        "required": false,
+        "nullable": false
+      }
+    ],
+    "relations": [
+      {
+        "model": "Company",
+        "fields": [
+          "company_id"
+        ],
+        "references": [
+          "id"
+        ]
+      },
+      {
+        "model": "User",
+        "fields": [
+          "user_id"
+        ],
+        "references": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "AiMessage": {
+    "fields": [
+      {
+        "name": "id",
+        "type": "String",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "company_id",
+        "type": "String",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "conversation_id",
+        "type": "String",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "user_id",
+        "type": "String",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "seq",
+        "type": "Int",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "role",
+        "type": "AiMessageRole",
+        "list": false,
+        "required": true,
+        "nullable": false,
+        "values": [
+          "SYSTEM",
+          "USER",
+          "ASSISTANT",
+          "TOOL"
+        ]
+      },
+      {
+        "name": "llm_payload",
+        "type": "Json",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "display_text",
+        "type": "String",
+        "list": false,
+        "required": false,
+        "nullable": true
+      },
+      {
+        "name": "display_blocks",
+        "type": "Json",
+        "list": false,
+        "required": false,
+        "nullable": true
+      },
+      {
+        "name": "sources",
+        "type": "Json",
+        "list": false,
+        "required": false,
+        "nullable": true
+      },
+      {
+        "name": "client_message_id",
+        "type": "String",
+        "list": false,
+        "required": false,
+        "nullable": true
+      },
+      {
+        "name": "tool_name",
+        "type": "String",
+        "list": false,
+        "required": false,
+        "nullable": true
+      },
+      {
+        "name": "tool_row_count",
+        "type": "Int",
+        "list": false,
+        "required": false,
+        "nullable": true
+      },
+      {
+        "name": "answer_kind",
+        "type": "AiAnswerKind",
+        "list": false,
+        "required": false,
+        "nullable": true,
+        "values": [
+          "ANSWER",
+          "NOT_FOUND",
+          "FORBIDDEN",
+          "REFUSAL",
+          "ERROR",
+          "ABORTED"
+        ]
+      },
+      {
+        "name": "grounding",
+        "type": "AiGrounding",
+        "list": false,
+        "required": false,
+        "nullable": true,
+        "values": [
+          "VERIFIED",
+          "UNVERIFIED",
+          "NOT_APPLICABLE"
+        ]
+      },
+      {
+        "name": "grounding_issues",
+        "type": "Json",
+        "list": false,
+        "required": false,
+        "nullable": true
+      },
+      {
+        "name": "model",
+        "type": "String",
+        "list": false,
+        "required": false,
+        "nullable": true
+      },
+      {
+        "name": "cache_hit_tokens",
+        "type": "Int",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "cache_miss_tokens",
+        "type": "Int",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "output_tokens",
+        "type": "Int",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "cost_micros",
+        "type": "Int",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "latency_ms",
+        "type": "Int",
+        "list": false,
+        "required": false,
+        "nullable": true
+      },
+      {
+        "name": "error_code",
+        "type": "String",
+        "list": false,
+        "required": false,
+        "nullable": true
+      },
+      {
+        "name": "created_at",
+        "type": "DateTime",
+        "list": false,
+        "required": false,
+        "nullable": false
+      }
+    ],
+    "relations": [
+      {
+        "model": "AiConversation",
+        "fields": [
+          "conversation_id"
+        ],
+        "references": [
+          "id"
+        ]
+      },
+      {
+        "model": "Company",
+        "fields": [
+          "company_id"
+        ],
+        "references": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "AiEntityRef": {
+    "fields": [
+      {
+        "name": "id",
+        "type": "String",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "company_id",
+        "type": "String",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "conversation_id",
+        "type": "String",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "ref",
+        "type": "String",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "entity_type",
+        "type": "String",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "entity_id",
+        "type": "String",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "label",
+        "type": "String",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "created_at",
+        "type": "DateTime",
+        "list": false,
+        "required": false,
+        "nullable": false
+      }
+    ],
+    "relations": [
+      {
+        "model": "AiConversation",
+        "fields": [
+          "conversation_id"
+        ],
+        "references": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "AiUsageDaily": {
+    "fields": [
+      {
+        "name": "id",
+        "type": "String",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "company_id",
+        "type": "String",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "user_id",
+        "type": "String",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "day",
+        "type": "DateTime",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "messages",
+        "type": "Int",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "llm_calls",
+        "type": "Int",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "tool_calls",
+        "type": "Int",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "cache_hit_tokens",
+        "type": "Int",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "cache_miss_tokens",
+        "type": "Int",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "output_tokens",
+        "type": "Int",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "cost_micros",
+        "type": "Int",
+        "list": false,
+        "required": false,
+        "nullable": false
+      }
+    ],
+    "relations": [
+      {
+        "model": "Company",
+        "fields": [
+          "company_id"
+        ],
+        "references": [
+          "id"
+        ]
+      }
+    ]
   }
 }

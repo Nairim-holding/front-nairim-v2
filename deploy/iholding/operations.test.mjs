@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readBootstrapConfig, bootstrap } from './bootstrap.mjs';
-import { dueMonth, syncIndexes } from './scheduler.mjs';
+import { dueDay, dueMonth, purgeConversations, syncIndexes } from './scheduler.mjs';
 
 const environment = {
   DATABASE_URL: 'postgresql://iholding:test@iholding-postgres:5432/iholding_db',
@@ -71,6 +71,16 @@ test('agendamento considera o fuso brasileiro, recupera atraso e nao repete o me
   assert.equal(dueMonth(new Date('2026-10-10T00:00:00Z'), '2026-10'), null);
   assert.equal(dueMonth(new Date('2026-11-01T12:00:00Z'), '2026-10'), null);
   assert.equal(dueMonth(new Date('2026-11-05T12:00:00Z'), '2026-10'), '2026-11');
+});
+
+test('expurgo das conversas roda uma vez por dia e acusa resposta recusada', async () => {
+  assert.equal(dueDay(new Date('2026-12-14T02:59:00Z')), '2026-12-13');
+  assert.equal(dueDay(new Date('2026-12-14T02:59:00Z'), '2026-12-13'), null);
+  assert.equal(dueDay(new Date('2026-12-14T03:00:00Z'), '2026-12-13'), '2026-12-14');
+  let called;
+  await purgeConversations('test', async (url, options) => { called = [url, options.headers.Authorization]; return { ok: true }; });
+  assert.deepEqual(called, ['http://iholding-front:3000/api/cron/ai-retention', 'Bearer test']);
+  await assert.rejects(purgeConversations('test', async () => ({ ok: false, status: 500 })), /HTTP 500/);
 });
 
 test('agendador detecta erro por empresa mesmo com resposta HTTP 200', async () => {

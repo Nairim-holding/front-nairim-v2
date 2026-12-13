@@ -27,24 +27,48 @@ export async function syncIndexes(secret, request = fetch) {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (!process.env.CRON_SECRET) throw new Error('Configure CRON_SECRET.');
-  const stateFile = '/state/adjustment-indexes-month';
-  let lastMonth;
+// Uma vez por dia (data de Sao Paulo): apaga conversas do assistente vencidas.
+export function dueDay(date, lastDay) {
+  const day = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(date);
+  return lastDay !== day ? day : null;
+}
+
+export async function purgeConversations(secret, request = fetch) {
+  const response = await request('http://iholding-front:3000/api/cron/ai-retention', {
+    headers: { Authorization: `Bearer ${secret}` },
+    signal: AbortSignal.timeout(300000),
+  });
+  if (!response.ok) throw new Error(`Expurgo das conversas recusado: HTTP ${response.status}`);
+}
+
+async function readState(file) {
   try {
-    lastMonth = (await readFile(stateFile, 'utf8')).trim();
+    return (await readFile(file, 'utf8')).trim();
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
+    return undefined;
   }
-  console.log('Agendador ativo: indices mensais a partir do dia 5, 09h America/Sao_Paulo.');
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  if (!process.env.CRON_SECRET) throw new Error('Configure CRON_SECRET.');
+  const jobs = [
+    { name: 'Indices sincronizados', stateFile: '/state/adjustment-indexes-month', due: dueMonth, run: syncIndexes },
+    { name: 'Conversas vencidas apagadas', stateFile: '/state/ai-retention-day', due: dueDay, run: purgeConversations },
+  ];
+  for (const job of jobs) job.last = await readState(job.stateFile);
+  console.log('Agendador ativo: indices mensais a partir do dia 5, 09h; conversas do assistente uma vez por dia (America/Sao_Paulo).');
   for (;;) {
-    const month = dueMonth(new Date(), lastMonth);
-    if (month) {
+    for (const job of jobs) {
+      const period = job.due(new Date(), job.last);
+      if (!period) continue;
       try {
-        await syncIndexes(process.env.CRON_SECRET);
-        await writeFile(stateFile, month);
-        lastMonth = month;
-        console.log(`Indices sincronizados: ${month}`);
+        await job.run(process.env.CRON_SECRET);
+        await writeFile(job.stateFile, period);
+        job.last = period;
+        console.log(`${job.name}: ${period}`);
       } catch (error) {
         console.error(error.message);
       }

@@ -49,6 +49,10 @@ test('Compose resolve isolamento, conexoes internas, rotas e volumes sem motor D
     assert.equal(new URL(front.environment.MONGODB_LOGS_URI).hostname, 'iholding-mongodb');
     assert.ok(!('BOOTSTRAP_ADMIN_PASSWORD' in front.environment));
     assert.ok(!('MINIO_ROOT_PASSWORD' in front.environment));
+    // Sem o setup-ai.sh, o assistente fica desligado; a chave só chega ao front.
+    assert.equal(front.environment.AI_CHAT_ENABLED, 'false');
+    assert.equal(front.environment.DEEPSEEK_API_KEY, '');
+    assert.ok(!('DEEPSEEK_API_KEY' in config.services['iholding-logs-worker'].environment));
     assert.equal(front.labels['traefik.http.routers.iholding-front.rule'], 'Host(`iholding.com.br`)');
     assert.equal(front.depends_on['iholding-migrate'].condition, 'service_completed_successfully');
     const worker = config.services['iholding-logs-worker'];

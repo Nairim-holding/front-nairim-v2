@@ -50,6 +50,11 @@ services:
       MINIO_REGION: ${MINIO_REGION:-us-east-1}
       GEOAPIFY_API_KEY: ${GEOAPIFY_API_KEY:-}
       CRON_SECRET: ${CRON_SECRET:?Configure CRON_SECRET}
+      # Assistente de Dados: preenchidas por deploy/iholding/setup-ai.sh. Vazias = chat oculto.
+      AI_CHAT_ENABLED: ${AI_CHAT_ENABLED:-false}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      AI_DATABASE_URL: ${AI_DATABASE_URL:-}
+      AI_CACHE_KEY_SECRET: ${AI_CACHE_KEY_SECRET:-}
     volumes:
       - app_backups:/app/backup
     depends_on:

@@ -39,6 +39,17 @@ function todayInSaoPaulo(): Date {
   return createDateLocal(Number(value.year), Number(value.month), Number(value.day));
 }
 
+const AGENCY_CONTACTS = {
+  where: { deleted_at: null }, orderBy: { created_at: 'asc' },
+  select: {
+    email: true, cellphone: true, phone: true, whatsapp_notification_phone: true,
+    channels: {
+      where: { deleted_at: null }, orderBy: { display_order: 'asc' },
+      select: { kind: true, value: true },
+    },
+  },
+} as const;
+
 export function resolveAgencyAlertContact(contacts: Array<{
   email: string | null;
   cellphone: string | null;
@@ -66,8 +77,15 @@ export function resolveAgencyAlertContact(contacts: Array<{
  * daqui, só aparecia no Relatório de atrasos. O alerta é sempre do contrato do
  * próprio lançamento (`lease_id`), nunca do contrato atual do mesmo imóvel.
  * Dívidas anteriores ao cancelamento continuam visíveis e são sinalizadas.
+ *
+ * `options.db` permite usar outro client (o somente leitura do assistente de
+ * IA); `options.includeAgencyContacts: false` não lê os contatos da imobiliária.
  */
-export async function findOverdueLeasesForCompany(companyId: string): Promise<OverdueLease[]> {
+export async function findOverdueLeasesForCompany(
+  companyId: string,
+  options: { db?: typeof prisma; includeAgencyContacts?: boolean } = {},
+): Promise<OverdueLease[]> {
+  const { db = prisma, includeAgencyContacts = true } = options;
   const today = todayInSaoPaulo();
   const leaseWhere = {
     company_id: companyId,
@@ -90,20 +108,13 @@ export async function findOverdueLeasesForCompany(companyId: string): Promise<Ov
     agency: {
       select: {
         trade_name: true, legal_name: true,
-        contacts: {
-          where: { deleted_at: null }, orderBy: { created_at: 'asc' },
-          select: {
-            email: true, cellphone: true, phone: true, whatsapp_notification_phone: true,
-            channels: {
-              where: { deleted_at: null }, orderBy: { display_order: 'asc' },
-              select: { kind: true, value: true },
-            },
-          },
-        },
+        // Sem os contatos a chave fica fora da consulta; o tipo é mantido e o
+        // consumo abaixo já trata a ausência (`?? []`).
+        ...(includeAgencyContacts ? { contacts: AGENCY_CONTACTS } : {}) as { contacts: typeof AGENCY_CONTACTS },
       },
     },
   } as const;
-  const rows = await prisma.transaction.findMany({
+  const rows = await db.transaction.findMany({
     where: {
       company_id: companyId,
       deleted_at: null,
@@ -130,7 +141,7 @@ export async function findOverdueLeasesForCompany(companyId: string): Promise<Ov
   // conservador do relatório, sem gravar ou atribuir ao contrato atual do imóvel.
   // Inclui todos os contratos no casamento para não esconder ambiguidades.
   const legacyLeases = rows.some((row) => !row.lease_id)
-    ? await prisma.lease.findMany({ where: { company_id: companyId, deleted_at: null }, select: leaseSelect })
+    ? await db.lease.findMany({ where: { company_id: companyId, deleted_at: null }, select: leaseSelect })
     : [];
   const resolved = rows.flatMap((row) => {
     if (classifyLeaseReportTransaction(row) !== 'rent') return [];
@@ -139,7 +150,7 @@ export async function findOverdueLeasesForCompany(companyId: string): Promise<Ov
     return [{ ...row, lease }];
   });
   const leaseIds = [...new Set(resolved.map((row) => row.lease.id))];
-  const notices = leaseIds.length === 0 ? [] : await prisma.leaseNotification.findMany({
+  const notices = leaseIds.length === 0 ? [] : await db.leaseNotification.findMany({
     where: {
       company_id: companyId,
       lease_id: { in: leaseIds },
@@ -159,7 +170,7 @@ export async function findOverdueLeasesForCompany(companyId: string): Promise<Ov
     today.getUTCFullYear(),
     ...resolved.map((row) => row.effective_date.getUTCFullYear()),
   ])];
-  const registeredHolidays = relevantYears.length === 0 ? [] : await prisma.holiday.findMany({
+  const registeredHolidays = relevantYears.length === 0 ? [] : await db.holiday.findMany({
     where: {
       company_id: companyId,
       deleted_at: null,

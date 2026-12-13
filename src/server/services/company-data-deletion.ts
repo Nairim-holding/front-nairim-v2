@@ -12,6 +12,7 @@ const details: Record<string, string> = {
   OwnerAddress: 'Owner', TenantAddress: 'Tenant', AgencyAddress: 'Agency', SupplierAddress: 'Supplier',
   PlanningMonth: 'Planning', InvestmentTransaction: 'Investment', InvestmentMonthBalance: 'Investment',
   AdjustmentIndexValue: 'AdjustmentIndex', RepairProfessional: 'Repair', RepairItem: 'Repair', RepairMedia: 'Repair',
+  AiMessage: 'AiConversation', AiEntityRef: 'AiConversation',
 };
 const contactParents = ['Agency', 'Owner', 'Tenant', 'Supplier'];
 const junctions = ['AgencyAddress', 'OwnerAddress', 'TenantAddress', 'SupplierAddress', 'PropertyAddress'];
@@ -29,6 +30,11 @@ async function prepare(tx: Tx, companyId: string, groups: DeletionGroupKey[]): P
   if (!company) throw new ValidationError('Empresa não encontrada.');
   await tx.$executeRaw`CREATE TEMP TABLE nairim_deletion_targets (model text NOT NULL, id text NOT NULL, PRIMARY KEY (model, id)) ON COMMIT DROP`;
   const roots = new Set<string>(DELETION_GROUPS.filter(group => groups.includes(group.key)).flatMap(group => [...group.models]));
+  // O deploy não roda migrations: sem as tabelas do assistente, "Selecionar todos" não pode falhar.
+  if (roots.has('AiConversation')) {
+    const [ai] = await tx.$queryRaw<{ ok: boolean }[]>`SELECT to_regclass('"AiConversation"') IS NOT NULL AS ok`;
+    if (!ai.ok) roots.delete('AiConversation');
+  }
   const models: string[] = [];
   const add = async (model: string, where: Prisma.Sql) => {
     await tx.$executeRaw(Prisma.sql`INSERT INTO pg_temp.nairim_deletion_targets (model, id) SELECT ${model}, r.id FROM ${table(model)} r WHERE ${where} ON CONFLICT DO NOTHING`);
