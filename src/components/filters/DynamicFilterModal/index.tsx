@@ -8,6 +8,7 @@ import { X, Check, Calendar } from "lucide-react";
 import CalendarPicker from "@/components/ui/CalendarPicker";
 import { parseCurrencyFromPTBR } from "@/utils/formatters";
 import { formatCurrencyRealtime } from "@/utils/masks";
+import { normalizeSearchText } from "@/utils/normalizeSearchText";
 
 // Definição do tipo corrigido
 export interface DynamicFilter {
@@ -433,6 +434,13 @@ export default function DynamicFilterModal({
     };
   }, [activeDropdown]);
 
+  // Ao sair de um campo multi-seleção, descarta o texto digitado: ele só filtra
+  // a lista e, se ficasse no campo, pareceria um filtro aplicado.
+  useEffect(() => {
+    if (!activeDropdown || !innerInputRefs.current[activeDropdown]) return;
+    return () => setSearchTerms(prev => ({ ...prev, [activeDropdown]: '' }));
+  }, [activeDropdown]);
+
   // Limpa (in-place, no draft) os campos que dependem de `changedField` — evita
   // filtros inconsistentes quando o campo "pai" (ex: Categoria) muda ou é limpo.
   const clearDependentFields = useCallback((changedField: string, draft: Record<string, FilterValue>) => {
@@ -491,8 +499,10 @@ export default function DynamicFilterModal({
       clearDependentFields(field, next);
       return next;
     });
-    setSearchTerms(prev => ({ ...prev, [field]: '' }));
     clearDependentSearchTerms(field);
+    // Mantém o termo (e a lista filtrada) para marcar vários resultados da mesma
+    // busca; o texto fica selecionado para que digitar de novo o substitua.
+    innerInputRefs.current[field]?.select();
   }, [clearDependentFields, clearDependentSearchTerms]);
 
   const handleRemoveChipValue = useCallback((field: string, value: any) => {
@@ -603,7 +613,7 @@ export default function DynamicFilterModal({
 
   const getFilteredSuggestions = (field: string) => {
     const filter = visibleFilters.find(f => f.field === field);
-    const searchTerm = searchTerms[field]?.toLowerCase() || '';
+    const searchTerm = normalizeSearchText(searchTerms[field]);
     if (!filter) return [];
 
     let source = filter.options || filter.values || [];
@@ -625,11 +635,11 @@ export default function DynamicFilterModal({
 
     if (filter.type === 'select' && source.length > 0 && typeof source[0] === 'object') {
       const objectSource = source as Array<{ value: any; label: string }>;
-      if (searchTerm) return objectSource.filter((item: { value: any; label: string }) => item.label.toLowerCase().includes(searchTerm));
+      if (searchTerm) return objectSource.filter((item: { value: any; label: string }) => normalizeSearchText(item.label).includes(searchTerm));
       return objectSource;
     }
 
-    if (searchTerm) return source.filter((item: any) => String(item).toLowerCase().includes(searchTerm));
+    if (searchTerm) return source.filter((item: any) => normalizeSearchText(item).includes(searchTerm));
     return source;
   };
 
