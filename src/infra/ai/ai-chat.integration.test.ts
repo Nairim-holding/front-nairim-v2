@@ -44,6 +44,7 @@ import type { ChatStreamEvent } from '@/core/ai/types';
 import { occupancyDate } from '@/shared/utils/property-occupancy';
 import { AI_TERMS_VERSION } from '@/shared/data/ai-chat-terms';
 import { formatDateBR } from '@/core/ai/format';
+import { collectGroundedNumbers } from '@/core/ai/grounding';
 
 let db: PGlite;
 let server: PGLiteSocketServer;
@@ -107,6 +108,13 @@ async function seed(company: 'a' | 'b') {
     },
   });
   await prisma.adjustmentIndex.create({ data: { id: id('index'), company_id: company, code: 'IGPM', description: 'IGP-M' } });
+  // Variações diferentes por empresa: a correção de uma não pode usar o índice da outra.
+  await prisma.adjustmentIndex.create({
+    data: {
+      id: id('ipca'), company_id: company, code: 'IPCA', description: 'IPCA',
+      values: { create: [3, 4, 5].map((month) => ({ reference_year: 2025, reference_month: month, monthly_rate: company === 'a' ? 1 : 3 })) },
+    },
+  });
   await prisma.lease.create({
     data: {
       id: id('lease'), company_id: company, property_id: id('property'), type_id: id('type'), owner_id: id('owner'),
@@ -237,6 +245,7 @@ const CALLS: [string, string][] = [
   ['listar_imoveis', '{"ordenar_por":"vacancia","situacao":"DISPONIVEL"}'],
   ['resumo_financeiro', `{${period},"agrupar_por":"fornecedor","tipo":"DESPESA"}`],
   ['resumo_financeiro', `{${period},"agrupar_por":"subcategoria"}`],
+  ['valor_atualizado_imovel', '{"busca":"Rua das Acácias, 280"}'],
 ];
 
 describe('ferramentas sobre o banco', () => {
@@ -352,6 +361,89 @@ describe('ferramentas sobre o banco', () => {
     // Pela referência, sem repetir a busca.
     const byRef = await runner('a').run('detalhe_imovel', `{"imovel_ref":"${refs.newRefs.find((entry) => entry.entityType === 'property')!.ref}"}`, refs);
     expect(byRef.status).toBe('ok');
+  });
+
+  it('corrige o valor de compra pela inflação e só simula com o m² que o usuário informou', async () => {
+    // Comprado em 03/2025: compõe abril e maio (o mês da compra fica de fora).
+    const plain = await runner('a').run('valor_atualizado_imovel', '{"busca":"Rua das Acácias, 280"}', new RefRegistry());
+    expect(plain.llm).toMatchObject({
+      dados: {
+        preco_m2_na_compra_formatado: 'R$ 8.333,33',
+        correcao: { indice: 'IPCA', periodo: '04/2025 a 05/2025', meses: 2, variacao_formatado: '2%', valor_corrigido_formatado: 'R$ 510.050,00' },
+        simulacao_com_m2_de_mercado: null,
+      },
+    });
+    expect((plain.llm as { dados: { aviso: string } }).dados.aviso).toContain('não é avaliação de mercado');
+    // Os valores do teste param em 05/2025: a resposta precisa dizer que o índice está atrasado.
+    expect((plain.llm as { dados: { aviso: string } }).dados.aviso).toContain('atualizado só até 05/2025');
+
+    const args = '{"busca":"Rua das Acácias, 280","preco_m2":9000}';
+    expect((await runner('a').run('valor_atualizado_imovel', args, new RefRegistry())).status).toBe('invalid');
+    const informed = await runner('a').run('valor_atualizado_imovel', args, new RefRegistry(), collectGroundedNumbers([], 'o m² lá está em R$ 9.000', today));
+    expect(informed.llm).toMatchObject({ dados: { simulacao_com_m2_de_mercado: { valor_estimado_formatado: 'R$ 540.000,00', diferenca_sobre_a_compra_formatado: '8%', diferenca_sobre_o_valor_corrigido_formatado: '5,9%' } } });
+
+    // Com anúncios: ao menos dois, com números que existem na conversa; a faixa sai do servidor.
+    const found = collectGroundedNumbers([{ resumo: 'R$ 300.000, 50 m². Outro: R$ 420.000, 60 m².' }], '', today);
+    const ads = '{"busca":"Rua das Acácias, 280","anuncios":[{"preco":420000,"area_m2":60},{"preco":300000,"area_m2":50}]}';
+    const ranged = await runner('a').run('valor_atualizado_imovel', ads, new RefRegistry(), found);
+    expect(ranged.llm).toMatchObject({
+      dados: { comparacao_com_anuncios: {
+        valor_para_este_imovel_minimo_formatado: 'R$ 360.000,00',
+        valor_para_este_imovel_mediana_formatado: 'R$ 390.000,00',
+        valor_para_este_imovel_maximo_formatado: 'R$ 420.000,00',
+        anuncios_divergem_demais: false,
+      } },
+    });
+    expect((await runner('a').run('valor_atualizado_imovel', ads, new RefRegistry())).status).toBe('invalid');
+    const single = '{"busca":"Rua das Acácias, 280","anuncios":[{"preco":420000,"area_m2":60}]}';
+    expect((await runner('a').run('valor_atualizado_imovel', single, new RefRegistry(), found)).status).toBe('invalid');
+
+    // Sem valor de compra: avisa em vez de inventar.
+    const missing = await runner('a').run('valor_atualizado_imovel', '{"busca":"Casa Vazia"}', new RefRegistry());
+    expect(missing.llm).toMatchObject({ dados: { valor_de_compra_formatado: null, correcao: null } });
+  });
+
+  it('pesquisa na internet com o bairro e a cidade, sem rua nem código, e entrega o resultado limpo', async () => {
+    const queries: string[] = [];
+    const web = {
+      search: async (query: string) => {
+        queries.push(query);
+        return [
+          { title: 'Lote [INQ-1] à venda', url: 'https://www.anuncios.exemplo/lote', summary: 'R$ 105.000, 200m². Fale: (14) 99999-1234', date: '2026-11-30T00:00:00+00:00' },
+          { title: 'Link ruim', url: 'javascript:alert(1)', summary: 'x', date: null },
+        ];
+      },
+    };
+    const searching = registry.createToolRunner({
+      companyId: 'a', db: state.db as never, today: () => today, access: () => true, loadAccess: async () => () => true, web,
+    });
+    expect(searching.definitions.map((item) => item.function.name)).toContain('pesquisar_na_internet');
+    expect(runner('a').definitions.map((item) => item.function.name)).not.toContain('pesquisar_na_internet');
+
+    const refs = new RefRegistry();
+    await searching.run('detalhe_imovel', '{"busca":"Rua das Acácias, 280"}', refs);
+    const ref = refs.newRefs.find((entry) => entry.entityType === 'property')!.ref;
+
+    await db.exec('SET ROLE nairim_ai_ro');
+    let outcome;
+    try {
+      outcome = await searching.run('pesquisar_na_internet', `{"consulta":"apartamento à venda Rua das Acacias, 280","imovel_ref":"${ref}","abrangencia":"bairro"}`, refs);
+    } finally {
+      await db.exec('RESET ROLE');
+    }
+    expect(queries).toEqual(['apartamento à venda Centro, Bauru/SP']);
+    expect(outcome.costMicros).toBe(750);
+    expect(outcome.llm).toMatchObject({
+      total: 1,
+      dados: { local_pesquisado: 'Centro, Bauru/SP', resultados: [{ site: 'anuncios.exemplo', titulo: 'Lote (INQ-1) à venda', publicado_em: '30/11/2026' }] },
+    });
+    expect(JSON.stringify(outcome.llm)).not.toContain('99999');
+    expect(outcome.block).toMatchObject({ kind: 'table', rows: [{ cells: { url: 'https://www.anuncios.exemplo/lote' } }] });
+
+    for (const args of ['{"consulta":"quem é [INQ-1]"}', '{"consulta":"dados do CPF 529.982.247-25"}', '{"consulta":"x","imovel_ref":"IMV-99"}']) {
+      expect((await searching.run('pesquisar_na_internet', args, refs)).status).toBe('invalid');
+    }
+    expect(queries).toHaveLength(1);
   });
 
   it('pede para escolher quando o endereço bate com mais de um imóvel e recusa o que não existe', async () => {

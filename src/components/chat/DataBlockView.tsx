@@ -9,12 +9,23 @@ import { formatBRL, formatDateBR, formatPercentBR } from '@/core/ai/format';
 import type { ColumnFormat, DataBlock, SourceRef } from '@/core/ai/types';
 import { FOCUS_RING } from './styles';
 
+/** Endereço externo (resultado de busca), montado no servidor: só http(s) vira link. */
+function linkHost(value: string): string | null {
+  if (!/^https?:\/\//i.test(value)) return null;
+  try {
+    return new URL(value).hostname.replace(/^www\./, '');
+  } catch {
+    return null;
+  }
+}
+
 function formatCell(value: string | number | null, format: ColumnFormat): string {
   if (value === null || value === '') return '—';
   if (format === 'currency') return formatBRL(Number(value));
   if (format === 'date') return formatDateBR(String(value));
   if (format === 'percent') return formatPercentBR(Number(value));
   if (format === 'number') return Number(value).toLocaleString('pt-BR');
+  if (format === 'link') return linkHost(String(value)) ?? '—';
   return String(value);
 }
 
@@ -81,7 +92,11 @@ export default function DataBlockView({ block, onNavigate }: { block: DataBlock;
                           key={column.key}
                           className={`px-3 py-2 align-top text-content ${isNumeric(column.format) ? 'whitespace-nowrap text-right tabular-nums' : 'text-left'} ${column.format === 'date' ? 'whitespace-nowrap' : ''}`}
                         >
-                          {index === 0 && row.href ? (
+                          {column.format === 'link' && linkHost(String(row.cells[column.key] ?? '')) ? (
+                            <a href={String(row.cells[column.key])} target="_blank" rel="noopener noreferrer nofollow" className={`whitespace-nowrap rounded underline decoration-brand underline-offset-2 ${FOCUS_RING}`}>
+                              {value}
+                            </a>
+                          ) : index === 0 && row.href ? (
                             <Link href={row.href} onClick={onNavigate} className={`rounded underline decoration-brand underline-offset-2 ${FOCUS_RING}`}>
                               {value}
                             </Link>

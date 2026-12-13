@@ -11,7 +11,7 @@
  * Camada: infra.
  */
 import type { LlmToolDefinition } from '@/core/ai/llm-client';
-import type { ToolOutcome, ToolRunner } from '@/core/ai/ports';
+import type { ToolOutcome, ToolRunner, WebSearchClient } from '@/core/ai/ports';
 import type { ExtendedPrisma } from '@/infra/database/prisma';
 import { getCurrentCompanyId, runWithTenant } from '@/infra/database/tenant-context';
 import { calculatorTool } from './tools/calculator';
@@ -28,6 +28,8 @@ import { portfolioGroupsTool } from './tools/portfolio-groups';
 import { portfolioValueTool, propertyDetailTool, propertyListTool } from './tools/properties';
 import { repairListTool } from './tools/repairs';
 import { ToolInputError, ToolLimitError, type ChatTool } from './tools/shared';
+import { propertyValuationTool } from './tools/valuation';
+import { webSearchTool } from './tools/web-search';
 
 /** Ordem fixa: faz parte do prefixo que o cache do provedor reaproveita. */
 export const CHAT_TOOLS: readonly ChatTool[] = [
@@ -40,6 +42,7 @@ export const CHAT_TOOLS: readonly ChatTool[] = [
   propertyListTool,
   portfolioValueTool,
   propertyDetailTool,
+  propertyValuationTool,
   iptuDueTool,
   comparePeriodsTool,
   portfolioGroupsTool,
@@ -48,6 +51,7 @@ export const CHAT_TOOLS: readonly ChatTool[] = [
   cardInvoiceTool,
   investmentSummaryTool,
   calculatorTool,
+  webSearchTool,
 ];
 
 const MODULE_LABELS: Record<string, string> = {
@@ -72,6 +76,8 @@ export interface ToolRunnerOptions {
   today(): Date;
   /** Permissões no início do pedido (decidem o que o modelo enxerga). */
   access: ViewAccess;
+  /** Sem ela, a pesquisa na internet não é oferecida. */
+  web?: WebSearchClient;
   /** Permissões relidas antes de cada consulta. */
   loadAccess(): Promise<ViewAccess>;
   onError?(tool: string, error: unknown): void;
@@ -87,7 +93,9 @@ export function createToolRunner(options: ToolRunnerOptions): ToolRunner {
   const resources = [...new Set(CHAT_TOOLS.flatMap((tool) => tool.resources))];
   // Ferramenta sem recurso (cálculo) só vale para quem pode consultar algum módulo.
   const canQuery = (can: ViewAccess) => CHAT_TOOLS.some((tool) => tool.resources.some(can));
-  const visible = (tool: ChatTool) => (tool.resources.length ? tool.resources.some(options.access) : canQuery(options.access));
+  const available = (tool: ChatTool) => !tool.needsWeb || Boolean(options.web);
+  const visible = (tool: ChatTool) => available(tool)
+    && (tool.resources.length ? tool.resources.some(options.access) : canQuery(options.access));
   return {
     definitions: CHAT_TOOLS.filter(visible).map(toDefinition),
     deniedModules: resources.filter((resource) => !options.access(resource)).map((resource) => MODULE_LABELS[resource]),
@@ -95,7 +103,7 @@ export function createToolRunner(options: ToolRunnerOptions): ToolRunner {
 
     async run(name, rawArguments, refs, grounded = new Set<number>()) {
       const tool = CHAT_TOOLS.find((item) => item.name === name);
-      if (!tool) return failure('invalid', { erro: 'ferramenta_desconhecida' });
+      if (!tool || !available(tool)) return failure('invalid', { erro: 'ferramenta_desconhecida' });
 
       let raw: unknown;
       try {
@@ -114,7 +122,7 @@ export function createToolRunner(options: ToolRunnerOptions): ToolRunner {
         return await runWithTenant(options.companyId, async () => {
           if (getCurrentCompanyId() !== options.companyId) throw new Error('Contexto de empresa inconsistente.');
           return prepared.execute({
-            db: options.db, companyId: options.companyId, today: options.today(), refs, can, grounded,
+            db: options.db, companyId: options.companyId, today: options.today(), refs, can, grounded, web: options.web,
           });
         });
       } catch (error) {

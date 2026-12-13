@@ -7,7 +7,7 @@
 
 export type AnswerKind = 'ANSWER' | 'NOT_FOUND' | 'FORBIDDEN' | 'REFUSAL' | 'ERROR' | 'ABORTED';
 export type GroundingStatus = 'VERIFIED' | 'UNVERIFIED' | 'NOT_APPLICABLE';
-export type ColumnFormat = 'text' | 'currency' | 'date' | 'percent' | 'number';
+export type ColumnFormat = 'text' | 'currency' | 'date' | 'percent' | 'number' | 'link';
 
 export interface DataColumn {
   key: string;

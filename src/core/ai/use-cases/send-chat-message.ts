@@ -303,6 +303,7 @@ export async function sendChatMessage(
           const grounded = collectGroundedNumbers(toolPayloads([...past, ...turnRows]), question, today);
           outcome = await deps.tools.run(call.function.name, call.function.arguments, refs, grounded);
           outcomes.push(outcome);
+          totalCost += outcome.costMicros ?? 0;
         }
         const result: LlmMessage = { role: 'tool', tool_call_id: call.id, content: JSON.stringify(sanitizeDeep(outcome.llm)) };
         messages.push(result);

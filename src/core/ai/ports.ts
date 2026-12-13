@@ -18,6 +18,21 @@ export interface ToolOutcome {
   extraBlocks?: DataBlock[];
   source?: SourceRef;
   rowCount: number;
+  /** Custo da própria consulta (busca paga), em milionésimos de dólar. */
+  costMicros?: number;
+}
+
+export interface WebResult {
+  title: string;
+  url: string;
+  summary: string;
+  /** Data de publicação (ISO), quando a busca informa. */
+  date: string | null;
+}
+
+/** Busca na internet: recebe só o texto da consulta. */
+export interface WebSearchClient {
+  search(query: string): Promise<WebResult[]>;
 }
 
 export interface ToolRunner {

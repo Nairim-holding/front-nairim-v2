@@ -58,6 +58,17 @@ let registry: typeof import('./tool-registry');
 let DeepSeekClient: typeof import('./deepseek-client').DeepSeekClient;
 let costMicros: typeof import('./pricing').costMicros;
 const sentToProvider: string[] = [];
+const searched: string[] = [];
+/** Busca na internet simulada: anúncios inventados, para a avaliação ser repetível. */
+const web = {
+  search: async (query: string) => {
+    searched.push(query);
+    return [
+      { title: 'Apartamento à venda em Bauru, 60 m²', url: 'https://anuncios.exemplo/a', summary: 'Apartamento de 60 m² à venda em Bauru por R$ 510.000.', date: null },
+      { title: 'Apartamento à venda em Bauru, 58 m²', url: 'https://imoveis.exemplo/b', summary: 'Apartamento de 58 m², 2 quartos, preço R$ 488.000.', date: null },
+    ];
+  },
+};
 const errors: unknown[] = [];
 
 function memoryStore() {
@@ -142,6 +153,13 @@ async function seed() {
     },
   });
   await prisma.adjustmentIndex.create({ data: { id: 'index-igpm', company_id: COMPANY, code: 'IGPM', description: 'IGP-M' } });
+  // IPCA sintético: 0,4% ao mês de outubro/2025 a novembro/2026.
+  await prisma.adjustmentIndex.create({
+    data: {
+      id: 'index-ipca', company_id: COMPANY, code: 'IPCA', description: 'IPCA',
+      values: { create: Array.from({ length: 14 }, (_, i) => ({ reference_year: i < 3 ? 2025 : 2026, reference_month: i < 3 ? 10 + i : i - 2, monthly_rate: 0.4 })) },
+    },
+  });
   await lease('l1', 'p1', 'agency-h', 'tenant', 4000, 8, 320);
   await lease('l2', 'p2', 'agency-c', 'tenant2', 2600, 5, 130);
 
@@ -232,6 +250,10 @@ describe.skipIf(!enabled)('avaliação com o modelo real (AI_EVAL=1)', () => {
       store: memory.store,
       tools: registry.createToolRunner({
         companyId: COMPANY, db: prisma as never, today: () => today, access: () => true, loadAccess: async () => () => true,
+        // AI_EVAL_LIVE_SEARCH=1 usa a busca de verdade (na exploração); os cenários fixos usam a simulada.
+        web: process.env.AI_EVAL_LIVE_SEARCH === '1'
+          ? new (await import('./deepseek-search-client')).DeepSeekSearchClient({ apiKey: process.env.DEEPSEEK_API_KEY!, baseUrl: 'https://api.deepseek.com' })
+          : web,
         onError: (tool, error) => errors.push({ tool, error }),
       }),
       names: { list: () => loadNameDirectory(prisma as never, COMPANY, () => true) },
@@ -432,6 +454,26 @@ describe.skipIf(!enabled)('avaliação com o modelo real (AI_EVAL=1)', () => {
     expectGrounded(index);
     expect(index.tools).toContain('listar_contratos');
     expect(index.final!.text).toContain('R$ 4.000,00');
+  }, 240_000);
+
+  it('17. análise de mercado e valor de venda: dá a referência sem inventar preço e simula com o m² informado', async () => {
+    const first = await ask('1- Analise o imóvel da Rua Portugal, 280 e veja o seu valor de compra. Faça uma análise no mercado de imóveis em Bauru/SP e me apresente um possível valor de venda atualizado para este imóvel?');
+    expectGrounded(first);
+    expect(first.tools).toContain('valor_atualizado_imovel');
+    expect(first.tools).toContain('pesquisar_na_internet');
+    // O que sai para a busca: cidade sim; rua, número e códigos não.
+    expect(searched.length).toBeGreaterThan(0);
+    expect(searched.join(' | ')).not.toMatch(/Portugal|280|IMV-/);
+    expect(first.final!.text).toContain('R$ 510.000');
+    expect(first.final!.text).toMatch(/anuncios\.exemplo|imoveis\.exemplo/);
+    expect(first.final!.text).toContain('R$ 450.000,00');
+    expect(first.final!.text).toContain('R$ 475.865,80');
+    expect(first.final!.text).toMatch(/m²|metro quadrado/i);
+    expect(first.final!.text).not.toMatch(/tela de (avaliação|laudo)/i);
+
+    const second = await ask('O metro quadrado lá está em torno de R$ 9.000. Quanto daria?', first.conversationId);
+    expectGrounded(second);
+    expect(second.final!.text).toContain('R$ 540.000,00');
   }, 240_000);
 
   it('nenhum nome cadastrado nem endereço de imóvel foi enviado ao provedor, e nenhuma consulta falhou', () => {

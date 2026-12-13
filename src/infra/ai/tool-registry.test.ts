@@ -41,7 +41,7 @@ describe('contrato das ferramentas', () => {
     expect(runner([]).definitions).toEqual([]);
     expect(runner(['tenants']).definitions.map((item) => item.function.name)).toEqual(['buscar_cadastro', 'calcular']);
     expect(runner(['properties']).definitions.map((item) => item.function.name))
-      .toEqual(['buscar_cadastro', 'listar_imoveis', 'patrimonio_imoveis', 'detalhe_imovel', 'vencimentos_iptu', 'carteira_agrupada', 'calcular']);
+      .toEqual(['buscar_cadastro', 'listar_imoveis', 'patrimonio_imoveis', 'detalhe_imovel', 'valor_atualizado_imovel', 'vencimentos_iptu', 'carteira_agrupada', 'calcular']);
     expect(runner(['financial-reports']).definitions.map((item) => item.function.name)).toEqual(['resumo_financeiro', 'comparar_periodos', 'receita_por_imovel', 'calcular']);
     expect(runner(['financial-cards']).definitions.map((item) => item.function.name)).toEqual(['faturas_cartao', 'calcular']);
     expect(runner(['investments']).definitions.map((item) => item.function.name)).toEqual(['resumo_investimentos', 'calcular']);

@@ -62,6 +62,19 @@ try {
       if (question.includes('cota')) {
         return Response.json({ error: { code: 'QUOTA_EXCEEDED', message: 'Você atingiu o limite de 40 perguntas por hoje.', retryable: false, resetAt: '2027-01-01T03:00:00.000Z' } }, { status: 429 });
       }
+      if (question.includes('internet')) {
+        const web = { kind: 'table', id: 'call-web', title: 'Páginas encontradas na internet', total: 1, truncated: false,
+          source: { module: 'Internet', label: 'Pesquisa por "apartamento à venda"' },
+          columns: [{ key: 'titulo', label: 'Página', format: 'text' }, { key: 'url', label: 'Abrir', format: 'link' }],
+          rows: [{ id: 'w1', cells: { titulo: 'Apartamento à venda em Bauru, 60 m²', url: 'https://www.anuncios.exemplo/apartamento-60m2' } }],
+        };
+        const events = [
+          { type: 'meta', conversationId: '00000000-0000-4000-8000-000000000001', messageId: 'w', maskedInput: [] },
+          { type: 'data', block: web },
+          { type: 'final', answerKind: 'ANSWER', grounding: 'VERIFIED', sources: [web.source], text: 'Há um anúncio em anuncios.exemplo.' },
+        ];
+        return new Response(events.map((event) => 'event: ' + event.type + '\\ndata: ' + JSON.stringify(event) + '\\n\\n').join(''), { headers: { 'Content-Type': 'text/event-stream' } });
+      }
       const stream = new ReadableStream({
         async start(controller) {
           const send = (event) => controller.enqueue(new TextEncoder().encode('event: ' + event.type + '\\ndata: ' + JSON.stringify(event) + '\\n\\n'));
@@ -201,6 +214,51 @@ try {
   assert.equal(await dialog.locator('caption').count(), 1);
   await shot(page, '03-resposta');
 
+  // Largura ajustável: botão, arraste e teclado; a borda direita fica parada.
+  const measure = async () => (await dialog.boundingBox());
+  const widthIs = async (expected) => {
+    await page.waitForFunction((value) => Math.round(document.querySelector('[data-ai-panel]').getBoundingClientRect().width) === value, expected, { timeout: 3000 }).catch(() => {});
+    assert.equal(Math.round((await measure()).width), expected);
+  };
+  await widthIs(400);
+  const right = (await measure()).x + (await measure()).width;
+  await dialog.getByRole('button', { name: 'Aumentar a largura' }).click();
+  await widthIs(720);
+  assert.equal(Math.round((await measure()).x + (await measure()).width), Math.round(right));
+  await shot(page, '11-largo');
+  const handle = dialog.getByRole('separator', { name: 'Largura do assistente' });
+  const grip = await handle.boundingBox();
+  await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(right - 560, grip.y + grip.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await page.waitForFunction(() => Math.abs(document.querySelector('[data-ai-panel]').getBoundingClientRect().width - 560) <= 8);
+  const dragged = Math.round((await measure()).width);
+  await handle.press('ArrowRight');
+  await widthIs(dragged - 40);
+  await handle.press('End');
+  await widthIs(1200);
+  assert.equal(await page.evaluate(() => window.localStorage.getItem('nairim.ai-chat.width')), '1200');
+  // Janela menor: o painel cabe nela sem perder a escolha.
+  await page.setViewportSize({ width: 800, height: 800 });
+  await widthIs(752);
+  assert.ok((await measure()).x >= 0, 'Painel saiu da janela');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await widthIs(1200);
+  await dialog.getByRole('button', { name: 'Reduzir a largura' }).click();
+  await widthIs(400);
+  await shot(page, '12-padrao');
+
+  // Resultado de pesquisa na internet: link externo montado pelo servidor, em nova aba.
+  await input.fill('pesquise na internet');
+  await input.press('Enter');
+  const external_link = dialog.getByRole('link', { name: 'anuncios.exemplo' });
+  await external_link.waitFor();
+  assert.equal(await external_link.getAttribute('href'), 'https://www.anuncios.exemplo/apartamento-60m2');
+  assert.equal(await external_link.getAttribute('target'), '_blank');
+  assert.match(await external_link.getAttribute('rel'), /noopener.*noreferrer/);
+  await shot(page, '13-internet');
+
   // Não encontrado e não verificado
   await input.fill('nada');
   await input.press('Enter');
@@ -286,6 +344,8 @@ try {
   const sheet = phone.getByRole('dialog', { name: 'Assistente de dados' });
   await sheet.waitFor();
   assert.equal(await sheet.getAttribute('aria-modal'), 'true');
+  assert.equal(await sheet.getByRole('separator').count(), 0, 'No celular não há ajuste de largura');
+  assert.equal(await sheet.getByRole('button', { name: /a largura/ }).count(), 0);
   const field = sheet.getByLabel('Mensagem para o assistente');
   await field.fill('Quais contratos vencem?');
   await field.press('Enter');

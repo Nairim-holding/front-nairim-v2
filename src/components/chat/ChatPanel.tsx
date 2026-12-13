@@ -2,17 +2,18 @@
 
 /**
  * Painel do assistente. No computador é um balão não modal (dá para seguir
- * usando a página); abaixo de 640 px vira tela cheia modal.
+ * usando a página), com largura ajustável; abaixo de 640 px vira tela cheia modal.
  *
  * Fica montado depois do primeiro uso, para a conversa sobreviver ao fechar.
  */
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { History, Loader2, Power, SquarePen, Trash2, X } from 'lucide-react';
+import { History, Loader2, Maximize2, Minimize2, Power, SquarePen, Trash2, X } from 'lucide-react';
 import Popup from '@/components/feedback/ConfirmDialog';
 import { useMessageContext } from '@/contexts';
 import type { ConversationSummary } from '@/core/ai/types';
 import { useChatStream } from '@/hooks/useChatStream';
+import { useResizableWidth } from '@/hooks/useResizableWidth';
 import {
   acceptAiTermsAction,
   deleteMyAiConversationAction,
@@ -27,6 +28,7 @@ import { AI_TERMS_VERSION } from '@/shared/data/ai-chat-terms';
 import ChatInput from './ChatInput';
 import HistoryList from './HistoryList';
 import MessageList from './MessageList';
+import ResizeHandle from './ResizeHandle';
 import TermsGate from './TermsGate';
 import { InlineError, LimitReachedBanner } from './states';
 import { ICON_BUTTON } from './styles';
@@ -51,6 +53,7 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose():
   const mobile = useIsMobile();
   const { showMessage } = useMessageContext();
   const chat = useChatStream();
+  const size = useResizableWidth();
   const { setLimit } = chat;
   const panel = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -213,8 +216,10 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose():
         onKeyDown={handleKeyDown}
         className={`fixed z-[9000] flex flex-col overflow-hidden bg-surface text-content animate-slide-up ${mobile
           ? 'inset-x-0 top-0 h-[100dvh]'
-          : 'bottom-20 right-4 h-[min(640px,calc(100dvh-7rem))] w-[400px] rounded-2xl border border-ui-border-soft shadow-2xl sm:right-6'}`}
+          : 'bottom-20 right-4 h-[min(640px,calc(100dvh-7rem))] rounded-2xl border border-ui-border-soft shadow-2xl sm:right-6'}`}
+        style={mobile ? undefined : { width: `min(${size.width}px, calc(100vw - 3rem))` }}
       >
+        {!mobile && <ResizeHandle width={size.width} onResize={size.resize} onToggle={size.toggle} />}
         <div className="flex shrink-0 items-start justify-between gap-2 border-b border-ui-border-soft p-3">
           <div className="min-w-0">
             <h2 id="ai-chat-title" className="font-semibold text-content">Assistente de dados</h2>
@@ -222,7 +227,7 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose():
               Somente leitura{bootstrap?.companyName ? ` · dados de ${bootstrap.companyName}` : ''}
             </p>
           </div>
-          <div className="flex shrink-0 items-center">
+          <div className="flex shrink-0 items-center sm:[&>button]:w-8">
             {enabled && (
               <>
                 <button
@@ -247,6 +252,17 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose():
                   </button>
                 )}
               </>
+            )}
+            {!mobile && (
+              <button
+                type="button"
+                className={ICON_BUTTON}
+                onClick={size.toggle}
+                aria-label={size.expanded ? 'Reduzir a largura' : 'Aumentar a largura'}
+                title={size.expanded ? 'Reduzir a largura' : 'Aumentar a largura'}
+              >
+                {size.expanded ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
+              </button>
             )}
             <button type="button" className={ICON_BUTTON} onClick={onClose} aria-label="Fechar assistente" title="Fechar">
               <X size={18} aria-hidden="true" />

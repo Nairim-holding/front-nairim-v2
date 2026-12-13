@@ -16,7 +16,7 @@ GRANT USAGE ON SCHEMA public TO nairim_ai_ro;
 GRANT SELECT ON
   "Property", "PropertyValue", "PropertyAddress", "PropertyIptu", "Owner", "Tenant", "Lease", "Agency",
   "Transaction", "Category", "Subcategory", "Center", "Supplier", "FinancialInstitution",
-  "Card", "Holiday", "LeaseNotification", "PropertyType", "Repair", "AdjustmentIndex", "invoices", "Investment", "InvestmentTransaction", "InvestmentMonthBalance"
+  "Card", "Holiday", "LeaseNotification", "PropertyType", "Repair", "AdjustmentIndex", "AdjustmentIndexValue", "invoices", "Investment", "InvestmentTransaction", "InvestmentMonthBalance"
   TO nairim_ai_ro;
 -- Endereço: só o que a busca de imóveis e o cálculo de atraso (feriados da cidade) usam.
 -- CEP, complemento e coordenadas ficam de fora.

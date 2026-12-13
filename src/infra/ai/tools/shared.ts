@@ -6,7 +6,7 @@
  * Camada: infra.
  */
 import { z } from 'zod';
-import type { ToolOutcome } from '@/core/ai/ports';
+import type { ToolOutcome, WebSearchClient } from '@/core/ai/ports';
 import type { RefEntityType, RefRegistry } from '@/core/ai/pseudonymizer';
 import type { DataBlock, SourceRef } from '@/core/ai/types';
 import type { ExtendedPrisma } from '@/infra/database/prisma';
@@ -27,6 +27,8 @@ export interface ToolContext {
   can(resource: string): boolean;
   /** Números (em centavos) já vistos na conversa: a ferramenta de cálculo só aceita estes. */
   grounded: ReadonlySet<number>;
+  /** Busca na internet; só existe quando configurada. */
+  web?: WebSearchClient;
 }
 
 /** Argumento inválido: a mensagem volta para o modelo corrigir. */
@@ -48,6 +50,8 @@ export interface ChatTool {
    */
   resources: string[];
   progress: string;
+  /** Só aparece quando há busca na internet configurada. */
+  needsWeb?: boolean;
   prepare(raw: unknown): PreparedTool;
 }
 
@@ -60,6 +64,7 @@ export function defineTool<Schema extends z.ZodType>(definition: {
   /** Recurso exigido para estes argumentos (padrão: o primeiro da lista). */
   resourceFor?(args: z.output<Schema>): string;
   progress: string;
+  needsWeb?: boolean;
   execute(args: z.output<Schema>, context: ToolContext): Promise<ToolOutcome>;
 }): ChatTool {
   const { schema, execute, resourceFor, ...tool } = definition;

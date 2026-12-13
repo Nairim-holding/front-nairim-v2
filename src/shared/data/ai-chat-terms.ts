@@ -6,12 +6,12 @@
  *
  * Camada: shared (texto estático).
  */
-export const AI_TERMS_VERSION = '2026-12-12';
+export const AI_TERMS_VERSION = '2026-12-13';
 
 export const AI_TERMS: { title: string; text: string }[] = [
   {
     title: 'O que o assistente faz',
-    text: 'Responde perguntas sobre os dados da sua empresa no Nairim. É somente leitura: não cria, altera, exclui nem envia nada. As respostas são geradas por inteligência artificial, podem conter erros e servem como referência: confira os valores na tela indicada como fonte.',
+    text: 'Responde perguntas sobre os dados da sua empresa no Nairim e pode pesquisar na internet informações do mercado imobiliário. É somente leitura: não cria, altera, exclui nem envia nada. As respostas são geradas por inteligência artificial, podem conter erros e servem como referência: confira os valores na tela indicada como fonte.',
   },
   {
     title: 'Provedor de IA',
@@ -19,7 +19,11 @@ export const AI_TERMS: { title: string; text: string }[] = [
   },
   {
     title: 'O que é enviado ao provedor',
-    text: 'A pergunta digitada (com CPF, CNPJ, RG, e-mail e telefone removidos) e valores, datas, situações e categorias ligados a códigos. Nomes de inquilinos, proprietários, imobiliárias, fornecedores e imóveis cadastrados, documentos, contatos, endereços e descrições de lançamentos não são enviados: os nomes cadastrados que a pessoa digitar na pergunta são trocados por códigos antes do envio. Nomes e endereços que não estejam cadastrados, ou que a pessoa escreva de outra forma, podem ser enviados como digitados.',
+    text: 'A pergunta digitada (com CPF, CNPJ, RG, e-mail e telefone removidos) e valores, datas, situações e categorias ligados a códigos. Nomes de inquilinos, proprietários, imobiliárias, fornecedores e imóveis cadastrados, documentos, contatos, endereços (salvo o bairro e a cidade, na pesquisa na internet) e descrições de lançamentos não são enviados: os nomes cadastrados que a pessoa digitar na pergunta são trocados por códigos antes do envio. Nomes e endereços que não estejam cadastrados, ou que a pessoa escreva de outra forma, podem ser enviados como digitados.',
+  },
+  {
+    title: 'Pesquisa na internet',
+    text: 'Quando a pergunta pede o que o Nairim não tem (preços anunciados, índices, regras do mercado), o assistente envia uma consulta ao serviço de busca da própria DeepSeek. Em perguntas sobre um imóvel, vão o bairro, a cidade e o estado dele; rua, número, nomes e documentos cadastrados não vão. Os resultados são páginas de terceiros, podem estar errados ou desatualizados, e anúncio mostra preço pedido, não preço de venda: não substituem a avaliação de um profissional.',
   },
   {
     title: 'Comando por voz',

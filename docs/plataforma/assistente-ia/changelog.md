@@ -1,5 +1,28 @@
 # Histórico
 
+### 2026-12-13 — Largura ajustável do painel
+**Arquivos:** `src/hooks/useResizableWidth.ts` e `src/components/chat/ResizeHandle.tsx` (novos), `ChatPanel.tsx`, `scripts/test-ai-chat-ui.mjs`.
+**Razão:** no computador, tabelas e respostas ficavam apertadas nos 400 px.
+**Impacto:** a partir de 640 px de tela, o painel pode ser alargado até 1.200 px (ou o que couber), arrastando a borda esquerda, pelo botão do cabeçalho ou pelas setas. A escolha fica no navegador. No celular nada muda.
+
+### 2026-12-13 — Pesquisa na internet
+**Arquivos:** `src/infra/ai/tools/web-search.ts` e `deepseek-search-client.ts` (novos), `tool-registry.ts`, `ai-chat-factory.ts`, `src/core/ai/{ports,types,system-prompt}.ts`, `DataBlockView.tsx`, `ai-chat-terms.ts`, testes.
+**Razão:** o sistema não tem preços de mercado; para analisar o valor de um imóvel o assistente precisa buscar fora.
+**Impacto:**
+- Ferramenta nova `pesquisar_na_internet` (Search API da DeepSeek, mesma chave, US$ 0,75 por mil buscas, somada ao custo do assistente). Só funciona com saldo na conta.
+- **Termos novos (versão 2026-12-13): cada empresa precisa aceitar de novo.** Bairro e cidade do imóvel passam a ser enviados nas buscas sobre ele. Minuta, a revisar pelo jurídico.
+- A tela mostra os links das páginas; o modelo não abre páginas.
+- `valor_atualizado_imovel` recebe os anúncios comparáveis (mínimo dois) e devolve a faixa de valor, em vez de o modelo fazer as contas.
+- `PROMPT_VERSION` `2026-12-13.2`.
+
+### 2026-12-13 — Valor de venda de um imóvel
+**Arquivos:** `src/infra/ai/tools/valuation.ts` (novo), `properties.ts`, `tool-registry.ts`, `src/core/ai/system-prompt.ts`, `scripts/ai-readonly-grants.sql`, testes e `ai-chat.eval.test.ts`.
+**Razão:** perguntado sobre o valor de venda de um imóvel, o assistente recusava e citava uma "tela de avaliação/laudo" que não existe.
+**Impacto:**
+- Ferramenta nova `valor_atualizado_imovel`: valor de compra corrigido pela inflação, valor por m², faixa da carteira e simulação com o m² que o usuário informar. O sistema continua sem dados de mercado: o assistente diz isso e não cita preços de memória.
+- **Banco: grant novo** em `AdjustmentIndexValue`. Aplicar em cada ambiente antes do deploy; sem ele, a correção pela inflação falha. Sem migration.
+- O assistente não indica mais telas que não vieram de uma consulta. `PROMPT_VERSION` `2026-12-13.1`.
+
 ### 2026-12-12 — Nomes digitados viram referência e termos citam a voz
 **Arquivos:** `src/core/ai/pseudonymizer.ts` (`pseudonymizeNames`), `use-cases/send-chat-message.ts`, `src/infra/ai/name-directory.ts` (novo), `src/infra/factories/ai-chat-factory.ts`, `src/shared/data/ai-chat-terms.ts`, testes e `ai-chat.eval.test.ts`.
 **Razão:** dois pontos que estavam em aberto: o provedor recebia os nomes que a pessoa digitava na pergunta, e os termos não citavam o ditado por voz.

@@ -322,7 +322,7 @@ const asNumber = (value: unknown) => (value === null || value === undefined ? nu
 const MAX_IPTU_YEARS = 3;
 const MAX_LEASES = 5;
 
-function matchesOutcome(matches: PropertyRecord[], source: SourceRef, context: ToolContext): ToolOutcome {
+export function matchesOutcome(matches: PropertyRecord[], source: SourceRef, context: ToolContext): ToolOutcome {
   const shown = matches.slice(0, MAX_MATCHES);
   return found({
     source,
