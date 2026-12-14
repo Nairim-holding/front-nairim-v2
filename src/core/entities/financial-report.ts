@@ -31,6 +31,8 @@ export interface ReportParams {
   type?: ReportType;
   /** Filtros multi-seleção já normalizados para array de strings. */
   filters?: Record<string, string[]>;
+  /** Condição extra sobre os lançamentos (somada às demais), ex.: os de um imóvel. */
+  scope?: object;
 }
 
 export interface ReportItem {

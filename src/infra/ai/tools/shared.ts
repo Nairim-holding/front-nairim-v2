@@ -9,6 +9,7 @@ import { z } from 'zod';
 import type { ToolOutcome, WebSearchClient } from '@/core/ai/ports';
 import type { RefEntityType, RefRegistry } from '@/core/ai/pseudonymizer';
 import type { DataBlock, SourceRef } from '@/core/ai/types';
+import type { Prisma } from '@/generated/prisma/client';
 import type { ExtendedPrisma } from '@/infra/database/prisma';
 import { isValidIsoDateString } from '@/shared/utils/date-utils';
 
@@ -113,11 +114,11 @@ export const refArg = z.string().max(20).nullish();
 export const limitArg = z.number().int().min(1).nullish()
   .transform((value) => Math.min(value ?? DEFAULT_ROWS, MAX_ROWS));
 
-export function assertPeriod(from: string, to: string): void {
+export function assertPeriod(from: string, to: string, maxMonths = 24): void {
   if (from > to) throw new ToolInputError('A data inicial é posterior à final.');
   const limit = new Date(`${from}T00:00:00.000Z`);
-  limit.setUTCMonth(limit.getUTCMonth() + 24);
-  if (new Date(`${to}T00:00:00.000Z`) >= limit) throw new ToolInputError('O período máximo é de 24 meses.');
+  limit.setUTCMonth(limit.getUTCMonth() + maxMonths);
+  if (new Date(`${to}T00:00:00.000Z`) >= limit) throw new ToolInputError(`O período máximo é de ${maxMonths} meses.`);
 }
 
 export function assertScan(...lists: unknown[][]): void {
@@ -185,23 +186,40 @@ export function nothingFound(source: SourceRef, detail?: string): ToolOutcome {
 export const normalizeText = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
 const normalize = normalizeText;
 
+const MAX_NAMES = 80;
+
+/** O nome pedido não existe: devolve os cadastrados, para o modelo achar o equivalente ("luz" = energia elétrica). */
+export async function unknownCategory(db: ExtendedPrisma, companyId: string): Promise<string> {
+  const query = { where: { company_id: companyId, deleted_at: null }, select: { name: true }, orderBy: { name: 'asc' as const } };
+  const [categories, subcategories] = await Promise.all([db.category.findMany(query), db.subcategory.findMany(query)]);
+  const names = [...new Set([...categories, ...subcategories].map((row) => row.name))].slice(0, MAX_NAMES);
+  return `Não há categoria nem subcategoria com esse nome. Cadastradas: ${names.join('; ') || 'nenhuma'}. Se uma delas for o mesmo assunto com outro nome, consulte de novo com ela; se o pedido for um item ou serviço que não é categoria, use listar_lancamentos com texto.`;
+}
+
 export interface CategoryMatch {
-  field: 'category_id' | 'subcategory_id';
-  ids: string[];
+  /** Lançamentos da categoria ou da subcategoria encontrada. */
+  where: Prisma.TransactionWhereInput;
   names: string[];
 }
 
-/** Casa "aluguel" com "Aluguéis": compara sem acento e pelo começo do termo. */
+/**
+ * Procura o nome nas categorias E nas subcategorias, pelo começo do termo e sem
+ * acento ("aluguel" casa com "Aluguéis"). Um nome igual não encerra a busca:
+ * a categoria "Manutenção" não pode esconder a subcategoria "Manutenção de
+ * imóveis". Os nomes considerados vão na resposta.
+ */
 export async function matchCategories(db: ExtendedPrisma, companyId: string, term: string): Promise<CategoryMatch | null> {
   const needle = normalize(term);
   const stem = needle.slice(0, Math.max(4, needle.length - 2));
   const query = { where: { company_id: companyId, deleted_at: null }, select: { id: true, name: true } };
-  const match = (rows: { id: string; name: string }[], field: CategoryMatch['field']): CategoryMatch | null => {
-    const hits = rows.filter((row) => normalize(row.name).includes(stem));
-    return hits.length
-      ? { field, ids: hits.map((row) => row.id), names: [...new Set(hits.map((row) => row.name))] }
-      : null;
+  const [categories, subcategories] = await Promise.all([db.category.findMany(query), db.subcategory.findMany(query)]);
+  const all = [...categories, ...subcategories];
+  const hit = (row: { name: string }) => normalize(row.name).includes(stem);
+  const categoryIds = categories.filter(hit).map((row) => row.id);
+  const subcategoryIds = subcategories.filter(hit).map((row) => row.id);
+  if (!categoryIds.length && !subcategoryIds.length) return null;
+  return {
+    where: { OR: [{ category_id: { in: categoryIds } }, { subcategory_id: { in: subcategoryIds } }] },
+    names: [...new Set(all.filter(hit).map((row) => row.name))],
   };
-  return match(await db.category.findMany(query), 'category_id')
-    ?? match(await db.subcategory.findMany(query), 'subcategory_id');
 }

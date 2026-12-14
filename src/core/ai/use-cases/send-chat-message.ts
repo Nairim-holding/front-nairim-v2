@@ -113,6 +113,14 @@ function toolPayloads(messages: { role: string; payload: LlmMessage }[]): unknow
     .map((message) => parseJson((message.payload as { content: string }).content));
 }
 
+/**
+ * Tudo que a pessoa já escreveu na conversa, mais a pergunta atual. O verificador
+ * aceita esses números: "Rua das Flores, 77" continua valendo na pergunta seguinte.
+ */
+function asked(past: { role: string; payload: LlmMessage }[], question: string): string {
+  return [...past.filter((message) => message.role === 'USER').map((message) => (message.payload as { content: string }).content), question].join('\n');
+}
+
 function uniqueSources(sources: SourceRef[]): SourceRef[] {
   return [...new Map(sources.map((source) => [`${source.module}|${source.label}`, source])).values()];
 }
@@ -300,7 +308,7 @@ export async function sendChatMessage(
         } else {
           toolCalls++;
           emit({ type: 'status', phase: 'tool', toolLabel: deps.tools.progressLabel(call.function.name) });
-          const grounded = collectGroundedNumbers(toolPayloads([...past, ...turnRows]), question, today);
+          const grounded = collectGroundedNumbers(toolPayloads([...past, ...turnRows]), asked(past, question), today);
           outcome = await deps.tools.run(call.function.name, call.function.arguments, refs, grounded);
           outcomes.push(outcome);
           totalCost += outcome.costMicros ?? 0;
@@ -333,7 +341,7 @@ export async function sendChatMessage(
       : checkGrounding({
           answer: modelText,
           toolPayloads: toolPayloads([...past, ...turnRows]),
-          question,
+          question: asked(past, question),
           today,
           unknownRefs: refs.unknownRefs(modelText),
         });
