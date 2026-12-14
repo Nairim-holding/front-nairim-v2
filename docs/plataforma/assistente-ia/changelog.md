@@ -4,7 +4,7 @@
 **Arquivos:** `src/infra/ai/tools/transaction-scope.ts` (novo), `financial.ts`, `shared.ts`, `property-data.ts`, `repairs.ts`, `compare.ts`, `system-prompt.ts`, repositório de relatórios, testes.
 **Razão:** um cliente perguntou quanto gastou com manutenção no imóvel de um endereço. As consultas financeiras não filtravam por imóvel nem por centro, e a resposta vinha do cadastro de Reparos.
 **Impacto:**
-- `resumo_financeiro`, `listar_lancamentos` e a comparação de períodos aceitam o imóvel ou o centro de custo (também o endereço), o proprietário e o inquilino. O vínculo com o imóvel é o centro do cadastro, um centro livre com o nome dele e as parcelas dos contratos. Centro usado por mais de um imóvel fica fora, com aviso.
+- `resumo_financeiro`, `listar_lancamentos` e a comparação de períodos aceitam o imóvel ou o centro de custo (também o endereço), o proprietário e o inquilino. O vínculo com o imóvel é o centro do cadastro, um centro livre com o nome dele e as parcelas dos contratos, inclusive os aluguéis antigos sem vínculo gravado (reconhecidos pela descrição, como nos Relatórios). Centro usado por mais de um imóvel fica fora, com aviso.
 - O resumo também agrupa por imóvel ("qual gastou mais") e aceita períodos de até 20 anos.
 - O nome do gasto é procurado em categorias **e** subcategorias; se não existir, o assistente recebe a lista e escolhe a equivalente ("luz" → energia elétrica).
 - Sem período na pergunta, vale o ano atual. "Gastei"/"recebi" considera só o pago ou recebido; sem situação escolhida, o resultado separa o que ainda falta.
