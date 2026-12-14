@@ -120,18 +120,25 @@ export async function propertyByCenter(context: ToolContext): Promise<Map<string
   return result;
 }
 
-/** Parcelas das locações do inquilino, inclusive as antigas sem vínculo gravado com o contrato. */
-async function tenantCondition(tenantId: string, { db, companyId }: ToolContext): Promise<Prisma.TransactionWhereInput | null> {
+/**
+ * Lançamentos das locações que interessam: os ligados ao contrato e os aluguéis
+ * antigos sem vínculo gravado, reconhecidos como nos Relatórios. Null = nenhuma.
+ */
+async function leaseCondition(
+  wanted: (lease: { property_id: string; tenant_id: string }) => boolean,
+  { db, companyId }: ToolContext,
+): Promise<Prisma.TransactionWhereInput | null> {
+  // Todos os contratos: o reconhecimento pela descrição só vale quando não há dúvida entre eles.
   const leases = await db.lease.findMany({
     where: { company_id: companyId, deleted_at: null },
     select: {
-      id: true, tenant_id: true, contract_number: true, start_date: true, end_date: true, canceled_at: true,
+      id: true, property_id: true, tenant_id: true, contract_number: true, start_date: true, end_date: true, canceled_at: true,
       property: { select: { title: true } },
     },
     take: MAX_SCAN_ROWS,
   });
   assertScan(leases);
-  const own = new Set(leases.filter((lease) => lease.tenant_id === tenantId).map((lease) => lease.id));
+  const own = new Set(leases.filter(wanted).map((lease) => lease.id));
   if (!own.size) return null;
   const unlinked = await db.transaction.findMany({
     where: { company_id: companyId, deleted_at: null, lease_id: null, category: { type: 'INCOME' } },
@@ -191,7 +198,7 @@ export async function resolveScope(args: ScopeArgs, context: ToolContext): Promi
     }
   }
 
-  const leaseIds: string[] = [];
+  let rented: Prisma.TransactionWhereInput | null = null;
   let shared = false;
   let ofProperties = false;
   if (propertyId || ownerId) {
@@ -205,17 +212,13 @@ export async function resolveScope(args: ScopeArgs, context: ToolContext): Promi
     const own = centersOf(ids, properties, live, links);
     own.centerIds.forEach((id) => centerIds.add(id));
     shared = own.shared;
-    const leases = await db.lease.findMany({
-      where: { company_id: companyId, property_id: { in: [...ids] }, deleted_at: null },
-      select: { id: true },
-    });
-    leaseIds.push(...leases.map((lease) => lease.id));
+    rented = await leaseCondition((lease) => ids.has(lease.property_id), context);
   }
 
-  const place: Prisma.TransactionWhereInput | undefined = centerIds.size || leaseIds.length ? {
+  const place: Prisma.TransactionWhereInput | undefined = centerIds.size || rented ? {
     OR: [
       ...(centerIds.size ? [{ center_id: { in: [...centerIds] } }] : []),
-      ...(leaseIds.length ? [{ lease_id: { in: leaseIds } }] : []),
+      ...(rented ? [rented] : []),
     ],
   } : undefined;
   if (parts.length && !place) {
@@ -225,7 +228,7 @@ export async function resolveScope(args: ScopeArgs, context: ToolContext): Promi
   let tenant: Prisma.TransactionWhereInput | undefined;
   if (tenantId) {
     parts.push('das locações do inquilino indicado');
-    const condition = await tenantCondition(tenantId, context);
+    const condition = await leaseCondition((lease) => lease.tenant_id === tenantId, context);
     if (!condition) return { label: parts.join(' e '), missing: 'Esse inquilino não tem locação cadastrada.' };
     tenant = condition;
   }

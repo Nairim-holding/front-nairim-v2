@@ -689,6 +689,15 @@ describe('ferramentas sobre o banco', () => {
       const byOwner = await runner('a').run('receita_por_imovel', `{${period},"proprietario_ref":"PRO-1"}`, owner);
       expect(byOwner.llm).toMatchObject({ dados: { receita_total_dos_imoveis_formatado: 'R$ 2.700,00' } });
       expect(JSON.stringify(byOwner.llm)).not.toContain('receitas_nao_ligadas');
+      // O recorte por imóvel ou dono nas outras consultas tem de achar o mesmo aluguel antigo.
+      const scopes = new RefRegistry([
+        { ref: 'PRO-1', entityType: 'owner', entityId: 'a-owner', label: 'x' },
+        { ref: 'IMV-1', entityType: 'property', entityId: 'a-property', label: 'x' },
+      ]);
+      for (const scope of ['"proprietario_ref":"PRO-1"', '"imovel_ref":"IMV-1"']) {
+        const summary = await runner('a').run('resumo_financeiro', `{${period},"tipo":"RECEITA","situacao":"REALIZADO",${scope}}`, scopes);
+        expect(summary.llm).toMatchObject({ dados: { receitas_formatado: 'R$ 2.700,00' } });
+      }
       // Dono de outra empresa: nada.
       const foreign = new RefRegistry([{ ref: 'PRO-1', entityType: 'owner', entityId: 'b-owner', label: 'x' }]);
       expect((await runner('a').run('receita_por_imovel', `{${period},"proprietario_ref":"PRO-1"}`, foreign)).status).toBe('empty');
