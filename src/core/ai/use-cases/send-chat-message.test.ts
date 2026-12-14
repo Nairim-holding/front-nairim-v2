@@ -179,6 +179,13 @@ describe('orquestrador do assistente', () => {
     expect(run.conversations.get('c1')!.messages.at(-1)).toMatchObject({ groundingIssues: expect.arrayContaining(['31.200,00', '9.999,00']) });
   });
 
+  it('aceita, na pergunta seguinte, os números que a pessoa escreveu antes', async () => {
+    const run = setup([...answer(['Certo.']), { text: ['O sobrado da Rua das Flores, 777 não tem lançamentos.'] }]);
+    await run.ask('quanto gastei no imóvel da Rua das Flores, 777?');
+    const followUp = await run.ask('e no ano passado?', { conversationId: 'c1' });
+    expect(last(followUp, 'final')?.grounding).toBe('VERIFIED');
+  });
+
   it('classifica como não encontrado quando as consultas voltam vazias', async () => {
     const events = await setup(answer(['Não encontrei registros.']), tools('empty')).ask('algo?');
     expect(last(events, 'final')?.answerKind).toBe('NOT_FOUND');

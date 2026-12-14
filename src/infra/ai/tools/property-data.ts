@@ -169,16 +169,16 @@ export function searchTokens(term: string): string[] {
   return meaningful.length ? meaningful : all;
 }
 
-/**
- * Imóveis cujo nome ou endereço contém todas as palavras do termo. Números
- * (de rua, de apartamento) precisam bater inteiros: "61" não acha "161".
- */
+/** Todas as palavras procuradas estão no texto. Números precisam bater inteiros: "61" não acha "161". */
+export function containsTokens(words: string[], tokens: string[]): boolean {
+  return tokens.every((token) => (isNumber(token)
+    ? words.includes(token)
+    : words.some((word) => word.includes(token))));
+}
+
+/** Imóveis cujo nome ou endereço contém todas as palavras do termo. */
 export function matchProperties(records: PropertyRecord[], term: string): PropertyRecord[] {
   const tokens = searchTokens(term);
   if (!tokens.length) return [];
-  return records
-    .filter((record) => tokens.every((token) => (isNumber(token)
-      ? record.words.includes(token)
-      : record.words.some((word) => word.includes(token)))))
-    .sort(byTitle);
+  return records.filter((record) => containsTokens(record.words, tokens)).sort(byTitle);
 }

@@ -62,7 +62,7 @@ describe('contrato das ferramentas', () => {
     const refs = new RefRegistry();
     await expect(runner(['leases']).run('listar_contratos', '{"imovel_ref":"IMV-7"}', refs))
       .resolves.toMatchObject({ status: 'invalid', llm: { erro: 'parametro_invalido' } });
-    await expect(runner(['financial-reports']).run('resumo_financeiro', '{"de":"2020-01-01","ate":"2026-01-31"}', refs))
+    await expect(runner(['financial-reports']).run('resumo_financeiro', '{"de":"2000-01-01","ate":"2026-01-31"}', refs))
       .resolves.toMatchObject({ status: 'invalid' });
   });
 });

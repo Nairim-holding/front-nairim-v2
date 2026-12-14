@@ -205,6 +205,7 @@ export class PrismaFinancialReportsRepository implements FinancialReportsReposit
 
     if (params.status) where.status = params.status;
     if (params.type) where.category = { type: params.type };
+    if (params.scope) where.AND = [params.scope];
 
     Object.entries(params.filters ?? {}).forEach(([key, values]) => {
       if (!MULTI_SELECT_FIELDS.includes(key)) return;

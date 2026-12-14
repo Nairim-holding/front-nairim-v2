@@ -46,7 +46,7 @@ const COMPANY = 'eval';
 /** Nomes que NÃO podem chegar ao provedor (só referências e valores). */
 const PRIVATE = [
   'Edifício Aurora', 'Casa Jacarandá', 'Sobrado Ipê', 'Sala Comercial Cedro', 'Terreno Pinheiro',
-  'Imobiliária Horizonte', 'Imobiliária Central', 'Fulano Inquilino', 'Sicrano Inquilino', 'Elétrica Raio', 'Cartão Corporativo', 'Banco Alfa', 'Beltrano Dono', 'Avenida Brasil', 'Rua Chile',
+  'Imobiliária Horizonte', 'Imobiliária Central', 'Fulano Inquilino', 'Sicrano Inquilino', 'Elétrica Raio', 'Cartão Corporativo', 'Zuleica Proprietária', 'Ciclano Locatário', 'Banco Alfa', 'Beltrano Dono', 'Avenida Brasil', 'Rua Chile',
 ];
 /** Seis receitas de aluguel, de 20 a 170 dias atrás: cabem em qualquer janela de "últimos 6 meses". */
 const INCOME = [32_000, 33_500, 31_000, 34_000, 32_500, 35_000];
@@ -475,6 +475,156 @@ describe.skipIf(!enabled)('avaliação com o modelo real (AI_EVAL=1)', () => {
     expectGrounded(second);
     expect(second.final!.text).toContain('R$ 540.000,00');
   }, 240_000);
+
+  it('18. gasto de um imóvel pelo endereço, sem falar em categoria nem centro', async () => {
+    const address = 'Rua Joaquim Ramos Mendes, 323';
+    await db.exec('RESET ROLE');
+    await prisma.center.create({ data: { id: 'cost-323', company_id: COMPANY, name: address, type: 'EXPENSE' } });
+    await prisma.property.create({
+      data: {
+        id: 'p6', company_id: COMPANY, owner_id: 'owner', type_id: 'type', title: 'Imóvel 323', debit_center_id: 'cost-323',
+        bedrooms: 2, bathrooms: 1, half_bathrooms: 0, garage_spaces: 1, area_total: 60, area_built: 55, frontage: 6,
+        furnished: false, tax_registration: 'p6',
+        addresses: { create: { address: { create: { zip_code: '17400-000', street: 'Rua Joaquim Ramos Mendes', number: '323', district: 'Vila', city: 'Garça', state: 'SP', country: 'BR' } } } },
+      },
+    });
+    await prisma.category.create({ data: { id: 'house', company_id: COMPANY, name: 'Despesas com imóveis', type: 'EXPENSE' } });
+    await prisma.subcategory.create({ data: { id: 'upkeep', company_id: COMPANY, category_id: 'house', name: 'Manutenção de imóveis' } });
+    await prisma.transaction.createMany({
+      data: ([[-10, 1200, 'COMPLETED'], [-40, 850, 'COMPLETED'], [-2, 300, 'PENDING']] as const).map(([offset, amount, status], index) => ({
+        id: `upkeep-${index}`, company_id: COMPANY, event_date: day(offset), effective_date: day(offset), financial_institution_id: 'bank',
+        description: 'Pintura', amount, status, category_id: 'house', subcategory_id: 'upkeep', center_id: 'cost-323',
+      })),
+    });
+    // Há uma obra no cadastro de Reparos do mesmo imóvel, que não é o gasto lançado.
+    await prisma.repair.create({
+      data: {
+        id: 'repair-323', company_id: COMPANY, property_id: 'p6', event_date: day(-15), event_type: 'REPAIR', problem_type: 'HYDRAULIC',
+        description: 'Vazamento', professional: 'x', service_amount: 999, materials_amount: 0, payment_method: 'Pix', payment_conditions: 'A vista', status: 'PLANNED',
+      },
+    });
+
+    await db.exec('SET ROLE nairim_ai_ro');
+
+    const questions = [
+      `Quero saber quanto gastei com manutenção de imóveis do imóvel da ${address}`,
+      `Quanto gastei de manutenção na ${address}?`,
+      `Quanto foi gasto neste ano com a categoria Manutenção de imóveis no centro de despesa ${address}?`,
+    ];
+    for (const question of questions) {
+      const answer = await ask(question);
+      expectGrounded(answer);
+      expect(answer.tools.some((tool) => tool === 'resumo_financeiro' || tool === 'listar_lancamentos'), answer.tools.join()).toBe(true);
+      expect(answer.final!.text).toContain('R$ 2.050,00');
+    }
+  }, 300_000);
+
+  it('19. perguntas do dono sobre um imóvel, sem falar como o sistema', async () => {
+    const year = today.getUTCFullYear();
+    const at = (date: string, offsetYear = 0) => new Date(`${year + offsetYear}-${date}`);
+    await db.exec('RESET ROLE');
+    await prisma.center.create({ data: { id: 'rent-77', company_id: COMPANY, name: 'Travessa Ouro Verde, 77 (CR)', type: 'INCOME' } });
+    await prisma.center.create({ data: { id: 'cost-77', company_id: COMPANY, name: 'Travessa Ouro Verde, 77 (DB)', type: 'EXPENSE' } });
+    await prisma.owner.create({ data: { id: 'owner-77', company_id: COMPANY, name: 'Zuleica Proprietária', internal_code: '77', cpf: '111.444.777-35' } });
+    await prisma.tenant.create({ data: { id: 'tenant-77', company_id: COMPANY, name: 'Ciclano Locatário', internal_code: '77' } });
+    await prisma.property.create({
+      data: {
+        id: 'p77', company_id: COMPANY, owner_id: 'owner-77', type_id: 'type', title: 'Imóvel Ouro Verde', center_id: 'rent-77', debit_center_id: 'cost-77',
+        bedrooms: 2, bathrooms: 1, half_bathrooms: 0, garage_spaces: 1, area_total: 80, area_built: 70, frontage: 6,
+        furnished: false, tax_registration: 'p77',
+        addresses: { create: { address: { create: { zip_code: '17400-000', street: 'Travessa Ouro Verde', number: '77', district: 'Vila', city: 'Garça', state: 'SP', country: 'BR' } } } },
+      },
+    });
+    await prisma.lease.create({
+      data: {
+        id: 'l77', company_id: COMPANY, property_id: 'p77', type_id: 'type', owner_id: 'owner-77', tenant_id: 'tenant-77', contract_number: 'L77',
+        start_date: at('01-01', -1), end_date: at('12-31', 1), rent_amount: 2000, rent_due_day: 5,
+      },
+    });
+    const category = (id: string, name: string, type: 'INCOME' | 'EXPENSE' = 'EXPENSE') => prisma.category.create({ data: { id, company_id: COMPANY, name, type } });
+    await category('cat-imovel', 'Encargos do imóvel');
+    await category('cat-energia', 'Energia elétrica');
+    const sub = (id: string, name: string) => prisma.subcategory.create({ data: { id, company_id: COMPANY, category_id: 'cat-imovel', name } });
+    await sub('sub-manut', 'Manutenção e reparos prediais');
+    await sub('sub-iptu', 'IPTU');
+    await sub('sub-cond', 'Condomínio');
+    const expense = (id: string, date: Date, amount: number, categoryId: string, subcategoryId: string | null, description: string, extra: object = {}) => ({
+      id, company_id: COMPANY, event_date: date, effective_date: date, financial_institution_id: 'bank', description, amount,
+      category_id: categoryId, subcategory_id: subcategoryId, center_id: 'cost-77', status: 'COMPLETED' as const, ...extra,
+    });
+    await prisma.transaction.createMany({
+      data: [
+        expense('o-1', at('02-10'), 1100, 'cat-imovel', 'sub-manut', 'Troca do telhado', { supplier_id: 'supplier' }),
+        expense('o-2', at('03-12'), 640, 'cat-imovel', 'sub-manut', 'Pintura da fachada'),
+        expense('o-3', at('04-08'), 530, 'cat-imovel', 'sub-iptu', 'IPTU cota única'),
+        expense('o-4', at('05-09'), 410, 'cat-imovel', 'sub-cond', 'Condomínio maio'),
+        expense('o-5', at('06-15'), 170, 'cat-energia', null, 'Conta de energia'),
+        expense('o-6', at('01-20'), 290, 'cat-imovel', 'sub-manut', 'Conserto do portão', { status: 'PENDING' }),
+        expense('o-7', at('07-03', -1), 360, 'cat-imovel', 'sub-manut', 'Reparo do forro'),
+        ...[['01', 'r1'], ['02', 'r2'], ['03', 'r3']].map(([month, id]) => ({
+          id, company_id: COMPANY, event_date: at(`${month}-05`), effective_date: at(`${month}-05`), financial_institution_id: 'bank',
+          description: 'Aluguel', amount: 2000, category_id: 'income', center_id: 'rent-77', lease_id: 'l77', status: 'COMPLETED' as const,
+        })),
+      ],
+    });
+    await db.exec('SET ROLE nairim_ai_ro');
+
+    // Do ano: 1100+640+530+410+170 = 2850 pagos; 290 atrasado; 360 no ano anterior; 6000 de aluguel.
+    const where = 'Travessa Ouro Verde, 77';
+    const cases: [string, string[]][] = [
+      [`Quanto gastei com IPTU na ${where}?`, ['R$ 530,00']],
+      [`Quanto paguei de luz no imóvel da ${where} esse ano?`, ['R$ 170,00']],
+      [`O que eu gastei na ${where}?`, ['R$ 2.850,00']],
+      [`O imóvel da ${where} me deu quanto de lucro este ano?`, ['R$ 3.150,00']],
+      [`Quanto recebi de aluguel da ${where}?`, ['R$ 6.000,00']],
+      [`Quanto gastei de manutenção ano passado na ${where}?`, ['R$ 360,00']],
+      [`Gastei quanto com pintura na ${where}?`, ['R$ 640,00']],
+      [`Tem alguma conta atrasada da ${where}?`, ['R$ 290,00']],
+      [`Quanto falta pagar no imóvel da ${where}?`, ['R$ 290,00']],
+      [`Quanto já gastei com manutenção na ${where} desde que comprei?`, ['R$ 2.100,00']],
+      ['Quanto o Ciclano Locatário já me pagou este ano?', ['R$ 6.000,00']],
+      [`Gastei mais com manutenção na ${where} este ano ou no ano passado?`, ['R$ 1.740,00', 'R$ 360,00']],
+      ['Quanto gastei nos imóveis da Zuleica Proprietária este ano?', ['R$ 2.850,00']],
+      ['Qual imóvel me deu mais gasto com IPTU este ano?', ['R$ 530,00']],
+      [`Qual foi a última despesa que paguei na ${where}?`, ['R$ 170,00']],
+      [`Quanto gastei com a Elétrica Raio no imóvel da ${where}?`, ['R$ 1.100,00']],
+      [`Quanto paguei de condomínio na ${where}?`, ['R$ 410,00']],
+    ];
+    const failures: string[] = [];
+    for (const [question, expected] of cases) {
+      const answer = await ask(question);
+      const text = answer.final?.text ?? '';
+      const missing = expected.filter((value) => !value.split('|').some((option) => text.includes(option)));
+      if (missing.length || answer.final?.grounding !== 'VERIFIED') {
+        failures.push(`${question} -> faltou ${missing.join(', ') || 'nada'} (${answer.final?.grounding}; ${JSON.stringify(answer.issues)}; ${answer.tools.join(', ')}): ${text.slice(0, 500)}`);
+      }
+    }
+    // Segunda leva: jeito solto de escrever e perguntas em sequência.
+    const loose: [string, string[]][] = [
+      ['quanto gastei com manutencao na ouro verde 77', ['R$ 1.740,00']],
+      ['gasto do imovel da ouro verde numero 77 esse ano', ['R$ 2.850,00']],
+      [`Quanto sobrou da ${where} depois das despesas este ano?`, ['R$ 3.150,00']],
+      ['Quanto gastei com IPTU de todos os imóveis este ano?', ['R$ 530,00']],
+      [`Me mostra as despesas da ${where} deste ano`, ['R$ 2.850,00|R$ 3.140,00']],
+    ];
+    const chats: [string, string[]][][] = [
+      [[`Quanto gastei de manutenção na ${where}?`, ['R$ 1.740,00']], ['E no ano passado?', ['R$ 360,00']], ['E de IPTU este ano?', ['R$ 530,00']]],
+      [[`Quanto recebi de aluguel da ${where}?`, ['R$ 6.000,00']], ['E quanto gastei nele?', ['R$ 2.850,00']]],
+    ];
+    for (const turns of [...loose.map((item) => [item]), ...chats]) {
+      let conversationId: string | null = null;
+      for (const [question, expected] of turns) {
+        const answer: Awaited<ReturnType<typeof ask>> = await ask(question, conversationId);
+        conversationId = answer.conversationId;
+        const text = answer.final?.text ?? '';
+        const missing = expected.filter((value) => !value.split('|').some((option) => text.includes(option)));
+        if (missing.length || answer.final?.grounding !== 'VERIFIED') {
+          failures.push(`${question} -> faltou ${missing.join(', ') || 'nada'} (${answer.final?.grounding}; ${JSON.stringify(answer.issues)}; ${answer.tools.join(', ')}): ${text.slice(0, 500)}`);
+        }
+      }
+    }
+    expect(failures, failures.join('\n')).toEqual([]);
+  }, 1_500_000);
 
   it('nenhum nome cadastrado nem endereço de imóvel foi enviado ao provedor, e nenhuma consulta falhou', () => {
     expect(sentToProvider.length).toBeGreaterThan(6);

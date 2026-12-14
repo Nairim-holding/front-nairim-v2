@@ -1,5 +1,16 @@
 # Histórico
 
+### 2026-12-14 — Gastos e receitas de um imóvel
+**Arquivos:** `src/infra/ai/tools/transaction-scope.ts` (novo), `financial.ts`, `shared.ts`, `property-data.ts`, `repairs.ts`, `compare.ts`, `system-prompt.ts`, repositório de relatórios, testes.
+**Razão:** um cliente perguntou quanto gastou com manutenção no imóvel de um endereço. As consultas financeiras não filtravam por imóvel nem por centro, e a resposta vinha do cadastro de Reparos.
+**Impacto:**
+- `resumo_financeiro`, `listar_lancamentos` e a comparação de períodos aceitam o imóvel ou o centro de custo (também o endereço), o proprietário e o inquilino. O vínculo com o imóvel é o centro do cadastro, um centro livre com o nome dele e as parcelas dos contratos. Centro usado por mais de um imóvel fica fora, com aviso.
+- O resumo também agrupa por imóvel ("qual gastou mais") e aceita períodos de até 20 anos.
+- O nome do gasto é procurado em categorias **e** subcategorias; se não existir, o assistente recebe a lista e escolhe a equivalente ("luz" → energia elétrica).
+- Sem período na pergunta, vale o ano atual. "Gastei"/"recebi" considera só o pago ou recebido; sem situação escolhida, o resultado separa o que ainda falta.
+- O verificador aceita os números que a pessoa escreveu nas perguntas anteriores (o número da rua, por exemplo), para não marcar como não conferida a pergunta seguinte.
+- `PROMPT_VERSION` `2026-12-14.1`. Sem migration nem `GRANT` novo.
+
 ### 2026-12-13 — Assistente na instalação da iHolding
 **Arquivos:** `docker-compose.iholding.yml`, `deploy/iholding/setup-ai.sh` (novo), `deploy/iholding/scheduler.mjs`, textos do assistente, testes do deploy.
 **Razão:** publicar o assistente em `iholding.com.br`, que tem banco, variáveis e deploy próprios.

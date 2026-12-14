@@ -19,7 +19,7 @@ const label = <Key extends string>(labels: Record<Key, string>, key: string) => 
 
 export const repairListTool = defineTool({
   name: 'listar_reparos',
-  description: 'Reparos e reformas dos imóveis: quantos, em que situação (planejado, em andamento, concluído, cancelado), tipo do problema, fornecedor e custo (serviço + materiais), com total e totais por situação. Use para "quanto gastei com reparos", "quais reformas estão em andamento", "reparos do imóvel X". O período filtra pela data do evento.',
+  description: 'Reparos e reformas dos imóveis: quantos, em que situação (planejado, em andamento, concluído, cancelado), tipo do problema, fornecedor e custo (serviço + materiais), com total e totais por situação. Use para "quais reformas estão em andamento" e "reparos do imóvel X". É o cadastro de obras da tela Reparos, NÃO o financeiro: para "quanto gastei com manutenção" ou qualquer despesa, use resumo_financeiro. O período filtra pela data do evento.',
   parameters: parameters({
     status: nullable({ type: 'array', items: enumOf(...STATUSES) }, 'null = todas as situações'),
     de: nullable(STRING, 'AAAA-MM-DD, data do evento (início)'),

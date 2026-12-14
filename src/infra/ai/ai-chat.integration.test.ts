@@ -866,3 +866,141 @@ describe('POST /api/ai/chat', () => {
     expect(await prisma.aiEntityRef.count({ where: { company_id: 'a' } })).toBe(0);
   });
 });
+
+// Fica no fim: cria imóveis que mudariam os totais dos testes acima.
+describe('gastos de um imóvel, perguntados pelo endereço', () => {
+  const ADDRESS = 'Rua Joaquim Ramos Mendes, 323';
+  const year = `"de":"${iso(days(-200))}","ate":"${iso(days(100))}"`;
+  const MAINTENANCE = `${year},"categoria":"manutenção de imóveis","situacao":"REALIZADO"`;
+
+  beforeAll(async () => {
+    for (const company of ['a', 'b'] as const) {
+      const id = (name: string) => `${company}-${name}`;
+      await prisma.center.create({ data: { id: id('cost'), company_id: company, name: ADDRESS, type: 'EXPENSE' } });
+      await prisma.center.create({ data: { id: id('other-cost'), company_id: company, name: 'Geral', type: 'EXPENSE' } });
+      await prisma.property.create({
+        data: {
+          id: id('sobrado'), company_id: company, owner_id: id('owner'), type_id: id('type'), title: 'Sobrado Ramos',
+          bedrooms: 3, bathrooms: 2, half_bathrooms: 0, garage_spaces: 1, area_total: 120, area_built: 90, frontage: 8,
+          furnished: false, tax_registration: '789', debit_center_id: id('cost'),
+          addresses: { create: { address: { create: {
+            zip_code: '17400-000', street: 'Rua Joaquim Ramos Mendes', number: '323', district: 'Vila', city: 'Garça', state: 'SP', country: 'BR',
+          } } } },
+        },
+      });
+      await prisma.category.create({ data: { id: id('house'), company_id: company, name: 'Despesas com imóveis', type: 'EXPENSE' } });
+      await prisma.subcategory.create({ data: { id: id('upkeep'), company_id: company, category_id: id('house'), name: 'Manutenção de imóveis' } });
+      const spend = (name: string, amount: number, center: string, status: 'COMPLETED' | 'PENDING' = 'COMPLETED') => prisma.transaction.create({
+        data: {
+          id: id(name), company_id: company, event_date: days(-3), effective_date: days(-3), financial_institution_id: id('bank'),
+          description: 'Pintura', amount: company === 'a' ? amount : amount * 9, status, category_id: id('house'), subcategory_id: id('upkeep'), center_id: id(center),
+        },
+      });
+      await spend('upkeep-1', 400, 'cost');
+      await spend('upkeep-2', 250, 'cost');
+      await spend('upkeep-pending', 100, 'cost', 'PENDING');
+      await spend('upkeep-other', 5000, 'other-cost');
+    }
+  });
+
+  const asReader = async <T>(work: () => Promise<T>) => {
+    await db.exec('SET ROLE nairim_ai_ro');
+    try { return await work(); } finally { await db.exec('RESET ROLE'); }
+  };
+  const propertyRef = async (refs: RefRegistry) => {
+    const found = await runner('a').run('buscar_cadastro', `{"tipo":"imovel","termo":"${ADDRESS}"}`, refs);
+    return (found.llm as { dados: { encontrados: { ref: string }[] } }).dados.encontrados[0].ref;
+  };
+  const spent = { status: 'ok', llm: { dados: { despesas_formatado: 'R$ 650,00' } } };
+
+  it('soma pelo imóvel, pelo nome do centro e pela referência que substitui o nome', () => asReader(async () => {
+    const refs = new RefRegistry();
+    const ref = await propertyRef(refs);
+    for (const scope of [`"imovel_ref":"${ref}"`, `"centro":"${ADDRESS}"`, `"centro":"${ref}"`]) {
+      const outcome = await runner('a').run('resumo_financeiro', `{${MAINTENANCE},${scope}}`, refs);
+      expect(outcome).toMatchObject(spent);
+      // O endereço não volta ao modelo nem na fonte.
+      expect(JSON.stringify(outcome.llm)).not.toMatch(/Ramos|Sobrado/);
+    }
+    const list = await runner('a').run('listar_lancamentos', `{${year},"imovel_ref":"${ref}"}`, refs);
+    expect(list.llm).toMatchObject({ total: 3, dados: { soma_despesas_formatado: 'R$ 750,00' } });
+  }));
+
+  it('sem situação escolhida, separa o que já foi pago do que ainda falta pagar', () => asReader(async () => {
+    const all = `${year},"categoria":"manutenção de imóveis","centro":"${ADDRESS}"`;
+    const split = { despesas_pagas_formatado: 'R$ 650,00', despesas_a_pagar_formatado: 'R$ 100,00' };
+    const summary = await runner('a').run('resumo_financeiro', `{${all}}`, new RefRegistry());
+    expect(summary.llm).toMatchObject({ dados: { despesas_formatado: 'R$ 750,00', ...split } });
+    const list = await runner('a').run('listar_lancamentos', `{${all}}`, new RefRegistry());
+    expect(list.llm).toMatchObject({ dados: { soma_despesas_formatado: 'R$ 750,00', ...split } });
+    const paid = await runner('a').run('resumo_financeiro', `{${all},"situacao":"REALIZADO"}`, new RefRegistry());
+    expect(JSON.stringify(paid.llm)).not.toContain('a_pagar');
+  }));
+
+  it('acha pelo nome do centro mesmo sem o vínculo no cadastro do imóvel', async () => {
+    await prisma.property.update({ where: { id: 'a-sobrado' }, data: { debit_center_id: null } });
+    await asReader(async () => {
+      const refs = new RefRegistry();
+      const outcome = await runner('a').run('resumo_financeiro', `{${MAINTENANCE},"imovel_ref":"${await propertyRef(refs)}"}`, refs);
+      expect(outcome).toMatchObject(spent);
+    });
+  });
+
+  it('quando o centro tem outro nome, o endereço leva ao imóvel e ao centro dele', async () => {
+    await prisma.center.update({ where: { id: 'a-cost' }, data: { name: 'CC 07' } });
+    await prisma.property.update({ where: { id: 'a-sobrado' }, data: { debit_center_id: 'a-cost' } });
+    await asReader(async () => {
+      const outcome = await runner('a').run('resumo_financeiro', `{${MAINTENANCE},"centro":"Joaquim Ramos Mendes 323"}`, new RefRegistry());
+      expect(outcome).toMatchObject(spent);
+    });
+  });
+
+  it('não atribui a um imóvel o centro usado também por outro, e avisa', async () => {
+    await prisma.property.update({ where: { id: 'a-empty' }, data: { debit_center_id: 'a-cost' } });
+    await asReader(async () => {
+      const refs = new RefRegistry();
+      const outcome = await runner('a').run('resumo_financeiro', `{${MAINTENANCE},"imovel_ref":"${await propertyRef(refs)}"}`, refs);
+      expect(outcome).toMatchObject({ status: 'empty', llm: { detalhe: expect.stringContaining('outros imóveis') } });
+    });
+  });
+
+  it('procura o gasto na categoria e na subcategoria de mesmo assunto', () => asReader(async () => {
+    const sum = async (categoria: string) => (await runner('a').run('resumo_financeiro', `{${year},"categoria":"${categoria}","situacao":"REALIZADO"}`, new RefRegistry())).llm;
+    // "manutenção" é categoria (R$ 150,00) e parte do nome da subcategoria (R$ 5.650,00).
+    expect(await sum('manutenção')).toMatchObject({ dados: { despesas_formatado: 'R$ 5.800,00' } });
+    expect(await sum('manutenção de imóveis')).toMatchObject({ dados: { despesas_formatado: 'R$ 5.650,00' } });
+  }));
+
+  it('recorta por proprietário e por inquilino, na soma e na comparação', () => asReader(async () => {
+    const refs = new RefRegistry();
+    const refOf = async (tipo: string, termo: string) => {
+      const found = await runner('a').run('buscar_cadastro', `{"tipo":"${tipo}","termo":"${termo}"}`, refs);
+      return (found.llm as { dados: { encontrados: { ref: string }[] } }).dados.encontrados[0].ref;
+    };
+    const owner = await refOf('proprietario', 'Maria');
+    const tenant = await refOf('inquilino', 'Joao');
+    // Dono: aluguel pago pelo contrato (2.600) e os dois centros dos imóveis dele.
+    const byOwner = await runner('a').run('resumo_financeiro', `{${year},"situacao":"REALIZADO","proprietario_ref":"${owner}"}`, refs);
+    expect(byOwner).toMatchObject({ status: 'ok', llm: { dados: { receitas_formatado: 'R$ 2.600,00' } } });
+    // Inquilino: só o que é do contrato dele, nunca as despesas soltas.
+    const byTenant = await runner('a').run('resumo_financeiro', `{${year},"situacao":"REALIZADO","inquilino_ref":"${tenant}"}`, refs);
+    expect(byTenant).toMatchObject({ status: 'ok', llm: { dados: { receitas_formatado: 'R$ 2.600,00', despesas_formatado: 'R$ 0,00' } } });
+    const compared = await runner('a').run('comparar_periodos', `{"a_de":"${iso(days(-500))}","a_ate":"${iso(days(-201))}","b_de":"${iso(days(-200))}","b_ate":"${iso(days(0))}","inquilino_ref":"${tenant}"}`, refs);
+    expect(compared.llm).toMatchObject({ dados: { comparacao: expect.arrayContaining([expect.objectContaining({ item: 'Receitas' })]) } });
+    for (const outcome of [byOwner, byTenant, compared]) expect(JSON.stringify(outcome.llm)).not.toMatch(/Maria|Joao|9\.777|23\.400/);
+  }));
+
+  it('agrupa por imóvel, aceita período longo sem média e devolve os nomes quando a categoria não existe', () => asReader(async () => {
+    const grouped = await runner('a').run('resumo_financeiro', `{"de":"2010-01-01","ate":"${iso(days(100))}","agrupar_por":"imovel"}`, new RefRegistry());
+    expect(grouped.status).toBe('ok');
+    expect(grouped.llm).not.toHaveProperty('dados.media_mensal_despesas_formatado');
+    expect(JSON.stringify(grouped.llm)).not.toMatch(/Ramos|Sobrado|Jardim/);
+    const unknown = await runner('a').run('resumo_financeiro', `{${year},"categoria":"luz"}`, new RefRegistry());
+    expect(unknown).toMatchObject({ status: 'empty', llm: { detalhe: expect.stringContaining('Manutenção de imóveis') } });
+  }));
+
+  it('centro e imóvel que não existem respondem vazio, sem somar tudo', () => asReader(async () => {
+    const outcome = await runner('a').run('resumo_financeiro', `{${year},"centro":"Rua Inexistente, 999"}`, new RefRegistry());
+    expect(outcome).toMatchObject({ status: 'empty', llm: { vazio: true } });
+  }));
+});

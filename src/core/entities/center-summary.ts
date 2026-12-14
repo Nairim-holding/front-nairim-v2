@@ -2,7 +2,7 @@ export interface CenterSummaryRow { id: string | null; name: string; centerIds: 
 interface SummaryCenter { id: string; name: string; company_id?: string; type?: string }
 interface SummaryProperty { id: string; title: string; company_id: string; center_id: string | null; debit_center_id: string | null }
 
-const centerBaseName = (name: string) => name.replace(/\s*\((CR|DB)\)\s*$/i, '').trim();
+export const centerBaseName =(name: string) => name.replace(/\s*\((CR|DB)\)\s*$/i, '').trim();
 
 /** Pair the property's credit/debit centers; named legacy pairs are a fallback. */
 function centerGroups(centers: SummaryCenter[], properties: SummaryProperty[]) {

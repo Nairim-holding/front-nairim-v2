@@ -12,8 +12,9 @@ import { PrismaFinancialReportsRepository } from '@/infra/repositories/prisma-fi
 import { parseLocalDate } from '@/shared/utils/date-utils';
 import {
   assertPeriod, dateArg, defineTool, enumOf, found, matchCategories, MAX_SCAN_ROWS, nothingFound,
-  nullable, parameters, STRING, ToolLimitError,
+  nullable, parameters, STRING, ToolLimitError, unknownCategory,
 } from './shared';
+import { allOf, resolveScope, SCOPE_PARAMETERS, scopeSchema } from './transaction-scope';
 
 const MAX_GROUPS = 15;
 const TYPE_LABEL = { INCOME: 'Receitas', EXPENSE: 'Despesas' } as const;
@@ -46,7 +47,7 @@ function describe(from: number, to: number) {
 
 export const comparePeriodsTool = defineTool({
   name: 'comparar_periodos',
-  description: 'Compara receitas, despesas e resultado de DOIS períodos (ex.: este mês contra o mês passado, este ano contra o ano passado, outubro contra novembro), com a diferença e a variação em % já calculadas. Use para "compare", "cresceu ou caiu", "em relação ao mês passado". O período A é a base (o anterior) e o B é o comparado (o mais recente). Cada período tem no máximo 24 meses.',
+  description: 'Compara receitas, despesas e resultado de DOIS períodos (ex.: este mês contra o mês passado, este ano contra o ano passado, outubro contra novembro), com a diferença e a variação em % já calculadas. Use para "compare", "cresceu ou caiu", "em relação ao mês passado", "gastei mais este ano ou no ano passado" (também de um imóvel, centro, proprietário ou inquilino). O período A é a base (o anterior) e o B é o comparado (o mais recente). Cada período tem no máximo 24 meses.',
   parameters: parameters({
     a_de: { type: 'string', description: 'Período A (base): início, AAAA-MM-DD' },
     a_ate: { type: 'string', description: 'Período A (base): fim, AAAA-MM-DD' },
@@ -56,6 +57,7 @@ export const comparePeriodsTool = defineTool({
     situacao: nullable(enumOf('REALIZADO', 'PREVISTO', 'TODOS'), 'null = TODOS'),
     detalhar_por_categoria: nullable({ type: 'boolean' }, 'true = mostra também o que mais mudou em cada categoria'),
     categoria: nullable(STRING, 'Só esta categoria ou subcategoria, ex.: aluguel'),
+    ...SCOPE_PARAMETERS,
   }),
   schema: z.object({
     a_de: dateArg,
@@ -66,23 +68,27 @@ export const comparePeriodsTool = defineTool({
     situacao: z.enum(['REALIZADO', 'PREVISTO', 'TODOS']).nullish(),
     detalhar_por_categoria: z.boolean().nullish(),
     categoria: z.string().trim().min(2).max(60).nullish(),
+    ...scopeSchema,
   }).strict(),
   resources: ['financial-reports'],
   progress: 'Comparando os períodos',
-  async execute(args, { db, companyId }) {
+  async execute(args, context) {
+    const { db, companyId } = context;
     assertPeriod(args.a_de, args.a_ate);
     assertPeriod(args.b_de, args.b_ate);
     const types: Type[] = args.tipo === 'RECEITA' ? ['INCOME'] : args.tipo === 'DESPESA' ? ['EXPENSE'] : ['INCOME', 'EXPENSE'];
     const status = args.situacao === 'REALIZADO' ? 'COMPLETED' : args.situacao === 'PREVISTO' ? 'PENDING' : undefined;
     const match = args.categoria ? await matchCategories(db, companyId, args.categoria) : null;
+    const scope = await resolveScope(args, context);
     const periodA = periodLabel(args.a_de, args.a_ate);
     const periodB = periodLabel(args.b_de, args.b_ate);
     const source = {
       module: 'Relatórios financeiros',
-      label: `Comparação entre ${periodA} e ${periodB} (data efetiva, ${status === 'COMPLETED' ? 'realizados' : status === 'PENDING' ? 'previstos' : 'realizados e previstos'})`,
+      label: `Comparação entre ${periodA} e ${periodB} (data efetiva, ${status === 'COMPLETED' ? 'realizados' : status === 'PENDING' ? 'previstos' : 'realizados e previstos'})${scope ? ` · ${scope.label}` : ''}`,
       href: '/dashboard/relatorios',
     };
-    if (args.categoria && !match) return nothingFound(source, 'Não há categoria nem subcategoria com o nome informado.');
+    if (args.categoria && !match) return nothingFound(source, await unknownCategory(db, companyId));
+    if (scope && 'missing' in scope) return nothingFound(source, scope.missing);
 
     for (const [from, to] of [[args.a_de, args.a_ate], [args.b_de, args.b_ate]]) {
       const size = await db.transaction.count({
@@ -93,7 +99,7 @@ export const comparePeriodsTool = defineTool({
 
     const reports = new PrismaFinancialReportsRepository(db, companyId);
     const load = (from: string, to: string) => Promise.all(types.map((type) => reports.getGrouped(
-      { startDate: from, endDate: to, regime: 'caixa', status, type, filters: match ? { [match.field]: match.ids } : {} },
+      { startDate: from, endDate: to, regime: 'caixa', status, type, scope: allOf(match?.where, scope?.where) },
       'category',
     )));
     const [resultsA, resultsB] = await Promise.all([load(args.a_de, args.a_ate), load(args.b_de, args.b_ate)]);
@@ -147,6 +153,7 @@ export const comparePeriodsTool = defineTool({
         periodo_a_base: periodA,
         periodo_b_comparado: periodB,
         ...(match ? { categorias_consideradas: match.names } : {}),
+        ...scope?.data,
         comparacao: lines.map((line) => ({
           item: line.name,
           periodo_a_formatado: formatBRL(line.from / 100),
