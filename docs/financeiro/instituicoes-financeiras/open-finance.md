@@ -10,4 +10,6 @@
 
 - Quem pode editar `financial-institutions` pode conectar, vincular e desconectar a conta. Quem pode ver `financial-transactions` pode consultar o extrato.
 - `OpenFinanceConnection.company_id` é único. O banco guarda o vínculo e a auditoria guarda alterações do vínculo. O extrato exibe data, descrição e valor a partir da API.
+- No perfil PJ o fluxo pede o CPF de quem representa a empresa e o CNPJ. Se abrir o login de pessoa física do banco, confira o perfil mostrado na tela.
+- O perfil PF ou PJ pode ser trocado enquanto não há autorização na Pluggy. Depois disso é preciso desconectar.
 - **Desconectar** encerra a conexão na Pluggy e libera a empresa para vincular outra conta. Desconecte antes de encerrar a integração ou substituir as credenciais da aplicação Pluggy.

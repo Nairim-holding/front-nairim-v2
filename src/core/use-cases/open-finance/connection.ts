@@ -59,13 +59,20 @@ export class OpenFinanceUseCases {
   }
 
   async start(companyId: string, profile: OpenFinanceProfile) {
-    const existing = await this.repository.find(companyId);
-    if (existing && existing.profile !== profile) {
+    let existing = await this.repository.find(companyId);
+    if (existing?.item_id && existing.profile !== profile) {
       throw new ConflictError('Desconecte a autorização atual para trocar entre PF e PJ.');
     }
 
     const connectorIds = await this.provider.getConnectorIds(profile);
     if (connectorIds.length === 0) throw new ValidationError('Nenhum banco com extrato via Open Finance está disponível para este perfil.');
+    // Rascunho sem autorização no provedor pode ser refeito com o outro perfil.
+    if (existing && existing.profile !== profile) {
+      if (!(await this.repository.remove(existing))) {
+        throw new ConflictError('A conexão mudou durante a operação. Tente novamente.');
+      }
+      existing = null;
+    }
     const connection = existing ?? await this.repository.create(companyId, profile);
     if (connection.item_id) {
       const item = await this.provider.getItem(connection.item_id);

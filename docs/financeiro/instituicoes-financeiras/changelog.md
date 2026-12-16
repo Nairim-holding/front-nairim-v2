@@ -2,6 +2,14 @@
 
 Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 
+### 2026-12-16 — Troca de PF para PJ no Open Finance
+
+**Arquivos** `src/core/use-cases/open-finance/connection.ts` e `src/components/domain/financial/OpenFinance/OpenFinanceConnectionDialog.tsx`.
+
+**Razão** Uma tentativa abandonada em PF escondia o seletor e mantinha a empresa em PF, sem mostrar o perfil.
+
+**Impacto** Enquanto não há autorização na Pluggy, o perfil pode ser trocado na própria tela. Depois disso a tela mostra o perfil e orienta a desconectar.
+
 ### 2026-11-30 — Conexão Open Finance
 
 **Arquivos** `src/server/actions/open-finance.ts`, `src/infra/open-finance/pluggy.ts`, `src/components/domain/financial/OpenFinance/` e a migration `20261130000000_open_finance_connection`.
