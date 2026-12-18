@@ -874,6 +874,21 @@ describe('POST /api/ai/chat', () => {
     expect(await prisma.aiMessage.count({ where: { user_id: 'user-a' } })).toBe(0);
     expect(await prisma.aiEntityRef.count({ where: { company_id: 'a' } })).toBe(0);
   });
+
+  it('aplica o modelo escolhido no servidor em todas as chamadas do chat', async () => {
+    await prisma.aiSettings.updateMany({ where: { company_id: 'a' }, data: { daily_messages_per_user: 40 } });
+    const profile = await prisma.aiModelProfile.create({
+      data: { company_id: 'a', model: 'deepseek-v4-pro', label: 'Análise' },
+    });
+    const { chooseAiModelAction } = await import('@/server/actions/ai-models');
+    expect(await chooseAiModelAction(profile.id)).toMatchObject({ ok: true });
+    expect((await ask('Quais contratos vencem?', 'modelo-pessoal-0001')).status).toBe(200);
+    expect(sent.map(body => JSON.parse(body).model)).toEqual(['deepseek-v4-pro', 'deepseek-v4-pro']);
+    expect(await chooseAiModelAction('env')).toMatchObject({ ok: true });
+    sent.length = 0;
+    expect((await ask('Quais contratos vencem?', 'modelo-pessoal-0002')).status).toBe(200);
+    expect(sent.map(body => JSON.parse(body).model)).toEqual(['deepseek-flash', 'deepseek-flash']);
+  });
 });
 
 // Fica no fim: cria imóveis que mudariam os totais dos testes acima.

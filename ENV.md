@@ -31,12 +31,13 @@ Referência das variáveis usadas pelo `front-nairim-v2`. O modelo sem segredos 
 
 ## Assistente de IA (opcional)
 
-O botão do assistente só aparece com `AI_CHAT_ENABLED=true` **e** `DEEPSEEK_API_KEY`, `AI_DATABASE_URL` e `AI_CACHE_KEY_SECRET` preenchidas; faltando uma, o servidor registra um aviso com o nome dela e o resto do sistema funciona normalmente. Todas são lidas só no servidor — nunca use o prefixo `NEXT_PUBLIC_` nem passe como build-arg do Docker.
+O botão do assistente exige `AI_CHAT_ENABLED=true`, `AI_DATABASE_URL`, `AI_CACHE_KEY_SECRET` e uma chave da DeepSeek no ambiente ou cadastrada na empresa. Todas são lidas só no servidor. Nunca use o prefixo `NEXT_PUBLIC_` nem passe segredos como build-arg do Docker.
 
 | Variável | Padrão | Para quê |
 | --- | --- | --- |
 | `AI_CHAT_ENABLED` | `false` | Liga o recurso no ambiente. Cada empresa ainda precisa aceitar os termos. |
-| `DEEPSEEK_API_KEY` | — | Chave da API. Use uma por ambiente, para separar consumo e revogar sem afetar os outros. |
+| `DEEPSEEK_API_KEY` | — | Chave padrão da API. Pode ser reutilizada pelos modelos cadastrados em Configurações. |
+| `AI_KEYS_ENCRYPTION_KEY` | — | Chave mestra exclusiva por ambiente para as credenciais cadastradas na tela. Gere 32 bytes aleatórios em hexadecimal com `openssl rand -hex 32`. Guarde fora do banco e mantenha o mesmo valor nas réplicas e reinícios. A perda ou troca sem recifrar os dados exige recadastrar as chaves. |
 | `AI_DATABASE_URL` | — | Conexão com o usuário somente leitura criado por `scripts/ai-readonly-role.sql`. |
 | `AI_CACHE_KEY_SECRET` | — | Segredo do HMAC enviado ao provedor para isolar o cache por empresa. |
 | `DEEPSEEK_MODEL` | `deepseek-flash` | Modelo. Os nomes mudam: confira o changelog do provedor. |

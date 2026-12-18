@@ -1,5 +1,12 @@
 # Histórico
 
+### 2026-12-18 — Escolha pessoal de modelo
+**Arquivos** `src/infra/factories/ai-model-factory.ts`, `src/infra/ai/model-keys.ts`, `src/infra/ai/deepseek-account.ts`, `src/app/api/ai/chat/route.ts`, `src/infra/ai/open-finance-advisor.ts`.
+
+**Razão** Usar o modelo escolhido em Configurações.
+
+**Impacto** Chat, busca e extrato usam a credencial da preferência atual. Termos, permissões e cotas da empresa continuam valendo. Veja [operação](operacao.md).
+
 ### 2026-12-14 — Gastos e receitas de um imóvel
 **Arquivos:** `src/infra/ai/tools/transaction-scope.ts` (novo), `financial.ts`, `shared.ts`, `property-data.ts`, `repairs.ts`, `compare.ts`, `system-prompt.ts`, repositório de relatórios, testes.
 **Razão:** um cliente perguntou quanto gastou com manutenção no imóvel de um endereço. As consultas financeiras não filtravam por imóvel nem por centro, e a resposta vinha do cadastro de Reparos.

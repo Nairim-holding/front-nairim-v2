@@ -34,6 +34,8 @@ export const MODEL_LABELS: Record<string, string> = {
   IptuAuditSettings: 'Configuração da auditoria do IPTU',
   RoiSettings: 'Configuração do ROI por imóvel',
   AiSettings: 'Configuração do assistente de IA',
+  AiModelProfile: 'Modelo do assistente de IA',
+  AiModelPreference: 'Escolha pessoal de modelo de IA',
   Address: 'Endereço',
   AgencyAddress: 'Endereço da imobiliária',
   OwnerAddress: 'Endereço do proprietário',

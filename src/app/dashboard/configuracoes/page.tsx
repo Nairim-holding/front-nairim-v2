@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { Download, DatabaseBackup, Loader2, ShieldAlert, Upload, AlertTriangle, History } from 'lucide-react';
 import LogsSettings from './LogsSettings';
+import AiModelSettings from '@/app/dashboard/configuracoes/AiModelSettings';
 import DataDeletionSettings from './DataDeletionSettings';
 import Section from '@/components/layout/PageSection';
 import { useAuth } from '@/contexts/AuthContext';
@@ -166,7 +167,7 @@ export default function ConfiguracoesPage() {
   return (
     <Section title="Configurações">
       <div className="w-full min-w-0 space-y-6">
-        <div className="mb-2"><p className="text-sm text-content-secondary">Gerencie os dados da empresa, as cópias de segurança e o histórico de atividades.</p></div>
+        <div className="mb-2"><p className="text-sm text-content-secondary">Gerencie os dados da empresa, as cópias de segurança, o histórico de atividades e o assistente de IA.</p></div>
         <div className="grid min-w-0 gap-6 lg:grid-cols-2">
         {/* Backup */}
         <div className="bg-surface border border-ui-border rounded-2xl p-6 shadow-sm">
@@ -322,6 +323,7 @@ export default function ConfiguracoesPage() {
         </div>
         <DataDeletionSettings />
         {isAdmin && <LogsSettings />}
+        {user && <AiModelSettings key={user.company_id + ':' + user.id} />}
         {/* Modal de confirmação */}
         {showRestoreConfirm && (
           <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>

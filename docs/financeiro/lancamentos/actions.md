@@ -30,3 +30,6 @@ Retornam `ActionResult<T>` (`{ ok: true, data } | { ok: false, error, status }`)
 | `listHolidaysAction(raw: Record<string, unknown>)` | HolidayItem[] | financial-transactions:view | listHolidaysSchema |  |
 | `createHolidayAction(raw: Record<string, unknown>)` | HolidayItem | financial-transactions:edit | createHolidaySchema |  |
 | `deleteHolidayAction(id: string)` | null | financial-transactions:edit | — |  |
+| `getOpenFinanceStatementAction(input)` | extrato com vínculos | financial-transactions:view | periodSchema | Cruza movimentos com lançamentos da empresa. |
+| `reviewOpenFinanceMovementAction(input)` | candidatos e classificação | financial-transactions:view, financial-institutions:view | reference | Sugere campos com histórico e IA opcional. |
+| `confirmOpenFinanceMovementAction(input, choice)` | id, description | mesmas permissões e financial-transactions:edit para vincular ou create para cadastrar | reference, decision | Confere novamente o movimento e grava o vínculo. |

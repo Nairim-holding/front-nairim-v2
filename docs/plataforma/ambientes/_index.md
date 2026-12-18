@@ -41,6 +41,9 @@ Passo a passo em [seed-teste2.md](seed-teste2.md) (script `scripts/seed-test2.mj
 - Migration nova de tabela de negócio inclui trigger de auditoria (padrão em `20261013010000_property_roi`).
 
 ## Histórico
+### 2026-12-18 — Credenciais de IA
+O [ENV.md](../../../ENV.md) documenta `AI_KEYS_ENCRYPTION_KEY` para armazenar chaves adicionais da DeepSeek em Configurações.
+
 ### 2026-11-15 — Regressões de interface locais
 Os cenários de interface com Playwright passaram a ser executados localmente. O workflow reutilizável continua executando a checagem de tipos, os testes Node e o build.
 

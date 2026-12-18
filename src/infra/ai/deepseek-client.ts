@@ -5,7 +5,7 @@
  * retry automático depois de tokens já enviados cobraria duas vezes). Nunca
  * registra cabeçalhos nem o corpo da requisição.
  *
- * Camada: infra. A chave só chega aqui, vinda de `env` (servidor).
+ * Camada: infra. A credencial do modelo é resolvida no servidor.
  */
 import 'server-only';
 import {
@@ -100,6 +100,7 @@ export class DeepSeekClient implements LlmClient {
     try {
       const response = await fetch(`${this.config.baseUrl}/chat/completions`, {
         method: 'POST',
+        redirect: 'error',
         headers: { Authorization: `Bearer ${this.config.apiKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model: this.config.model,

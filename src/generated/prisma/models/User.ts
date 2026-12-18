@@ -332,6 +332,7 @@ export type UserWhereInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderListRelationFilter
   lease_notifications?: Prisma.LeaseNotificationListRelationFilter
   ai_conversations?: Prisma.AiConversationListRelationFilter
+  ai_model_preferences?: Prisma.AiModelPreferenceListRelationFilter
   creator?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   updater?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   created_users?: Prisma.UserListRelationFilter
@@ -374,6 +375,7 @@ export type UserOrderByWithRelationInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderOrderByRelationAggregateInput
   lease_notifications?: Prisma.LeaseNotificationOrderByRelationAggregateInput
   ai_conversations?: Prisma.AiConversationOrderByRelationAggregateInput
+  ai_model_preferences?: Prisma.AiModelPreferenceOrderByRelationAggregateInput
   creator?: Prisma.UserOrderByWithRelationInput
   updater?: Prisma.UserOrderByWithRelationInput
   created_users?: Prisma.UserOrderByRelationAggregateInput
@@ -420,6 +422,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderListRelationFilter
   lease_notifications?: Prisma.LeaseNotificationListRelationFilter
   ai_conversations?: Prisma.AiConversationListRelationFilter
+  ai_model_preferences?: Prisma.AiModelPreferenceListRelationFilter
   creator?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   updater?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   created_users?: Prisma.UserListRelationFilter
@@ -516,6 +519,7 @@ export type UserCreateInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceCreateNestedManyWithoutUserInput
   creator?: Prisma.UserCreateNestedOneWithoutCreated_usersInput
   updater?: Prisma.UserCreateNestedOneWithoutUpdated_usersInput
   created_users?: Prisma.UserCreateNestedManyWithoutCreatorInput
@@ -556,6 +560,7 @@ export type UserUncheckedCreateInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedCreateNestedManyWithoutUserInput
   created_users?: Prisma.UserUncheckedCreateNestedManyWithoutCreatorInput
   updated_users?: Prisma.UserUncheckedCreateNestedManyWithoutUpdaterInput
   created_user_groups?: Prisma.UserGroupUncheckedCreateNestedManyWithoutCreatorInput
@@ -592,6 +597,7 @@ export type UserUpdateInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUpdateManyWithoutUserNestedInput
   creator?: Prisma.UserUpdateOneWithoutCreated_usersNestedInput
   updater?: Prisma.UserUpdateOneWithoutUpdated_usersNestedInput
   created_users?: Prisma.UserUpdateManyWithoutCreatorNestedInput
@@ -632,6 +638,7 @@ export type UserUncheckedUpdateInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedUpdateManyWithoutUserNestedInput
   created_users?: Prisma.UserUncheckedUpdateManyWithoutCreatorNestedInput
   updated_users?: Prisma.UserUncheckedUpdateManyWithoutUpdaterNestedInput
   created_user_groups?: Prisma.UserGroupUncheckedUpdateManyWithoutCreatorNestedInput
@@ -1164,6 +1171,20 @@ export type UserUpdateOneRequiredWithoutLease_expiry_remindersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutLease_expiry_remindersInput, Prisma.UserUpdateWithoutLease_expiry_remindersInput>, Prisma.UserUncheckedUpdateWithoutLease_expiry_remindersInput>
 }
 
+export type UserCreateNestedOneWithoutAi_model_preferencesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAi_model_preferencesInput, Prisma.UserUncheckedCreateWithoutAi_model_preferencesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAi_model_preferencesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAi_model_preferencesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAi_model_preferencesInput, Prisma.UserUncheckedCreateWithoutAi_model_preferencesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAi_model_preferencesInput
+  upsert?: Prisma.UserUpsertWithoutAi_model_preferencesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAi_model_preferencesInput, Prisma.UserUpdateWithoutAi_model_preferencesInput>, Prisma.UserUncheckedUpdateWithoutAi_model_preferencesInput>
+}
+
 export type UserCreateNestedOneWithoutAi_conversationsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutAi_conversationsInput, Prisma.UserUncheckedCreateWithoutAi_conversationsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutAi_conversationsInput
@@ -1207,6 +1228,7 @@ export type UserCreateWithoutCompanyInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceCreateNestedManyWithoutUserInput
   creator?: Prisma.UserCreateNestedOneWithoutCreated_usersInput
   updater?: Prisma.UserCreateNestedOneWithoutUpdated_usersInput
   created_users?: Prisma.UserCreateNestedManyWithoutCreatorInput
@@ -1246,6 +1268,7 @@ export type UserUncheckedCreateWithoutCompanyInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedCreateNestedManyWithoutUserInput
   created_users?: Prisma.UserUncheckedCreateNestedManyWithoutCreatorInput
   updated_users?: Prisma.UserUncheckedCreateNestedManyWithoutUpdaterInput
   created_user_groups?: Prisma.UserGroupUncheckedCreateNestedManyWithoutCreatorInput
@@ -1337,6 +1360,7 @@ export type UserCreateWithoutCreated_usersInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceCreateNestedManyWithoutUserInput
   creator?: Prisma.UserCreateNestedOneWithoutCreated_usersInput
   updater?: Prisma.UserCreateNestedOneWithoutUpdated_usersInput
   updated_users?: Prisma.UserCreateNestedManyWithoutUpdaterInput
@@ -1376,6 +1400,7 @@ export type UserUncheckedCreateWithoutCreated_usersInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedCreateNestedManyWithoutUserInput
   updated_users?: Prisma.UserUncheckedCreateNestedManyWithoutUpdaterInput
   created_user_groups?: Prisma.UserGroupUncheckedCreateNestedManyWithoutCreatorInput
   updated_user_groups?: Prisma.UserGroupUncheckedCreateNestedManyWithoutUpdaterInput
@@ -1416,6 +1441,7 @@ export type UserCreateWithoutUpdated_usersInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceCreateNestedManyWithoutUserInput
   creator?: Prisma.UserCreateNestedOneWithoutCreated_usersInput
   updater?: Prisma.UserCreateNestedOneWithoutUpdated_usersInput
   created_users?: Prisma.UserCreateNestedManyWithoutCreatorInput
@@ -1455,6 +1481,7 @@ export type UserUncheckedCreateWithoutUpdated_usersInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedCreateNestedManyWithoutUserInput
   created_users?: Prisma.UserUncheckedCreateNestedManyWithoutCreatorInput
   created_user_groups?: Prisma.UserGroupUncheckedCreateNestedManyWithoutCreatorInput
   updated_user_groups?: Prisma.UserGroupUncheckedCreateNestedManyWithoutUpdaterInput
@@ -1495,6 +1522,7 @@ export type UserCreateWithoutCreatorInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceCreateNestedManyWithoutUserInput
   updater?: Prisma.UserCreateNestedOneWithoutUpdated_usersInput
   created_users?: Prisma.UserCreateNestedManyWithoutCreatorInput
   updated_users?: Prisma.UserCreateNestedManyWithoutUpdaterInput
@@ -1533,6 +1561,7 @@ export type UserUncheckedCreateWithoutCreatorInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedCreateNestedManyWithoutUserInput
   created_users?: Prisma.UserUncheckedCreateNestedManyWithoutCreatorInput
   updated_users?: Prisma.UserUncheckedCreateNestedManyWithoutUpdaterInput
   created_user_groups?: Prisma.UserGroupUncheckedCreateNestedManyWithoutCreatorInput
@@ -1579,6 +1608,7 @@ export type UserCreateWithoutUpdaterInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceCreateNestedManyWithoutUserInput
   creator?: Prisma.UserCreateNestedOneWithoutCreated_usersInput
   created_users?: Prisma.UserCreateNestedManyWithoutCreatorInput
   updated_users?: Prisma.UserCreateNestedManyWithoutUpdaterInput
@@ -1617,6 +1647,7 @@ export type UserUncheckedCreateWithoutUpdaterInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedCreateNestedManyWithoutUserInput
   created_users?: Prisma.UserUncheckedCreateNestedManyWithoutCreatorInput
   updated_users?: Prisma.UserUncheckedCreateNestedManyWithoutUpdaterInput
   created_user_groups?: Prisma.UserGroupUncheckedCreateNestedManyWithoutCreatorInput
@@ -1674,6 +1705,7 @@ export type UserUpdateWithoutCreated_usersInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUpdateManyWithoutUserNestedInput
   creator?: Prisma.UserUpdateOneWithoutCreated_usersNestedInput
   updater?: Prisma.UserUpdateOneWithoutUpdated_usersNestedInput
   updated_users?: Prisma.UserUpdateManyWithoutUpdaterNestedInput
@@ -1713,6 +1745,7 @@ export type UserUncheckedUpdateWithoutCreated_usersInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedUpdateManyWithoutUserNestedInput
   updated_users?: Prisma.UserUncheckedUpdateManyWithoutUpdaterNestedInput
   created_user_groups?: Prisma.UserGroupUncheckedUpdateManyWithoutCreatorNestedInput
   updated_user_groups?: Prisma.UserGroupUncheckedUpdateManyWithoutUpdaterNestedInput
@@ -1759,6 +1792,7 @@ export type UserUpdateWithoutUpdated_usersInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUpdateManyWithoutUserNestedInput
   creator?: Prisma.UserUpdateOneWithoutCreated_usersNestedInput
   updater?: Prisma.UserUpdateOneWithoutUpdated_usersNestedInput
   created_users?: Prisma.UserUpdateManyWithoutCreatorNestedInput
@@ -1798,6 +1832,7 @@ export type UserUncheckedUpdateWithoutUpdated_usersInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedUpdateManyWithoutUserNestedInput
   created_users?: Prisma.UserUncheckedUpdateManyWithoutCreatorNestedInput
   created_user_groups?: Prisma.UserGroupUncheckedUpdateManyWithoutCreatorNestedInput
   updated_user_groups?: Prisma.UserGroupUncheckedUpdateManyWithoutUpdaterNestedInput
@@ -1864,6 +1899,7 @@ export type UserCreateWithoutAccess_schedulesInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceCreateNestedManyWithoutUserInput
   creator?: Prisma.UserCreateNestedOneWithoutCreated_usersInput
   updater?: Prisma.UserCreateNestedOneWithoutUpdated_usersInput
   created_users?: Prisma.UserCreateNestedManyWithoutCreatorInput
@@ -1903,6 +1939,7 @@ export type UserUncheckedCreateWithoutAccess_schedulesInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedCreateNestedManyWithoutUserInput
   created_users?: Prisma.UserUncheckedCreateNestedManyWithoutCreatorInput
   updated_users?: Prisma.UserUncheckedCreateNestedManyWithoutUpdaterInput
   created_user_groups?: Prisma.UserGroupUncheckedCreateNestedManyWithoutCreatorInput
@@ -1954,6 +1991,7 @@ export type UserUpdateWithoutAccess_schedulesInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUpdateManyWithoutUserNestedInput
   creator?: Prisma.UserUpdateOneWithoutCreated_usersNestedInput
   updater?: Prisma.UserUpdateOneWithoutUpdated_usersNestedInput
   created_users?: Prisma.UserUpdateManyWithoutCreatorNestedInput
@@ -1993,6 +2031,7 @@ export type UserUncheckedUpdateWithoutAccess_schedulesInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedUpdateManyWithoutUserNestedInput
   created_users?: Prisma.UserUncheckedUpdateManyWithoutCreatorNestedInput
   updated_users?: Prisma.UserUncheckedUpdateManyWithoutUpdaterNestedInput
   created_user_groups?: Prisma.UserGroupUncheckedUpdateManyWithoutCreatorNestedInput
@@ -2029,6 +2068,7 @@ export type UserCreateWithoutCreated_user_groupsInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceCreateNestedManyWithoutUserInput
   creator?: Prisma.UserCreateNestedOneWithoutCreated_usersInput
   updater?: Prisma.UserCreateNestedOneWithoutUpdated_usersInput
   created_users?: Prisma.UserCreateNestedManyWithoutCreatorInput
@@ -2068,6 +2108,7 @@ export type UserUncheckedCreateWithoutCreated_user_groupsInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedCreateNestedManyWithoutUserInput
   created_users?: Prisma.UserUncheckedCreateNestedManyWithoutCreatorInput
   updated_users?: Prisma.UserUncheckedCreateNestedManyWithoutUpdaterInput
   updated_user_groups?: Prisma.UserGroupUncheckedCreateNestedManyWithoutUpdaterInput
@@ -2108,6 +2149,7 @@ export type UserCreateWithoutUpdated_user_groupsInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceCreateNestedManyWithoutUserInput
   creator?: Prisma.UserCreateNestedOneWithoutCreated_usersInput
   updater?: Prisma.UserCreateNestedOneWithoutUpdated_usersInput
   created_users?: Prisma.UserCreateNestedManyWithoutCreatorInput
@@ -2147,6 +2189,7 @@ export type UserUncheckedCreateWithoutUpdated_user_groupsInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedCreateNestedManyWithoutUserInput
   created_users?: Prisma.UserUncheckedCreateNestedManyWithoutCreatorInput
   updated_users?: Prisma.UserUncheckedCreateNestedManyWithoutUpdaterInput
   created_user_groups?: Prisma.UserGroupUncheckedCreateNestedManyWithoutCreatorInput
@@ -2186,6 +2229,7 @@ export type UserCreateWithoutGroupInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceCreateNestedManyWithoutUserInput
   creator?: Prisma.UserCreateNestedOneWithoutCreated_usersInput
   updater?: Prisma.UserCreateNestedOneWithoutUpdated_usersInput
   created_users?: Prisma.UserCreateNestedManyWithoutCreatorInput
@@ -2225,6 +2269,7 @@ export type UserUncheckedCreateWithoutGroupInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedCreateNestedManyWithoutUserInput
   created_users?: Prisma.UserUncheckedCreateNestedManyWithoutCreatorInput
   updated_users?: Prisma.UserUncheckedCreateNestedManyWithoutUpdaterInput
   created_user_groups?: Prisma.UserGroupUncheckedCreateNestedManyWithoutCreatorInput
@@ -2282,6 +2327,7 @@ export type UserUpdateWithoutCreated_user_groupsInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUpdateManyWithoutUserNestedInput
   creator?: Prisma.UserUpdateOneWithoutCreated_usersNestedInput
   updater?: Prisma.UserUpdateOneWithoutUpdated_usersNestedInput
   created_users?: Prisma.UserUpdateManyWithoutCreatorNestedInput
@@ -2321,6 +2367,7 @@ export type UserUncheckedUpdateWithoutCreated_user_groupsInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedUpdateManyWithoutUserNestedInput
   created_users?: Prisma.UserUncheckedUpdateManyWithoutCreatorNestedInput
   updated_users?: Prisma.UserUncheckedUpdateManyWithoutUpdaterNestedInput
   updated_user_groups?: Prisma.UserGroupUncheckedUpdateManyWithoutUpdaterNestedInput
@@ -2367,6 +2414,7 @@ export type UserUpdateWithoutUpdated_user_groupsInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUpdateManyWithoutUserNestedInput
   creator?: Prisma.UserUpdateOneWithoutCreated_usersNestedInput
   updater?: Prisma.UserUpdateOneWithoutUpdated_usersNestedInput
   created_users?: Prisma.UserUpdateManyWithoutCreatorNestedInput
@@ -2406,6 +2454,7 @@ export type UserUncheckedUpdateWithoutUpdated_user_groupsInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedUpdateManyWithoutUserNestedInput
   created_users?: Prisma.UserUncheckedUpdateManyWithoutCreatorNestedInput
   updated_users?: Prisma.UserUncheckedUpdateManyWithoutUpdaterNestedInput
   created_user_groups?: Prisma.UserGroupUncheckedUpdateManyWithoutCreatorNestedInput
@@ -2456,6 +2505,7 @@ export type UserCreateWithoutColumnPreferencesInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceCreateNestedManyWithoutUserInput
   creator?: Prisma.UserCreateNestedOneWithoutCreated_usersInput
   updater?: Prisma.UserCreateNestedOneWithoutUpdated_usersInput
   created_users?: Prisma.UserCreateNestedManyWithoutCreatorInput
@@ -2495,6 +2545,7 @@ export type UserUncheckedCreateWithoutColumnPreferencesInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedCreateNestedManyWithoutUserInput
   created_users?: Prisma.UserUncheckedCreateNestedManyWithoutCreatorInput
   updated_users?: Prisma.UserUncheckedCreateNestedManyWithoutUpdaterInput
   created_user_groups?: Prisma.UserGroupUncheckedCreateNestedManyWithoutCreatorInput
@@ -2546,6 +2597,7 @@ export type UserUpdateWithoutColumnPreferencesInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUpdateManyWithoutUserNestedInput
   creator?: Prisma.UserUpdateOneWithoutCreated_usersNestedInput
   updater?: Prisma.UserUpdateOneWithoutUpdated_usersNestedInput
   created_users?: Prisma.UserUpdateManyWithoutCreatorNestedInput
@@ -2585,6 +2637,7 @@ export type UserUncheckedUpdateWithoutColumnPreferencesInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedUpdateManyWithoutUserNestedInput
   created_users?: Prisma.UserUncheckedUpdateManyWithoutCreatorNestedInput
   updated_users?: Prisma.UserUncheckedUpdateManyWithoutUpdaterNestedInput
   created_user_groups?: Prisma.UserGroupUncheckedUpdateManyWithoutCreatorNestedInput
@@ -2620,6 +2673,7 @@ export type UserCreateWithoutDashboardLayoutsInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceCreateNestedManyWithoutUserInput
   creator?: Prisma.UserCreateNestedOneWithoutCreated_usersInput
   updater?: Prisma.UserCreateNestedOneWithoutUpdated_usersInput
   created_users?: Prisma.UserCreateNestedManyWithoutCreatorInput
@@ -2659,6 +2713,7 @@ export type UserUncheckedCreateWithoutDashboardLayoutsInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedCreateNestedManyWithoutUserInput
   created_users?: Prisma.UserUncheckedCreateNestedManyWithoutCreatorInput
   updated_users?: Prisma.UserUncheckedCreateNestedManyWithoutUpdaterInput
   created_user_groups?: Prisma.UserGroupUncheckedCreateNestedManyWithoutCreatorInput
@@ -2710,6 +2765,7 @@ export type UserUpdateWithoutDashboardLayoutsInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUpdateManyWithoutUserNestedInput
   creator?: Prisma.UserUpdateOneWithoutCreated_usersNestedInput
   updater?: Prisma.UserUpdateOneWithoutUpdated_usersNestedInput
   created_users?: Prisma.UserUpdateManyWithoutCreatorNestedInput
@@ -2749,6 +2805,7 @@ export type UserUncheckedUpdateWithoutDashboardLayoutsInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedUpdateManyWithoutUserNestedInput
   created_users?: Prisma.UserUncheckedUpdateManyWithoutCreatorNestedInput
   updated_users?: Prisma.UserUncheckedUpdateManyWithoutUpdaterNestedInput
   created_user_groups?: Prisma.UserGroupUncheckedUpdateManyWithoutCreatorNestedInput
@@ -2784,6 +2841,7 @@ export type UserCreateWithoutDocumentsInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceCreateNestedManyWithoutUserInput
   creator?: Prisma.UserCreateNestedOneWithoutCreated_usersInput
   updater?: Prisma.UserCreateNestedOneWithoutUpdated_usersInput
   created_users?: Prisma.UserCreateNestedManyWithoutCreatorInput
@@ -2823,6 +2881,7 @@ export type UserUncheckedCreateWithoutDocumentsInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedCreateNestedManyWithoutUserInput
   created_users?: Prisma.UserUncheckedCreateNestedManyWithoutCreatorInput
   updated_users?: Prisma.UserUncheckedCreateNestedManyWithoutUpdaterInput
   created_user_groups?: Prisma.UserGroupUncheckedCreateNestedManyWithoutCreatorInput
@@ -2874,6 +2933,7 @@ export type UserUpdateWithoutDocumentsInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUpdateManyWithoutUserNestedInput
   creator?: Prisma.UserUpdateOneWithoutCreated_usersNestedInput
   updater?: Prisma.UserUpdateOneWithoutUpdated_usersNestedInput
   created_users?: Prisma.UserUpdateManyWithoutCreatorNestedInput
@@ -2913,6 +2973,7 @@ export type UserUncheckedUpdateWithoutDocumentsInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedUpdateManyWithoutUserNestedInput
   created_users?: Prisma.UserUncheckedUpdateManyWithoutCreatorNestedInput
   updated_users?: Prisma.UserUncheckedUpdateManyWithoutUpdaterNestedInput
   created_user_groups?: Prisma.UserGroupUncheckedUpdateManyWithoutCreatorNestedInput
@@ -2948,6 +3009,7 @@ export type UserCreateWithoutFavoritesInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceCreateNestedManyWithoutUserInput
   creator?: Prisma.UserCreateNestedOneWithoutCreated_usersInput
   updater?: Prisma.UserCreateNestedOneWithoutUpdated_usersInput
   created_users?: Prisma.UserCreateNestedManyWithoutCreatorInput
@@ -2987,6 +3049,7 @@ export type UserUncheckedCreateWithoutFavoritesInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedCreateNestedManyWithoutUserInput
   created_users?: Prisma.UserUncheckedCreateNestedManyWithoutCreatorInput
   updated_users?: Prisma.UserUncheckedCreateNestedManyWithoutUpdaterInput
   created_user_groups?: Prisma.UserGroupUncheckedCreateNestedManyWithoutCreatorInput
@@ -3038,6 +3101,7 @@ export type UserUpdateWithoutFavoritesInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUpdateManyWithoutUserNestedInput
   creator?: Prisma.UserUpdateOneWithoutCreated_usersNestedInput
   updater?: Prisma.UserUpdateOneWithoutUpdated_usersNestedInput
   created_users?: Prisma.UserUpdateManyWithoutCreatorNestedInput
@@ -3077,6 +3141,7 @@ export type UserUncheckedUpdateWithoutFavoritesInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedUpdateManyWithoutUserNestedInput
   created_users?: Prisma.UserUncheckedUpdateManyWithoutCreatorNestedInput
   updated_users?: Prisma.UserUncheckedUpdateManyWithoutUpdaterNestedInput
   created_user_groups?: Prisma.UserGroupUncheckedUpdateManyWithoutCreatorNestedInput
@@ -3112,6 +3177,7 @@ export type UserCreateWithoutLease_notificationsInput = {
   access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutUserInput
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderCreateNestedManyWithoutUserInput
   ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceCreateNestedManyWithoutUserInput
   creator?: Prisma.UserCreateNestedOneWithoutCreated_usersInput
   updater?: Prisma.UserCreateNestedOneWithoutUpdated_usersInput
   created_users?: Prisma.UserCreateNestedManyWithoutCreatorInput
@@ -3151,6 +3217,7 @@ export type UserUncheckedCreateWithoutLease_notificationsInput = {
   access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutUserInput
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedCreateNestedManyWithoutUserInput
   ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedCreateNestedManyWithoutUserInput
   created_users?: Prisma.UserUncheckedCreateNestedManyWithoutCreatorInput
   updated_users?: Prisma.UserUncheckedCreateNestedManyWithoutUpdaterInput
   created_user_groups?: Prisma.UserGroupUncheckedCreateNestedManyWithoutCreatorInput
@@ -3202,6 +3269,7 @@ export type UserUpdateWithoutLease_notificationsInput = {
   access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutUserNestedInput
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUpdateManyWithoutUserNestedInput
   ai_conversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUpdateManyWithoutUserNestedInput
   creator?: Prisma.UserUpdateOneWithoutCreated_usersNestedInput
   updater?: Prisma.UserUpdateOneWithoutUpdated_usersNestedInput
   created_users?: Prisma.UserUpdateManyWithoutCreatorNestedInput
@@ -3241,6 +3309,7 @@ export type UserUncheckedUpdateWithoutLease_notificationsInput = {
   access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutUserNestedInput
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedUpdateManyWithoutUserNestedInput
   ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedUpdateManyWithoutUserNestedInput
   created_users?: Prisma.UserUncheckedUpdateManyWithoutCreatorNestedInput
   updated_users?: Prisma.UserUncheckedUpdateManyWithoutUpdaterNestedInput
   created_user_groups?: Prisma.UserGroupUncheckedUpdateManyWithoutCreatorNestedInput
@@ -3276,6 +3345,7 @@ export type UserCreateWithoutLease_expiry_remindersInput = {
   access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceCreateNestedManyWithoutUserInput
   creator?: Prisma.UserCreateNestedOneWithoutCreated_usersInput
   updater?: Prisma.UserCreateNestedOneWithoutUpdated_usersInput
   created_users?: Prisma.UserCreateNestedManyWithoutCreatorInput
@@ -3315,6 +3385,7 @@ export type UserUncheckedCreateWithoutLease_expiry_remindersInput = {
   access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedCreateNestedManyWithoutSent_byInput
   ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedCreateNestedManyWithoutUserInput
   created_users?: Prisma.UserUncheckedCreateNestedManyWithoutCreatorInput
   updated_users?: Prisma.UserUncheckedCreateNestedManyWithoutUpdaterInput
   created_user_groups?: Prisma.UserGroupUncheckedCreateNestedManyWithoutCreatorInput
@@ -3366,6 +3437,7 @@ export type UserUpdateWithoutLease_expiry_remindersInput = {
   access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUpdateManyWithoutUserNestedInput
   creator?: Prisma.UserUpdateOneWithoutCreated_usersNestedInput
   updater?: Prisma.UserUpdateOneWithoutUpdated_usersNestedInput
   created_users?: Prisma.UserUpdateManyWithoutCreatorNestedInput
@@ -3405,6 +3477,175 @@ export type UserUncheckedUpdateWithoutLease_expiry_remindersInput = {
   access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedUpdateManyWithoutUserNestedInput
+  created_users?: Prisma.UserUncheckedUpdateManyWithoutCreatorNestedInput
+  updated_users?: Prisma.UserUncheckedUpdateManyWithoutUpdaterNestedInput
+  created_user_groups?: Prisma.UserGroupUncheckedUpdateManyWithoutCreatorNestedInput
+  updated_user_groups?: Prisma.UserGroupUncheckedUpdateManyWithoutUpdaterNestedInput
+}
+
+export type UserCreateWithoutAi_model_preferencesInput = {
+  id?: string
+  name: string
+  email: string
+  password: string
+  birth_date: Date | string
+  gender: $Enums.Gender
+  role?: $Enums.Role
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+  all_companies_access?: boolean
+  allowed_company_ids?: Prisma.UserCreateallowed_company_idsInput | string[]
+  is_active?: boolean
+  photo_url?: string | null
+  phone_country_code?: string | null
+  phone_area_code?: string | null
+  phone?: string | null
+  phone_extension?: string | null
+  has_time_restriction?: boolean
+  documents?: Prisma.DocumentCreateNestedManyWithoutUserInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutUserInput
+  columnPreferences?: Prisma.UserColumnPreferenceCreateNestedManyWithoutUserInput
+  dashboardLayouts?: Prisma.UserDashboardLayoutCreateNestedManyWithoutUserInput
+  company: Prisma.CompanyCreateNestedOneWithoutUsersInput
+  group?: Prisma.UserGroupCreateNestedOneWithoutMembersInput
+  access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutUserInput
+  lease_expiry_reminders?: Prisma.LeaseExpiryReminderCreateNestedManyWithoutUserInput
+  lease_notifications?: Prisma.LeaseNotificationCreateNestedManyWithoutSent_byInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutUserInput
+  creator?: Prisma.UserCreateNestedOneWithoutCreated_usersInput
+  updater?: Prisma.UserCreateNestedOneWithoutUpdated_usersInput
+  created_users?: Prisma.UserCreateNestedManyWithoutCreatorInput
+  updated_users?: Prisma.UserCreateNestedManyWithoutUpdaterInput
+  created_user_groups?: Prisma.UserGroupCreateNestedManyWithoutCreatorInput
+  updated_user_groups?: Prisma.UserGroupCreateNestedManyWithoutUpdaterInput
+}
+
+export type UserUncheckedCreateWithoutAi_model_preferencesInput = {
+  id?: string
+  company_id: string
+  name: string
+  email: string
+  password: string
+  birth_date: Date | string
+  gender: $Enums.Gender
+  role?: $Enums.Role
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+  all_companies_access?: boolean
+  allowed_company_ids?: Prisma.UserCreateallowed_company_idsInput | string[]
+  user_group_id?: string | null
+  is_active?: boolean
+  photo_url?: string | null
+  phone_country_code?: string | null
+  phone_area_code?: string | null
+  phone?: string | null
+  phone_extension?: string | null
+  has_time_restriction?: boolean
+  created_by?: string | null
+  updated_by?: string | null
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutUserInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutUserInput
+  columnPreferences?: Prisma.UserColumnPreferenceUncheckedCreateNestedManyWithoutUserInput
+  dashboardLayouts?: Prisma.UserDashboardLayoutUncheckedCreateNestedManyWithoutUserInput
+  access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutUserInput
+  lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedCreateNestedManyWithoutUserInput
+  lease_notifications?: Prisma.LeaseNotificationUncheckedCreateNestedManyWithoutSent_byInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutUserInput
+  created_users?: Prisma.UserUncheckedCreateNestedManyWithoutCreatorInput
+  updated_users?: Prisma.UserUncheckedCreateNestedManyWithoutUpdaterInput
+  created_user_groups?: Prisma.UserGroupUncheckedCreateNestedManyWithoutCreatorInput
+  updated_user_groups?: Prisma.UserGroupUncheckedCreateNestedManyWithoutUpdaterInput
+}
+
+export type UserCreateOrConnectWithoutAi_model_preferencesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAi_model_preferencesInput, Prisma.UserUncheckedCreateWithoutAi_model_preferencesInput>
+}
+
+export type UserUpsertWithoutAi_model_preferencesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAi_model_preferencesInput, Prisma.UserUncheckedUpdateWithoutAi_model_preferencesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAi_model_preferencesInput, Prisma.UserUncheckedCreateWithoutAi_model_preferencesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAi_model_preferencesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAi_model_preferencesInput, Prisma.UserUncheckedUpdateWithoutAi_model_preferencesInput>
+}
+
+export type UserUpdateWithoutAi_model_preferencesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  birth_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  gender?: Prisma.EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  all_companies_access?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowed_company_ids?: Prisma.UserUpdateallowed_company_idsInput | string[]
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  photo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone_country_code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone_area_code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone_extension?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  has_time_restriction?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  documents?: Prisma.DocumentUpdateManyWithoutUserNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutUserNestedInput
+  columnPreferences?: Prisma.UserColumnPreferenceUpdateManyWithoutUserNestedInput
+  dashboardLayouts?: Prisma.UserDashboardLayoutUpdateManyWithoutUserNestedInput
+  company?: Prisma.CompanyUpdateOneRequiredWithoutUsersNestedInput
+  group?: Prisma.UserGroupUpdateOneWithoutMembersNestedInput
+  access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutUserNestedInput
+  lease_expiry_reminders?: Prisma.LeaseExpiryReminderUpdateManyWithoutUserNestedInput
+  lease_notifications?: Prisma.LeaseNotificationUpdateManyWithoutSent_byNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  creator?: Prisma.UserUpdateOneWithoutCreated_usersNestedInput
+  updater?: Prisma.UserUpdateOneWithoutUpdated_usersNestedInput
+  created_users?: Prisma.UserUpdateManyWithoutCreatorNestedInput
+  updated_users?: Prisma.UserUpdateManyWithoutUpdaterNestedInput
+  created_user_groups?: Prisma.UserGroupUpdateManyWithoutCreatorNestedInput
+  updated_user_groups?: Prisma.UserGroupUpdateManyWithoutUpdaterNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAi_model_preferencesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  company_id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  birth_date?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  gender?: Prisma.EnumGenderFieldUpdateOperationsInput | $Enums.Gender
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  all_companies_access?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowed_company_ids?: Prisma.UserUpdateallowed_company_idsInput | string[]
+  user_group_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  photo_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone_country_code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone_area_code?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone_extension?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  has_time_restriction?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_by?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  updated_by?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutUserNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutUserNestedInput
+  columnPreferences?: Prisma.UserColumnPreferenceUncheckedUpdateManyWithoutUserNestedInput
+  dashboardLayouts?: Prisma.UserDashboardLayoutUncheckedUpdateManyWithoutUserNestedInput
+  access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutUserNestedInput
+  lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedUpdateManyWithoutUserNestedInput
+  lease_notifications?: Prisma.LeaseNotificationUncheckedUpdateManyWithoutSent_byNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
   created_users?: Prisma.UserUncheckedUpdateManyWithoutCreatorNestedInput
   updated_users?: Prisma.UserUncheckedUpdateManyWithoutUpdaterNestedInput
   created_user_groups?: Prisma.UserGroupUncheckedUpdateManyWithoutCreatorNestedInput
@@ -3440,6 +3681,7 @@ export type UserCreateWithoutAi_conversationsInput = {
   access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutUserInput
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationCreateNestedManyWithoutSent_byInput
+  ai_model_preferences?: Prisma.AiModelPreferenceCreateNestedManyWithoutUserInput
   creator?: Prisma.UserCreateNestedOneWithoutCreated_usersInput
   updater?: Prisma.UserCreateNestedOneWithoutUpdated_usersInput
   created_users?: Prisma.UserCreateNestedManyWithoutCreatorInput
@@ -3479,6 +3721,7 @@ export type UserUncheckedCreateWithoutAi_conversationsInput = {
   access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutUserInput
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedCreateNestedManyWithoutUserInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedCreateNestedManyWithoutSent_byInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedCreateNestedManyWithoutUserInput
   created_users?: Prisma.UserUncheckedCreateNestedManyWithoutCreatorInput
   updated_users?: Prisma.UserUncheckedCreateNestedManyWithoutUpdaterInput
   created_user_groups?: Prisma.UserGroupUncheckedCreateNestedManyWithoutCreatorInput
@@ -3530,6 +3773,7 @@ export type UserUpdateWithoutAi_conversationsInput = {
   access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutUserNestedInput
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUpdateManyWithoutSent_byNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUpdateManyWithoutUserNestedInput
   creator?: Prisma.UserUpdateOneWithoutCreated_usersNestedInput
   updater?: Prisma.UserUpdateOneWithoutUpdated_usersNestedInput
   created_users?: Prisma.UserUpdateManyWithoutCreatorNestedInput
@@ -3569,6 +3813,7 @@ export type UserUncheckedUpdateWithoutAi_conversationsInput = {
   access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutUserNestedInput
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedUpdateManyWithoutSent_byNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedUpdateManyWithoutUserNestedInput
   created_users?: Prisma.UserUncheckedUpdateManyWithoutCreatorNestedInput
   updated_users?: Prisma.UserUncheckedUpdateManyWithoutUpdaterNestedInput
   created_user_groups?: Prisma.UserGroupUncheckedUpdateManyWithoutCreatorNestedInput
@@ -3629,6 +3874,7 @@ export type UserUpdateWithoutCompanyInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUpdateManyWithoutUserNestedInput
   creator?: Prisma.UserUpdateOneWithoutCreated_usersNestedInput
   updater?: Prisma.UserUpdateOneWithoutUpdated_usersNestedInput
   created_users?: Prisma.UserUpdateManyWithoutCreatorNestedInput
@@ -3668,6 +3914,7 @@ export type UserUncheckedUpdateWithoutCompanyInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedUpdateManyWithoutUserNestedInput
   created_users?: Prisma.UserUncheckedUpdateManyWithoutCreatorNestedInput
   updated_users?: Prisma.UserUncheckedUpdateManyWithoutUpdaterNestedInput
   created_user_groups?: Prisma.UserGroupUncheckedUpdateManyWithoutCreatorNestedInput
@@ -3779,6 +4026,7 @@ export type UserUpdateWithoutCreatorInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUpdateManyWithoutUserNestedInput
   updater?: Prisma.UserUpdateOneWithoutUpdated_usersNestedInput
   created_users?: Prisma.UserUpdateManyWithoutCreatorNestedInput
   updated_users?: Prisma.UserUpdateManyWithoutUpdaterNestedInput
@@ -3817,6 +4065,7 @@ export type UserUncheckedUpdateWithoutCreatorInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedUpdateManyWithoutUserNestedInput
   created_users?: Prisma.UserUncheckedUpdateManyWithoutCreatorNestedInput
   updated_users?: Prisma.UserUncheckedUpdateManyWithoutUpdaterNestedInput
   created_user_groups?: Prisma.UserGroupUncheckedUpdateManyWithoutCreatorNestedInput
@@ -3878,6 +4127,7 @@ export type UserUpdateWithoutUpdaterInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUpdateManyWithoutUserNestedInput
   creator?: Prisma.UserUpdateOneWithoutCreated_usersNestedInput
   created_users?: Prisma.UserUpdateManyWithoutCreatorNestedInput
   updated_users?: Prisma.UserUpdateManyWithoutUpdaterNestedInput
@@ -3916,6 +4166,7 @@ export type UserUncheckedUpdateWithoutUpdaterInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedUpdateManyWithoutUserNestedInput
   created_users?: Prisma.UserUncheckedUpdateManyWithoutCreatorNestedInput
   updated_users?: Prisma.UserUncheckedUpdateManyWithoutUpdaterNestedInput
   created_user_groups?: Prisma.UserGroupUncheckedUpdateManyWithoutCreatorNestedInput
@@ -4001,6 +4252,7 @@ export type UserUpdateWithoutGroupInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUpdateManyWithoutUserNestedInput
   creator?: Prisma.UserUpdateOneWithoutCreated_usersNestedInput
   updater?: Prisma.UserUpdateOneWithoutUpdated_usersNestedInput
   created_users?: Prisma.UserUpdateManyWithoutCreatorNestedInput
@@ -4040,6 +4292,7 @@ export type UserUncheckedUpdateWithoutGroupInput = {
   lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedUpdateManyWithoutUserNestedInput
   lease_notifications?: Prisma.LeaseNotificationUncheckedUpdateManyWithoutSent_byNestedInput
   ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutUserNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedUpdateManyWithoutUserNestedInput
   created_users?: Prisma.UserUncheckedUpdateManyWithoutCreatorNestedInput
   updated_users?: Prisma.UserUncheckedUpdateManyWithoutUpdaterNestedInput
   created_user_groups?: Prisma.UserGroupUncheckedUpdateManyWithoutCreatorNestedInput
@@ -4085,6 +4338,7 @@ export type UserCountOutputType = {
   lease_expiry_reminders: number
   lease_notifications: number
   ai_conversations: number
+  ai_model_preferences: number
   created_users: number
   updated_users: number
   created_user_groups: number
@@ -4100,6 +4354,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   lease_expiry_reminders?: boolean | UserCountOutputTypeCountLease_expiry_remindersArgs
   lease_notifications?: boolean | UserCountOutputTypeCountLease_notificationsArgs
   ai_conversations?: boolean | UserCountOutputTypeCountAi_conversationsArgs
+  ai_model_preferences?: boolean | UserCountOutputTypeCountAi_model_preferencesArgs
   created_users?: boolean | UserCountOutputTypeCountCreated_usersArgs
   updated_users?: boolean | UserCountOutputTypeCountUpdated_usersArgs
   created_user_groups?: boolean | UserCountOutputTypeCountCreated_user_groupsArgs
@@ -4175,6 +4430,13 @@ export type UserCountOutputTypeCountAi_conversationsArgs<ExtArgs extends runtime
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountAi_model_preferencesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AiModelPreferenceWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountCreated_usersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.UserWhereInput
 }
@@ -4235,6 +4497,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   lease_expiry_reminders?: boolean | Prisma.User$lease_expiry_remindersArgs<ExtArgs>
   lease_notifications?: boolean | Prisma.User$lease_notificationsArgs<ExtArgs>
   ai_conversations?: boolean | Prisma.User$ai_conversationsArgs<ExtArgs>
+  ai_model_preferences?: boolean | Prisma.User$ai_model_preferencesArgs<ExtArgs>
   creator?: boolean | Prisma.User$creatorArgs<ExtArgs>
   updater?: boolean | Prisma.User$updaterArgs<ExtArgs>
   created_users?: boolean | Prisma.User$created_usersArgs<ExtArgs>
@@ -4342,6 +4605,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   lease_expiry_reminders?: boolean | Prisma.User$lease_expiry_remindersArgs<ExtArgs>
   lease_notifications?: boolean | Prisma.User$lease_notificationsArgs<ExtArgs>
   ai_conversations?: boolean | Prisma.User$ai_conversationsArgs<ExtArgs>
+  ai_model_preferences?: boolean | Prisma.User$ai_model_preferencesArgs<ExtArgs>
   creator?: boolean | Prisma.User$creatorArgs<ExtArgs>
   updater?: boolean | Prisma.User$updaterArgs<ExtArgs>
   created_users?: boolean | Prisma.User$created_usersArgs<ExtArgs>
@@ -4376,6 +4640,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     lease_expiry_reminders: Prisma.$LeaseExpiryReminderPayload<ExtArgs>[]
     lease_notifications: Prisma.$LeaseNotificationPayload<ExtArgs>[]
     ai_conversations: Prisma.$AiConversationPayload<ExtArgs>[]
+    ai_model_preferences: Prisma.$AiModelPreferencePayload<ExtArgs>[]
     creator: Prisma.$UserPayload<ExtArgs> | null
     updater: Prisma.$UserPayload<ExtArgs> | null
     created_users: Prisma.$UserPayload<ExtArgs>[]
@@ -4822,6 +5087,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   lease_expiry_reminders<T extends Prisma.User$lease_expiry_remindersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$lease_expiry_remindersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaseExpiryReminderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   lease_notifications<T extends Prisma.User$lease_notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$lease_notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LeaseNotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ai_conversations<T extends Prisma.User$ai_conversationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ai_conversationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ai_model_preferences<T extends Prisma.User$ai_model_preferencesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ai_model_preferencesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiModelPreferencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   creator<T extends Prisma.User$creatorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$creatorArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   updater<T extends Prisma.User$updaterArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$updaterArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   created_users<T extends Prisma.User$created_usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$created_usersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -5489,6 +5755,30 @@ export type User$ai_conversationsArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.AiConversationScalarFieldEnum | Prisma.AiConversationScalarFieldEnum[]
+}
+
+/**
+ * User.ai_model_preferences
+ */
+export type User$ai_model_preferencesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AiModelPreference
+   */
+  select?: Prisma.AiModelPreferenceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AiModelPreference
+   */
+  omit?: Prisma.AiModelPreferenceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AiModelPreferenceInclude<ExtArgs> | null
+  where?: Prisma.AiModelPreferenceWhereInput
+  orderBy?: Prisma.AiModelPreferenceOrderByWithRelationInput | Prisma.AiModelPreferenceOrderByWithRelationInput[]
+  cursor?: Prisma.AiModelPreferenceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AiModelPreferenceScalarFieldEnum | Prisma.AiModelPreferenceScalarFieldEnum[]
 }
 
 /**

@@ -4871,6 +4871,13 @@
         "list": false,
         "required": false,
         "nullable": true
+      },
+      {
+        "name": "open_finance_movement_id",
+        "type": "String",
+        "list": false,
+        "required": false,
+        "nullable": true
       }
     ],
     "relations": [
@@ -6505,6 +6512,133 @@
           "company_id"
         ],
         "references": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "AiModelProfile": {
+    "fields": [
+      {
+        "name": "id",
+        "type": "String",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "company_id",
+        "type": "String",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "label",
+        "type": "String",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "model",
+        "type": "String",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "encrypted_api_key",
+        "type": "String",
+        "list": false,
+        "required": false,
+        "nullable": true
+      },
+      {
+        "name": "created_at",
+        "type": "DateTime",
+        "list": false,
+        "required": false,
+        "nullable": false
+      }
+    ],
+    "relations": [
+      {
+        "model": "Company",
+        "fields": [
+          "company_id"
+        ],
+        "references": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "AiModelPreference": {
+    "fields": [
+      {
+        "name": "id",
+        "type": "String",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "company_id",
+        "type": "String",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "user_id",
+        "type": "String",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "profile_id",
+        "type": "String",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "updated_at",
+        "type": "DateTime",
+        "list": false,
+        "required": false,
+        "nullable": false
+      }
+    ],
+    "relations": [
+      {
+        "model": "Company",
+        "fields": [
+          "company_id"
+        ],
+        "references": [
+          "id"
+        ]
+      },
+      {
+        "model": "User",
+        "fields": [
+          "user_id"
+        ],
+        "references": [
+          "id"
+        ]
+      },
+      {
+        "model": "AiModelProfile",
+        "fields": [
+          "company_id",
+          "profile_id"
+        ],
+        "references": [
+          "company_id",
           "id"
         ]
       }

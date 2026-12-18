@@ -53,6 +53,7 @@ export const env = {
   // não aparece e o resto do sistema funciona normalmente. Só no servidor.
   AI_CHAT_ENABLED: process.env.AI_CHAT_ENABLED === 'true',
   DEEPSEEK_API_KEY: process.env.DEEPSEEK_API_KEY ?? '',
+  AI_KEYS_ENCRYPTION_KEY: process.env.AI_KEYS_ENCRYPTION_KEY ?? '',
   DEEPSEEK_BASE_URL: process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com',
   DEEPSEEK_MODEL: process.env.DEEPSEEK_MODEL || 'deepseek-flash',
   // Conexão com o role somente leitura (scripts/ai-readonly-role.sql).
@@ -63,10 +64,10 @@ export const env = {
 
 let warnedAboutAiConfig = false;
 
-/** O chat só liga com a flag e todas as variáveis preenchidas. */
+/** A credencial pode vir do ambiente ou do cadastro da empresa. */
 export function isAiChatConfigured(): boolean {
   if (!env.AI_CHAT_ENABLED) return false;
-  const missing = (['DEEPSEEK_API_KEY', 'AI_DATABASE_URL', 'AI_CACHE_KEY_SECRET'] as const).filter((key) => !env[key]);
+  const missing = (['AI_DATABASE_URL', 'AI_CACHE_KEY_SECRET'] as const).filter((key) => !env[key]);
   if (missing.length && !warnedAboutAiConfig) {
     warnedAboutAiConfig = true;
     console.warn(`[ai-chat] desligado: faltam as variáveis ${missing.join(', ')}.`);

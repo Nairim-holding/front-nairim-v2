@@ -32,18 +32,20 @@ function logFailure(companyId: string, step: string, error: unknown): void {
   console.error('[ai-chat] falha', { step, company: companyId, error: detail?.name, code: detail?.code, status: detail?.status });
 }
 
-export function buildAiChatDeps(session: DecodedSessionToken, access: ViewAccess): SendChatMessageDeps {
+export function buildAiChatDeps(
+  session: DecodedSessionToken, access: ViewAccess, profile: { apiKey: string; model: string },
+): SendChatMessageDeps {
   const companyId = session.company_id;
   const today = () => occupancyDate();
   return {
-    llm: new DeepSeekClient({ apiKey: env.DEEPSEEK_API_KEY, baseUrl: env.DEEPSEEK_BASE_URL, model: env.DEEPSEEK_MODEL }),
+    llm: new DeepSeekClient({ ...profile, baseUrl: env.DEEPSEEK_BASE_URL }),
     store: new PrismaAiChatStore(companyId, session.id, today),
     tools: createToolRunner({
       companyId,
       db: getAiReadonlyPrisma(),
       today,
       access,
-      web: new DeepSeekSearchClient({ apiKey: env.DEEPSEEK_API_KEY, baseUrl: env.DEEPSEEK_BASE_URL }),
+      web: new DeepSeekSearchClient({ apiKey: profile.apiKey, baseUrl: env.DEEPSEEK_BASE_URL }),
       loadAccess: () => runWithTenant(companyId, () => resolveViewAccess(session)),
       onError: (tool, error) => logFailure(companyId, tool, error),
     }),

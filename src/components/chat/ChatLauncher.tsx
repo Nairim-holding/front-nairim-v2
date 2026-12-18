@@ -28,12 +28,17 @@ export default function ChatLauncher() {
   useEffect(() => {
     if (!owner) return;
     let cancelled = false;
-    getAiChatStatusAction()
+    const refresh = () => getAiChatStatusAction()
       .then((result) => {
-        if (!cancelled && result.ok && result.data.visible) setVisibleFor(owner);
+        if (!cancelled && result.ok) setVisibleFor(result.data.visible ? owner : '');
       })
       .catch(() => { /* sem o assistente, o resto da tela segue normal */ });
-    return () => { cancelled = true; };
+    void refresh();
+    window.addEventListener('nairim:ai-models-changed', refresh);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('nairim:ai-models-changed', refresh);
+    };
   }, [owner]);
 
   // Reserva espaço no fim das telas para o botão não cobrir a paginação.

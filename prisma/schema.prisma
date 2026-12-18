@@ -60,6 +60,8 @@ model Company {
   iptu_audit_settings     IptuAuditSettings?
   roi_settings            RoiSettings?
   ai_settings             AiSettings?
+  ai_model_profiles       AiModelProfile[]
+  ai_model_preferences    AiModelPreference[]
   ai_conversations        AiConversation[]
   ai_messages             AiMessage[]
   ai_usage_daily          AiUsageDaily[]
@@ -373,6 +375,7 @@ model User {
   lease_expiry_reminders LeaseExpiryReminder[]
   lease_notifications  LeaseNotification[]
   ai_conversations     AiConversation[]
+  ai_model_preferences AiModelPreference[]
 
   // Auditoria do próprio usuário (auto-relação)
   created_by String?
@@ -1097,6 +1100,8 @@ model Transaction {
   /// Ordem de confirmação registrada pelo banco ao concluir o lançamento.
   /// Registros antigos sem sequência usam data de criação como desempate.
   statement_order          Int?
+  /// Movimento efetivado na Pluggy. A exclusão lógica preserva a conciliação.
+  open_finance_movement_id String?              @db.Uuid
   card                     Card?                @relation(fields: [card_id], references: [id])
   category                 Category             @relation(fields: [category_id], references: [id])
   center                   Center?              @relation(fields: [center_id], references: [id])
@@ -1112,6 +1117,7 @@ model Transaction {
   documents                Document[]
 
   @@unique([recurring_group_id, occurrence_number])
+  @@unique([company_id, open_finance_movement_id])
   @@index([category_id])
   @@index([subcategory_id])
   @@index([financial_institution_id])
@@ -1665,6 +1671,36 @@ model AiSettings {
   created_at              DateTime  @default(now())
   updated_at              DateTime  @updatedAt
   company                 Company   @relation(fields: [company_id], references: [id])
+}
+
+/// Cada perfil expõe só nome e modelo. Chave nula reutiliza a do ambiente.
+model AiModelProfile {
+  id                String              @id @default(uuid())
+  company_id        String
+  label             String              @db.VarChar(60)
+  model             String              @db.VarChar(80)
+  encrypted_api_key String?
+  created_at        DateTime            @default(now())
+  company           Company             @relation(fields: [company_id], references: [id])
+  preferences       AiModelPreference[]
+
+  @@unique([company_id, label])
+  @@unique([company_id, id])
+}
+
+/// Escolha pessoal por empresa. Sem preferência, vale o padrão do ambiente ou o primeiro perfil.
+model AiModelPreference {
+  id         String         @id @default(uuid())
+  company_id String
+  user_id    String
+  profile_id String
+  updated_at DateTime       @updatedAt
+  company    Company        @relation(fields: [company_id], references: [id])
+  user       User           @relation(fields: [user_id], references: [id])
+  profile    AiModelProfile @relation(fields: [company_id, profile_id], references: [company_id, id], onDelete: Cascade)
+
+  @@unique([company_id, user_id])
+  @@index([company_id, profile_id])
 }
 
 model AiConversation {

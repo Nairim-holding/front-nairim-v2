@@ -6,7 +6,7 @@ Chat em todas as telas de `/dashboard` que responde perguntas sobre os dados da 
 |---|---|
 | Rotas | `POST /api/ai/chat` (SSE) · `/api/cron/ai-retention` |
 | Permissão | `ai-assistant` (`view`) + o recurso de cada consulta · opt-in por empresa |
-| Modelos | `AiSettings`, `AiConversation`, `AiMessage`, `AiEntityRef`, `AiUsageDaily` |
+| Modelos | `AiSettings`, `AiModelProfile`, `AiModelPreference`, `AiConversation`, `AiMessage`, `AiEntityRef`, `AiUsageDaily` |
 | Core | `src/core/ai/` (orquestrador, prompt, referências, conferência, contas) |
 | Infra | `src/infra/ai/` (DeepSeek, ferramentas, banco somente leitura, limites) |
 | Interface | `src/components/chat/`, `src/hooks/useChatStream.ts`, `src/hooks/useSpeechInput.ts` |

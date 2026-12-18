@@ -2,6 +2,14 @@
 
 Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 
+### 2026-12-18 — Conciliação de extrato com sugestões da DeepSeek
+
+**Arquivos** `src/server/actions/open-finance.ts`, `src/core/use-cases/open-finance/`, `src/infra/ai/open-finance-advisor.ts`, `src/infra/repositories/prisma-open-finance-reconciliation-repository.ts`, `src/components/domain/financial/OpenFinance/` e migration `20261218000000_open_finance_reconciliation`.
+
+**Razão** Reaproveitar lançamentos da empresa e reduzir a digitação dos movimentos ainda sem registro.
+
+**Impacto** A confirmação vincula um lançamento ou cria um concluído. A chave única por empresa e movimento impede reutilizar a mesma movimentação. Aplique a migration antes do deploy. [Regras e limites](../instituicoes-financeiras/open-finance.md).
+
 ### 2026-11-30 — Extrato bancário via Open Finance
 
 **Arquivos** `src/app/dashboard/(financeiro)/lancamentos/page.tsx`, `src/components/domain/financial/OpenFinance/OpenFinanceStatementDialog.tsx` e `src/server/actions/open-finance.ts`.

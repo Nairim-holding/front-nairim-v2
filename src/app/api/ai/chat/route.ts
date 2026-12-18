@@ -8,12 +8,13 @@
 import { sendChatMessage } from '@/core/ai/use-cases/send-chat-message';
 import type { ChatError, ChatStreamEvent } from '@/core/ai/types';
 import type { DecodedSessionToken } from '@/core/cryptography/token-signer';
-import { ForbiddenError, UnauthorizedError } from '@/core/errors/domain-errors';
+import { ForbiddenError, NotFoundError, UnauthorizedError, ValidationError } from '@/core/errors/domain-errors';
 import { acquireChatSlot, checkQuota } from '@/infra/ai/usage-guard';
 import { resolveViewAccess, withTenant } from '@/infra/auth/session';
 import { isAiChatConfigured } from '@/infra/config/env';
 import { runWithTenant } from '@/infra/database/tenant-context';
 import { aiTenantKey, buildAiChatDeps } from '@/infra/factories/ai-chat-factory';
+import { aiModels } from '@/infra/factories/ai-model-factory';
 import { findAiSettings, readAiUsage } from '@/infra/repositories/prisma-ai-chat-repository';
 import { AI_TERMS_VERSION } from '@/shared/data/ai-chat-terms';
 import { occupancyDate } from '@/shared/utils/property-occupancy';
@@ -80,7 +81,8 @@ export async function POST(request: Request): Promise<Response> {
           slot.release();
           return reject(429, quota);
         }
-        return stream(request, session, body, buildAiChatDeps(session, access), slot.release);
+        const profile = await aiModels.resolve(session.company_id, session.id);
+        return stream(request, session, body, buildAiChatDeps(session, access, profile), slot.release);
       } catch (error) {
         slot.release();
         throw error;
@@ -89,6 +91,9 @@ export async function POST(request: Request): Promise<Response> {
   } catch (error) {
     if (error instanceof UnauthorizedError) {
       return reject(401, { code: 'FORBIDDEN', message: error.message, retryable: false });
+    }
+    if (error instanceof NotFoundError || error instanceof ValidationError) {
+      return reject(503, { code: 'NOT_ENABLED', message: 'Modelo indisponível. Confira a seleção em Configurações.', retryable: false });
     }
     if (error instanceof ForbiddenError) {
       return reject(403, { code: 'FORBIDDEN', message: error.message, retryable: false });

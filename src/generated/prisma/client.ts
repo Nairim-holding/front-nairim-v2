@@ -347,6 +347,16 @@ export type LeaseExpiryReminder = Prisma.LeaseExpiryReminderModel
  */
 export type AiSettings = Prisma.AiSettingsModel
 /**
+ * Model AiModelProfile
+ * Cada perfil expõe só nome e modelo. Chave nula reutiliza a do ambiente.
+ */
+export type AiModelProfile = Prisma.AiModelProfileModel
+/**
+ * Model AiModelPreference
+ * Escolha pessoal por empresa. Sem preferência, vale o padrão do ambiente ou o primeiro perfil.
+ */
+export type AiModelPreference = Prisma.AiModelPreferenceModel
+/**
  * Model AiConversation
  * 
  */

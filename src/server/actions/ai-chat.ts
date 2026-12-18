@@ -8,7 +8,8 @@
 import { ForbiddenError, NotFoundError, ValidationError } from '@/core/errors/domain-errors';
 import { checkQuota } from '@/infra/ai/usage-guard';
 import { isAdminRole, resolveViewAccess, withTenant } from '@/infra/auth/session';
-import { isAiChatConfigured } from '@/infra/config/env';
+import { env, isAiChatConfigured } from '@/infra/config/env';
+import { aiModels } from '@/infra/factories/ai-model-factory';
 import prisma from '@/infra/database/prisma';
 import {
   deleteUserConversation,
@@ -50,6 +51,7 @@ export async function getAiChatStatusAction(): Promise<ActionResult<AiChatStatus
     if (!isAiChatConfigured()) return { visible: false };
     return withTenant(async (session) => {
       if (!(await resolveViewAccess(session))('ai-assistant')) return { visible: false };
+      if (!env.DEEPSEEK_API_KEY && !(await aiModels.current(session.company_id, session.id)).currentId) return { visible: false };
       return { visible: isAdminRole(session.role) || isEnabled(await findAiSettings(session.company_id)) };
     });
   });

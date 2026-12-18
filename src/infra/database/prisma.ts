@@ -41,6 +41,7 @@ const TENANT_MODELS = new Set([
   // Assistente de IA: conversas, referências e consumo são sempre por empresa
   // (e ficam fora das leituras consolidadas de reporting-context).
   'AiSettings', 'AiConversation', 'AiMessage', 'AiEntityRef', 'AiUsageDaily',
+  'AiModelProfile', 'AiModelPreference',
 ]);
 
 /** Injeta company_id no `where` das queries de leitura. */

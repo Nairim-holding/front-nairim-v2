@@ -2,6 +2,14 @@
 
 Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 
+### 2026-12-18 — Conciliação no extrato
+
+**Arquivos** `src/server/actions/open-finance.ts`, `src/infra/factories/open-finance-factory.ts` e [open-finance.md](open-finance.md).
+
+**Razão** Identificar a instituição interna correspondente ao extrato e evitar duplicidades.
+
+**Impacto** A seleção de instituição vale para a consulta. O vínculo da conta na Pluggy permanece independente.
+
 ### 2026-12-16 — Troca de PF para PJ no Open Finance
 
 **Arquivos** `src/core/use-cases/open-finance/connection.ts` e `src/components/domain/financial/OpenFinance/OpenFinanceConnectionDialog.tsx`.
