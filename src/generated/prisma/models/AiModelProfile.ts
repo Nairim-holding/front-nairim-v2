@@ -20,8 +20,20 @@ export type AiModelProfileModel = runtime.Types.Result.DefaultSelection<Prisma.$
 
 export type AggregateAiModelProfile = {
   _count: AiModelProfileCountAggregateOutputType | null
+  _avg: AiModelProfileAvgAggregateOutputType | null
+  _sum: AiModelProfileSumAggregateOutputType | null
   _min: AiModelProfileMinAggregateOutputType | null
   _max: AiModelProfileMaxAggregateOutputType | null
+}
+
+export type AiModelProfileAvgAggregateOutputType = {
+  input_price_micros: number | null
+  output_price_micros: number | null
+}
+
+export type AiModelProfileSumAggregateOutputType = {
+  input_price_micros: number | null
+  output_price_micros: number | null
 }
 
 export type AiModelProfileMinAggregateOutputType = {
@@ -29,6 +41,10 @@ export type AiModelProfileMinAggregateOutputType = {
   company_id: string | null
   label: string | null
   model: string | null
+  provider: string | null
+  base_url: string | null
+  input_price_micros: number | null
+  output_price_micros: number | null
   encrypted_api_key: string | null
   created_at: Date | null
 }
@@ -38,6 +54,10 @@ export type AiModelProfileMaxAggregateOutputType = {
   company_id: string | null
   label: string | null
   model: string | null
+  provider: string | null
+  base_url: string | null
+  input_price_micros: number | null
+  output_price_micros: number | null
   encrypted_api_key: string | null
   created_at: Date | null
 }
@@ -47,17 +67,35 @@ export type AiModelProfileCountAggregateOutputType = {
   company_id: number
   label: number
   model: number
+  provider: number
+  base_url: number
+  input_price_micros: number
+  output_price_micros: number
   encrypted_api_key: number
   created_at: number
   _all: number
 }
 
 
+export type AiModelProfileAvgAggregateInputType = {
+  input_price_micros?: true
+  output_price_micros?: true
+}
+
+export type AiModelProfileSumAggregateInputType = {
+  input_price_micros?: true
+  output_price_micros?: true
+}
+
 export type AiModelProfileMinAggregateInputType = {
   id?: true
   company_id?: true
   label?: true
   model?: true
+  provider?: true
+  base_url?: true
+  input_price_micros?: true
+  output_price_micros?: true
   encrypted_api_key?: true
   created_at?: true
 }
@@ -67,6 +105,10 @@ export type AiModelProfileMaxAggregateInputType = {
   company_id?: true
   label?: true
   model?: true
+  provider?: true
+  base_url?: true
+  input_price_micros?: true
+  output_price_micros?: true
   encrypted_api_key?: true
   created_at?: true
 }
@@ -76,6 +118,10 @@ export type AiModelProfileCountAggregateInputType = {
   company_id?: true
   label?: true
   model?: true
+  provider?: true
+  base_url?: true
+  input_price_micros?: true
+  output_price_micros?: true
   encrypted_api_key?: true
   created_at?: true
   _all?: true
@@ -119,6 +165,18 @@ export type AiModelProfileAggregateArgs<ExtArgs extends runtime.Types.Extensions
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: AiModelProfileAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: AiModelProfileSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: AiModelProfileMinAggregateInputType
@@ -149,6 +207,8 @@ export type AiModelProfileGroupByArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   _count?: AiModelProfileCountAggregateInputType | true
+  _avg?: AiModelProfileAvgAggregateInputType
+  _sum?: AiModelProfileSumAggregateInputType
   _min?: AiModelProfileMinAggregateInputType
   _max?: AiModelProfileMaxAggregateInputType
 }
@@ -158,9 +218,15 @@ export type AiModelProfileGroupByOutputType = {
   company_id: string
   label: string
   model: string
+  provider: string
+  base_url: string | null
+  input_price_micros: number | null
+  output_price_micros: number | null
   encrypted_api_key: string | null
   created_at: Date
   _count: AiModelProfileCountAggregateOutputType | null
+  _avg: AiModelProfileAvgAggregateOutputType | null
+  _sum: AiModelProfileSumAggregateOutputType | null
   _min: AiModelProfileMinAggregateOutputType | null
   _max: AiModelProfileMaxAggregateOutputType | null
 }
@@ -188,6 +254,10 @@ export type AiModelProfileWhereInput = {
   company_id?: Prisma.StringFilter<"AiModelProfile"> | string
   label?: Prisma.StringFilter<"AiModelProfile"> | string
   model?: Prisma.StringFilter<"AiModelProfile"> | string
+  provider?: Prisma.StringFilter<"AiModelProfile"> | string
+  base_url?: Prisma.StringNullableFilter<"AiModelProfile"> | string | null
+  input_price_micros?: Prisma.IntNullableFilter<"AiModelProfile"> | number | null
+  output_price_micros?: Prisma.IntNullableFilter<"AiModelProfile"> | number | null
   encrypted_api_key?: Prisma.StringNullableFilter<"AiModelProfile"> | string | null
   created_at?: Prisma.DateTimeFilter<"AiModelProfile"> | Date | string
   company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
@@ -199,6 +269,10 @@ export type AiModelProfileOrderByWithRelationInput = {
   company_id?: Prisma.SortOrder
   label?: Prisma.SortOrder
   model?: Prisma.SortOrder
+  provider?: Prisma.SortOrder
+  base_url?: Prisma.SortOrderInput | Prisma.SortOrder
+  input_price_micros?: Prisma.SortOrderInput | Prisma.SortOrder
+  output_price_micros?: Prisma.SortOrderInput | Prisma.SortOrder
   encrypted_api_key?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   company?: Prisma.CompanyOrderByWithRelationInput
@@ -215,6 +289,10 @@ export type AiModelProfileWhereUniqueInput = Prisma.AtLeast<{
   company_id?: Prisma.StringFilter<"AiModelProfile"> | string
   label?: Prisma.StringFilter<"AiModelProfile"> | string
   model?: Prisma.StringFilter<"AiModelProfile"> | string
+  provider?: Prisma.StringFilter<"AiModelProfile"> | string
+  base_url?: Prisma.StringNullableFilter<"AiModelProfile"> | string | null
+  input_price_micros?: Prisma.IntNullableFilter<"AiModelProfile"> | number | null
+  output_price_micros?: Prisma.IntNullableFilter<"AiModelProfile"> | number | null
   encrypted_api_key?: Prisma.StringNullableFilter<"AiModelProfile"> | string | null
   created_at?: Prisma.DateTimeFilter<"AiModelProfile"> | Date | string
   company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
@@ -226,11 +304,17 @@ export type AiModelProfileOrderByWithAggregationInput = {
   company_id?: Prisma.SortOrder
   label?: Prisma.SortOrder
   model?: Prisma.SortOrder
+  provider?: Prisma.SortOrder
+  base_url?: Prisma.SortOrderInput | Prisma.SortOrder
+  input_price_micros?: Prisma.SortOrderInput | Prisma.SortOrder
+  output_price_micros?: Prisma.SortOrderInput | Prisma.SortOrder
   encrypted_api_key?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   _count?: Prisma.AiModelProfileCountOrderByAggregateInput
+  _avg?: Prisma.AiModelProfileAvgOrderByAggregateInput
   _max?: Prisma.AiModelProfileMaxOrderByAggregateInput
   _min?: Prisma.AiModelProfileMinOrderByAggregateInput
+  _sum?: Prisma.AiModelProfileSumOrderByAggregateInput
 }
 
 export type AiModelProfileScalarWhereWithAggregatesInput = {
@@ -241,6 +325,10 @@ export type AiModelProfileScalarWhereWithAggregatesInput = {
   company_id?: Prisma.StringWithAggregatesFilter<"AiModelProfile"> | string
   label?: Prisma.StringWithAggregatesFilter<"AiModelProfile"> | string
   model?: Prisma.StringWithAggregatesFilter<"AiModelProfile"> | string
+  provider?: Prisma.StringWithAggregatesFilter<"AiModelProfile"> | string
+  base_url?: Prisma.StringNullableWithAggregatesFilter<"AiModelProfile"> | string | null
+  input_price_micros?: Prisma.IntNullableWithAggregatesFilter<"AiModelProfile"> | number | null
+  output_price_micros?: Prisma.IntNullableWithAggregatesFilter<"AiModelProfile"> | number | null
   encrypted_api_key?: Prisma.StringNullableWithAggregatesFilter<"AiModelProfile"> | string | null
   created_at?: Prisma.DateTimeWithAggregatesFilter<"AiModelProfile"> | Date | string
 }
@@ -249,6 +337,10 @@ export type AiModelProfileCreateInput = {
   id?: string
   label: string
   model: string
+  provider?: string
+  base_url?: string | null
+  input_price_micros?: number | null
+  output_price_micros?: number | null
   encrypted_api_key?: string | null
   created_at?: Date | string
   company: Prisma.CompanyCreateNestedOneWithoutAi_model_profilesInput
@@ -260,6 +352,10 @@ export type AiModelProfileUncheckedCreateInput = {
   company_id: string
   label: string
   model: string
+  provider?: string
+  base_url?: string | null
+  input_price_micros?: number | null
+  output_price_micros?: number | null
   encrypted_api_key?: string | null
   created_at?: Date | string
   preferences?: Prisma.AiModelPreferenceUncheckedCreateNestedManyWithoutProfileInput
@@ -269,6 +365,10 @@ export type AiModelProfileUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
   model?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
+  base_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  input_price_micros?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  output_price_micros?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   encrypted_api_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   company?: Prisma.CompanyUpdateOneRequiredWithoutAi_model_profilesNestedInput
@@ -280,6 +380,10 @@ export type AiModelProfileUncheckedUpdateInput = {
   company_id?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
   model?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
+  base_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  input_price_micros?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  output_price_micros?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   encrypted_api_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   preferences?: Prisma.AiModelPreferenceUncheckedUpdateManyWithoutProfileNestedInput
@@ -290,6 +394,10 @@ export type AiModelProfileCreateManyInput = {
   company_id: string
   label: string
   model: string
+  provider?: string
+  base_url?: string | null
+  input_price_micros?: number | null
+  output_price_micros?: number | null
   encrypted_api_key?: string | null
   created_at?: Date | string
 }
@@ -298,6 +406,10 @@ export type AiModelProfileUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
   model?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
+  base_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  input_price_micros?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  output_price_micros?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   encrypted_api_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -307,6 +419,10 @@ export type AiModelProfileUncheckedUpdateManyInput = {
   company_id?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
   model?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
+  base_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  input_price_micros?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  output_price_micros?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   encrypted_api_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -336,8 +452,17 @@ export type AiModelProfileCountOrderByAggregateInput = {
   company_id?: Prisma.SortOrder
   label?: Prisma.SortOrder
   model?: Prisma.SortOrder
+  provider?: Prisma.SortOrder
+  base_url?: Prisma.SortOrder
+  input_price_micros?: Prisma.SortOrder
+  output_price_micros?: Prisma.SortOrder
   encrypted_api_key?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
+}
+
+export type AiModelProfileAvgOrderByAggregateInput = {
+  input_price_micros?: Prisma.SortOrder
+  output_price_micros?: Prisma.SortOrder
 }
 
 export type AiModelProfileMaxOrderByAggregateInput = {
@@ -345,6 +470,10 @@ export type AiModelProfileMaxOrderByAggregateInput = {
   company_id?: Prisma.SortOrder
   label?: Prisma.SortOrder
   model?: Prisma.SortOrder
+  provider?: Prisma.SortOrder
+  base_url?: Prisma.SortOrder
+  input_price_micros?: Prisma.SortOrder
+  output_price_micros?: Prisma.SortOrder
   encrypted_api_key?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
@@ -354,8 +483,17 @@ export type AiModelProfileMinOrderByAggregateInput = {
   company_id?: Prisma.SortOrder
   label?: Prisma.SortOrder
   model?: Prisma.SortOrder
+  provider?: Prisma.SortOrder
+  base_url?: Prisma.SortOrder
+  input_price_micros?: Prisma.SortOrder
+  output_price_micros?: Prisma.SortOrder
   encrypted_api_key?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
+}
+
+export type AiModelProfileSumOrderByAggregateInput = {
+  input_price_micros?: Prisma.SortOrder
+  output_price_micros?: Prisma.SortOrder
 }
 
 export type AiModelProfileScalarRelationFilter = {
@@ -423,6 +561,10 @@ export type AiModelProfileCreateWithoutCompanyInput = {
   id?: string
   label: string
   model: string
+  provider?: string
+  base_url?: string | null
+  input_price_micros?: number | null
+  output_price_micros?: number | null
   encrypted_api_key?: string | null
   created_at?: Date | string
   preferences?: Prisma.AiModelPreferenceCreateNestedManyWithoutProfileInput
@@ -432,6 +574,10 @@ export type AiModelProfileUncheckedCreateWithoutCompanyInput = {
   id?: string
   label: string
   model: string
+  provider?: string
+  base_url?: string | null
+  input_price_micros?: number | null
+  output_price_micros?: number | null
   encrypted_api_key?: string | null
   created_at?: Date | string
   preferences?: Prisma.AiModelPreferenceUncheckedCreateNestedManyWithoutProfileInput
@@ -471,6 +617,10 @@ export type AiModelProfileScalarWhereInput = {
   company_id?: Prisma.StringFilter<"AiModelProfile"> | string
   label?: Prisma.StringFilter<"AiModelProfile"> | string
   model?: Prisma.StringFilter<"AiModelProfile"> | string
+  provider?: Prisma.StringFilter<"AiModelProfile"> | string
+  base_url?: Prisma.StringNullableFilter<"AiModelProfile"> | string | null
+  input_price_micros?: Prisma.IntNullableFilter<"AiModelProfile"> | number | null
+  output_price_micros?: Prisma.IntNullableFilter<"AiModelProfile"> | number | null
   encrypted_api_key?: Prisma.StringNullableFilter<"AiModelProfile"> | string | null
   created_at?: Prisma.DateTimeFilter<"AiModelProfile"> | Date | string
 }
@@ -479,6 +629,10 @@ export type AiModelProfileCreateWithoutPreferencesInput = {
   id?: string
   label: string
   model: string
+  provider?: string
+  base_url?: string | null
+  input_price_micros?: number | null
+  output_price_micros?: number | null
   encrypted_api_key?: string | null
   created_at?: Date | string
   company: Prisma.CompanyCreateNestedOneWithoutAi_model_profilesInput
@@ -489,6 +643,10 @@ export type AiModelProfileUncheckedCreateWithoutPreferencesInput = {
   company_id: string
   label: string
   model: string
+  provider?: string
+  base_url?: string | null
+  input_price_micros?: number | null
+  output_price_micros?: number | null
   encrypted_api_key?: string | null
   created_at?: Date | string
 }
@@ -513,6 +671,10 @@ export type AiModelProfileUpdateWithoutPreferencesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
   model?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
+  base_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  input_price_micros?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  output_price_micros?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   encrypted_api_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   company?: Prisma.CompanyUpdateOneRequiredWithoutAi_model_profilesNestedInput
@@ -523,6 +685,10 @@ export type AiModelProfileUncheckedUpdateWithoutPreferencesInput = {
   company_id?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
   model?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
+  base_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  input_price_micros?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  output_price_micros?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   encrypted_api_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -531,6 +697,10 @@ export type AiModelProfileCreateManyCompanyInput = {
   id?: string
   label: string
   model: string
+  provider?: string
+  base_url?: string | null
+  input_price_micros?: number | null
+  output_price_micros?: number | null
   encrypted_api_key?: string | null
   created_at?: Date | string
 }
@@ -539,6 +709,10 @@ export type AiModelProfileUpdateWithoutCompanyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
   model?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
+  base_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  input_price_micros?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  output_price_micros?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   encrypted_api_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   preferences?: Prisma.AiModelPreferenceUpdateManyWithoutProfileNestedInput
@@ -548,6 +722,10 @@ export type AiModelProfileUncheckedUpdateWithoutCompanyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
   model?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
+  base_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  input_price_micros?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  output_price_micros?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   encrypted_api_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   preferences?: Prisma.AiModelPreferenceUncheckedUpdateManyWithoutProfileNestedInput
@@ -557,6 +735,10 @@ export type AiModelProfileUncheckedUpdateManyWithoutCompanyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
   model?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.StringFieldUpdateOperationsInput | string
+  base_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  input_price_micros?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  output_price_micros?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   encrypted_api_key?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -597,6 +779,10 @@ export type AiModelProfileSelect<ExtArgs extends runtime.Types.Extensions.Intern
   company_id?: boolean
   label?: boolean
   model?: boolean
+  provider?: boolean
+  base_url?: boolean
+  input_price_micros?: boolean
+  output_price_micros?: boolean
   encrypted_api_key?: boolean
   created_at?: boolean
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
@@ -609,6 +795,10 @@ export type AiModelProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   company_id?: boolean
   label?: boolean
   model?: boolean
+  provider?: boolean
+  base_url?: boolean
+  input_price_micros?: boolean
+  output_price_micros?: boolean
   encrypted_api_key?: boolean
   created_at?: boolean
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
@@ -619,6 +809,10 @@ export type AiModelProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   company_id?: boolean
   label?: boolean
   model?: boolean
+  provider?: boolean
+  base_url?: boolean
+  input_price_micros?: boolean
+  output_price_micros?: boolean
   encrypted_api_key?: boolean
   created_at?: boolean
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
@@ -629,11 +823,15 @@ export type AiModelProfileSelectScalar = {
   company_id?: boolean
   label?: boolean
   model?: boolean
+  provider?: boolean
+  base_url?: boolean
+  input_price_micros?: boolean
+  output_price_micros?: boolean
   encrypted_api_key?: boolean
   created_at?: boolean
 }
 
-export type AiModelProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "company_id" | "label" | "model" | "encrypted_api_key" | "created_at", ExtArgs["result"]["aiModelProfile"]>
+export type AiModelProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "company_id" | "label" | "model" | "provider" | "base_url" | "input_price_micros" | "output_price_micros" | "encrypted_api_key" | "created_at", ExtArgs["result"]["aiModelProfile"]>
 export type AiModelProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   company?: boolean | Prisma.CompanyDefaultArgs<ExtArgs>
   preferences?: boolean | Prisma.AiModelProfile$preferencesArgs<ExtArgs>
@@ -657,6 +855,19 @@ export type $AiModelProfilePayload<ExtArgs extends runtime.Types.Extensions.Inte
     company_id: string
     label: string
     model: string
+    /**
+     * deepseek | openai | gemini | openrouter | groq | custom (ver core/ai/providers.ts).
+     */
+    provider: string
+    /**
+     * Só no provedor "custom"; os demais usam a URL fixa do catálogo.
+     */
+    base_url: string | null
+    /**
+     * US$ por 1 milhão de tokens, em milionésimos. Nulo = gasto não estimado.
+     */
+    input_price_micros: number | null
+    output_price_micros: number | null
     encrypted_api_key: string | null
     created_at: Date
   }, ExtArgs["result"]["aiModelProfile"]>
@@ -1088,6 +1299,10 @@ export interface AiModelProfileFieldRefs {
   readonly company_id: Prisma.FieldRef<"AiModelProfile", 'String'>
   readonly label: Prisma.FieldRef<"AiModelProfile", 'String'>
   readonly model: Prisma.FieldRef<"AiModelProfile", 'String'>
+  readonly provider: Prisma.FieldRef<"AiModelProfile", 'String'>
+  readonly base_url: Prisma.FieldRef<"AiModelProfile", 'String'>
+  readonly input_price_micros: Prisma.FieldRef<"AiModelProfile", 'Int'>
+  readonly output_price_micros: Prisma.FieldRef<"AiModelProfile", 'Int'>
   readonly encrypted_api_key: Prisma.FieldRef<"AiModelProfile", 'String'>
   readonly created_at: Prisma.FieldRef<"AiModelProfile", 'DateTime'>
 }

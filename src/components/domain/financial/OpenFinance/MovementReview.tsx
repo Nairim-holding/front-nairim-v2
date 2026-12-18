@@ -108,7 +108,7 @@ export default function MovementReview({ movement, institution, onClose, onSaved
             });
           }}>
             <p className="text-content-muted">
-              {review.ai ? 'Análise com DeepSeek.' : 'Análise local, sem IA.'} Confira as sugestões antes de confirmar.
+              {review.ai ? 'Análise com IA.' : 'Análise local, sem IA.'} Confira as sugestões antes de confirmar.
             </p>
             <fieldset disabled={saving} className="min-w-0 space-y-2">
               <legend className="mb-1 font-semibold">{review.candidates.length ? 'Possíveis vínculos' : 'Nenhum lançamento compatível'}</legend>

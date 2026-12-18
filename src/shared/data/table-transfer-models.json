@@ -6548,6 +6548,34 @@
         "nullable": false
       },
       {
+        "name": "provider",
+        "type": "String",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "base_url",
+        "type": "String",
+        "list": false,
+        "required": false,
+        "nullable": true
+      },
+      {
+        "name": "input_price_micros",
+        "type": "Int",
+        "list": false,
+        "required": false,
+        "nullable": true
+      },
+      {
+        "name": "output_price_micros",
+        "type": "Int",
+        "list": false,
+        "required": false,
+        "nullable": true
+      },
+      {
         "name": "encrypted_api_key",
         "type": "String",
         "list": false,

@@ -1679,6 +1679,13 @@ model AiModelProfile {
   company_id        String
   label             String              @db.VarChar(60)
   model             String              @db.VarChar(80)
+  /// deepseek | openai | gemini | openrouter | groq | custom (ver core/ai/providers.ts).
+  provider          String              @default("deepseek") @db.VarChar(20)
+  /// Só no provedor "custom"; os demais usam a URL fixa do catálogo.
+  base_url          String?             @db.VarChar(200)
+  /// US$ por 1 milhão de tokens, em milionésimos. Nulo = gasto não estimado.
+  input_price_micros  Int?
+  output_price_micros Int?
   encrypted_api_key String?
   created_at        DateTime            @default(now())
   company           Company             @relation(fields: [company_id], references: [id])

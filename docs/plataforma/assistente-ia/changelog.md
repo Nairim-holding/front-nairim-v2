@@ -1,5 +1,17 @@
 # Histórico
 
+### 2026-12-18 — Modelos de outros provedores
+**Arquivos** `src/infra/ai/chat-completions-client.ts` (antes `deepseek-client.ts`), `src/infra/ai/model-check.ts` (novo), `src/infra/ai/pricing.ts`, `src/infra/factories/ai-chat-factory.ts`, `src/infra/ai/open-finance-advisor.ts`, `src/shared/data/ai-chat-terms.ts`.
+
+**Razão** Permitir que o chat e o extrato usem modelos de outros provedores compatíveis com a OpenAI.
+
+**Impacto**
+- O cliente envia `thinking` e `user_id` só para a DeepSeek. Para a OpenAI envia `max_completion_tokens` e não envia temperatura. Lê os tokens em cache nos dois formatos.
+- A pesquisa na internet só existe nos modelos da DeepSeek; nos outros a ferramenta não é oferecida.
+- O custo usa o preço do cadastro quando ele existe; senão, a tabela da DeepSeek; senão, zero.
+- **Termos novos (versão 2026-12-18): cada empresa precisa aceitar de novo.** O provedor passa a ser o do modelo escolhido. Minuta, a revisar pelo jurídico.
+- Migration `20261218020000_ai_model_providers` (aplicar antes do deploy).
+
 ### 2026-12-18 — Escolha pessoal de modelo
 **Arquivos** `src/infra/factories/ai-model-factory.ts`, `src/infra/ai/model-keys.ts`, `src/infra/ai/deepseek-account.ts`, `src/app/api/ai/chat/route.ts`, `src/infra/ai/open-finance-advisor.ts`.
 

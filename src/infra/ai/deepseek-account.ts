@@ -1,10 +1,8 @@
 import 'server-only';
 import { z } from 'zod';
 import { ValidationError } from '@/core/errors/domain-errors';
-import { env } from '@/infra/config/env';
 import { estimateTokenCapacity } from '@/infra/ai/pricing';
 
-const models = z.object({ data: z.array(z.object({ id: z.string() })) });
 const money = z.string().regex(/^-?\d+(\.\d+)?$/).transform(Number).pipe(z.number().finite());
 const balance = z.object({
   is_available: z.boolean(),
@@ -13,9 +11,9 @@ const balance = z.object({
   })),
 });
 
-async function get(path: '/models' | '/user/balance', apiKey: string): Promise<unknown> {
+async function get(path: '/user/balance', apiKey: string, baseUrl: string): Promise<unknown> {
   try {
-    const response = await fetch(env.DEEPSEEK_BASE_URL.replace(/\/+$/, '') + path, {
+    const response = await fetch(baseUrl.replace(/\/+$/, '') + path, {
       headers: { Authorization: 'Bearer ' + apiKey },
       signal: AbortSignal.timeout(8000), cache: 'no-store', redirect: 'error',
     });
@@ -30,15 +28,9 @@ async function get(path: '/models' | '/user/balance', apiKey: string): Promise<u
   }
 }
 
-export async function verifyDeepSeekModel(apiKey: string, model: string) {
-  const result = models.safeParse(await get('/models', apiKey));
-  if (!result.success || !result.data.data.some(item => item.id === model)) {
-    throw new ValidationError('A DeepSeek não confirmou a disponibilidade deste modelo para a chave.');
-  }
-}
-
-export async function readDeepSeekBalance(apiKey: string, model: string) {
-  const result = balance.safeParse(await get('/user/balance', apiKey));
+/** Saldo da conta DeepSeek (só esse provedor tem a consulta). */
+export async function readDeepSeekBalance(apiKey: string, model: string, baseUrl: string) {
+  const result = balance.safeParse(await get('/user/balance', apiKey, baseUrl));
   if (!result.success) throw new ValidationError('A DeepSeek não retornou um saldo válido.');
   const now = new Date();
   return {

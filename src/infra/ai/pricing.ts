@@ -9,6 +9,8 @@
  * Camada: infra.
  */
 import type { LlmUsage } from '@/core/ai/llm-client';
+import type { ModelPrice } from '@/core/ai/model-profiles';
+import type { AiProviderId } from '@/core/ai/providers';
 
 export const PRICES_CHECKED_AT = '2026-12-18';
 
@@ -31,6 +33,21 @@ export function estimateTokenCapacity(usd: number, model: string, at: Date) {
   const price = PEAK_PRICES[model.includes('pro') ? 'pro' : 'flash'];
   const budget = Math.max(0, usd) * 1_000_000 / (isPeakHour(at) ? 1 : 0.5);
   return { input: Math.floor(budget / price.miss), output: Math.floor(budget / price.output) };
+}
+
+/**
+ * Custo de um modelo cadastrado. O preço informado no cadastro vale para
+ * qualquer provedor (tokens em cache contam como entrada, para não subestimar);
+ * sem ele, só a DeepSeek tem tabela e os demais ficam fora do gasto e do limite.
+ */
+export function profileCost(profile: { provider: AiProviderId; price: ModelPrice | null }) {
+  return (usage: LlmUsage, model: string, at: Date): number => {
+    const { price } = profile;
+    if (price) {
+      return Math.ceil(((usage.cacheHitTokens + usage.cacheMissTokens) * price.input + usage.outputTokens * price.output) / 1_000_000);
+    }
+    return profile.provider === 'deepseek' ? costMicros(usage, model, at) : 0;
+  };
 }
 
 /** Custo em milionésimos de dólar (tokens × US$ por milhão). */

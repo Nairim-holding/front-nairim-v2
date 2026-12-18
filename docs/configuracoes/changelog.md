@@ -2,6 +2,17 @@
 
 Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 
+### 2026-12-18 — Assistente de IA: outros provedores e tela mais enxuta
+
+**Arquivos** `src/app/dashboard/configuracoes/AiModelSettings.tsx`, `src/core/ai/providers.ts` (novo), `src/server/actions/ai-models.ts`, `src/infra/repositories/prisma-ai-model-repository.ts`, migration `20261218020000_ai_model_providers`.
+
+**Razão** A chave e o modelo só aceitavam a DeepSeek. A seção também ocupava muito espaço com tabelas antes do que mais importa, que é o saldo.
+
+**Impacto**
+- O cadastro aceita DeepSeek, OpenAI, Google Gemini, OpenRouter, Groq ou outra API compatível com a OpenAI (só URL HTTPS pública). O modelo é um campo livre com sugestões. O cadastro valida com uma chamada de teste que inclui uma ferramenta.
+- Preço por 1 milhão de tokens opcional para os outros provedores. Sem preço, o modelo aparece como "Sem preço" e não entra no gasto nem no limite mensal.
+- A tela abre com três indicadores: saldo DeepSeek (só aparece se houver modelo DeepSeek), gasto do mês com barra do limite e consumo de hoje. Depois vêm o gráfico dos últimos 30 dias (gasto ou tokens) e a tabela por período, recolhida.
+
 ### 2026-12-18 — Modelos e consumo da DeepSeek
 
 **Arquivos** `src/app/dashboard/configuracoes/AiModelSettings.tsx`, `src/server/actions/ai-models.ts`, `src/core/ai/model-profiles.ts`, migration `20261218010000_ai_model_profiles`.

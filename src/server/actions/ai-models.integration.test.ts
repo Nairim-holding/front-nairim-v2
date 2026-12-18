@@ -46,7 +46,7 @@ const api = vi.fn(async (url: string, init: RequestInit) => {
       { currency: 'CNY', total_balance: '3.00', granted_balance: '0', topped_up_balance: '3.00' },
     ],
   });
-  if (path === '/chat/completions' && init.body) {
+  if (path.endsWith('/chat/completions') && init.body) {
     const chunk = { choices: [{ delta: { content: '{"candidato":null,"categoria":0}' }, finish_reason: 'stop' }] };
     return new Response('data: ' + JSON.stringify(chunk) + '\n\ndata: [DONE]\n\n');
   }
@@ -64,7 +64,7 @@ beforeAll(async () => {
   // No banco em memória, recria as tabelas pela migration real e testa seus gatilhos.
   await db.exec('DROP TABLE "AiModelPreference", "AiModelProfile"');
   for (const migration of ['20260908000000_restore_audit_trail', '20260911000000_move_logs_to_mongodb',
-    '20261007000000_complete_audit_coverage', '20261218010000_ai_model_profiles']) {
+    '20261007000000_complete_audit_coverage', '20261218010000_ai_model_profiles', '20261218020000_ai_model_providers']) {
     await db.exec(readFileSync('prisma/migrations/' + migration + '/migration.sql', 'utf8'));
   }
   await server.start();
@@ -118,6 +118,11 @@ it('consulta consumo da empresa e saldo da conta, sem converter CNY usando tarif
   expect(await actions.getAiModelsAction()).toMatchObject({
     data: { admin: { usage: { today: { hits: 20, misses: 40, output: 7 }, month: { costMicros: 12 }, total: { costMicros: 12 } } } },
   });
+  const daily = (await actions.getAiModelsAction() as { data: { admin: { usage: { daily: { tokens: number; costMicros: number }[] } } } })
+    .data.admin.usage.daily;
+  expect(daily).toHaveLength(30);
+  expect(daily.at(-1)).toMatchObject({ tokens: 67, costMicros: 12 });
+  expect(daily.slice(0, -1).every(d => d.tokens === 0)).toBe(true);
   expect(await actions.getDeepSeekBalanceAction('env')).toMatchObject({ data: { balances: [
     { total: 2.5, capacity: { input: expect.any(Number) } }, { total: 3, capacity: null },
   ] } });
@@ -166,4 +171,32 @@ it('recusa credencial sem chave mestra e não expõe falhas do provedor', async 
   expect(await actions.registerAiModelAction({ ...profile, apiKey: undefined })).toMatchObject({ ok: true });
   expect((await prisma.aiModelProfile.findFirstOrThrow()).encrypted_api_key).toBeNull();
   expect(await actions.chooseAiModelAction('env')).toMatchObject({ ok: true });
+});
+
+it('cadastra modelo de outro provedor com a própria chave e o preço informado', async () => {
+  const openai = { label: 'GPT', provider: 'openai', model: 'gpt-5-mini', apiKey: 'sk-openai-test-key', price: { input: 0.25, output: 2 } };
+  expect(await actions.registerAiModelAction({ ...openai, apiKey: undefined })).toMatchObject({ ok: false, status: 400 });
+  expect(await actions.registerAiModelAction({ ...openai, provider: 'custom', baseUrl: 'http://10.0.0.1/v1' })).toMatchObject({ status: 400 });
+  expect(await actions.registerAiModelAction({ ...openai, provider: 'custom', baseUrl: 'https://localhost/v1' })).toMatchObject({ status: 400 });
+  expect(api).not.toHaveBeenCalled();
+  expect(await actions.registerAiModelAction(openai)).toMatchObject({ ok: true });
+  const [url, init] = api.mock.calls.at(-1)!;
+  expect(url).toBe('https://api.openai.com/v1/chat/completions');
+  const body = JSON.parse(String(init.body));
+  expect(body).toMatchObject({ model: 'gpt-5-mini', tools: [expect.anything()] });
+  expect(body).not.toHaveProperty('thinking');
+  const row = await prisma.aiModelProfile.findFirstOrThrow({ where: { label: 'GPT' } });
+  expect(row).toMatchObject({ provider: 'openai', base_url: null, input_price_micros: 250_000, output_price_micros: 2_000_000 });
+  expect(await actions.getAiModelsAction()).toMatchObject({ data: { options: expect.arrayContaining([
+    expect.objectContaining({ id: row.id, provider: 'openai', priced: true }),
+  ]) } });
+  expect(await actions.getDeepSeekBalanceAction(row.id)).toMatchObject({ status: 400 });
+
+  expect(await actions.registerAiModelAction({
+    label: 'Próprio', provider: 'custom', model: 'meu/modelo', apiKey: 'chave-propria-123', baseUrl: 'https://llm.exemplo.com/v1/',
+  })).toMatchObject({ ok: true });
+  expect(api.mock.calls.at(-1)![0]).toBe('https://llm.exemplo.com/v1/chat/completions');
+  expect(await prisma.aiModelProfile.findFirstOrThrow({ where: { label: 'Próprio' } }))
+    .toMatchObject({ base_url: 'https://llm.exemplo.com/v1', input_price_micros: null });
+  await prisma.aiModelProfile.deleteMany({ where: { label: { in: ['GPT', 'Próprio'] } } });
 });

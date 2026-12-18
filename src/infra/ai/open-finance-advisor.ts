@@ -1,10 +1,10 @@
 import 'server-only';
 import { z } from 'zod';
 import type { Advisor } from '@/core/use-cases/open-finance/suggestions';
-import { DeepSeekClient } from '@/infra/ai/deepseek-client';
-import { costMicros } from '@/infra/ai/pricing';
+import { ChatCompletionsClient } from '@/infra/ai/chat-completions-client';
+import { profileCost } from '@/infra/ai/pricing';
 import { acquireChatSlot, checkQuota } from '@/infra/ai/usage-guard';
-import { env, isAiChatConfigured } from '@/infra/config/env';
+import { isAiChatConfigured } from '@/infra/config/env';
 import { aiTenantKey } from '@/infra/factories/ai-chat-factory';
 import { aiModels } from '@/infra/factories/ai-model-factory';
 import { findAiSettings, PrismaAiChatStore, readAiUsage } from '@/infra/repositories/prisma-ai-chat-repository';
@@ -34,10 +34,8 @@ export function openFinanceAdvisor(companyId: string, userId: string, permitted:
       try {
         const today = occupancyDate();
         if (checkQuota(settings, await readAiUsage(companyId, userId, today), today)) return null;
-        const client = new DeepSeekClient({
-          ...await aiModels.resolve(companyId, userId), baseUrl: env.DEEPSEEK_BASE_URL,
-          firstTokenTimeoutMs: 5000, totalTimeoutMs: 8000,
-        });
+        const profile = await aiModels.resolve(companyId, userId);
+        const client = new ChatCompletionsClient({ ...profile, firstTokenTimeoutMs: 5000, totalTimeoutMs: 8000 });
         const stream = client.stream({
           messages: [{ role: 'system', content: prompt }, { role: 'user', content: JSON.stringify(signals) }],
           tools: [], toolChoice: 'none', maxTokens: 80, userKey: aiTenantKey(companyId),
@@ -46,7 +44,7 @@ export function openFinanceAdvisor(companyId: string, userId: string, permitted:
           if (event.type !== 'done') continue;
           const usage = event.usage ?? { cacheHitTokens: 0, cacheMissTokens: 0, outputTokens: 0 };
           await new PrismaAiChatStore(companyId, userId, () => today).recordUsage({
-            messages: 1, llmCalls: 1, toolCalls: 0, usage, costMicros: costMicros(usage, event.model, new Date()),
+            messages: 1, llmCalls: 1, toolCalls: 0, usage, costMicros: profileCost(profile)(usage, event.model, new Date()),
           });
           if (event.finishReason !== 'stop') return null;
           const answer = decision.parse(JSON.parse(event.content));

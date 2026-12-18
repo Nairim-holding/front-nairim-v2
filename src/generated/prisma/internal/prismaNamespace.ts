@@ -6062,6 +6062,10 @@ export const AiModelProfileScalarFieldEnum = {
   company_id: 'company_id',
   label: 'label',
   model: 'model',
+  provider: 'provider',
+  base_url: 'base_url',
+  input_price_micros: 'input_price_micros',
+  output_price_micros: 'output_price_micros',
   encrypted_api_key: 'encrypted_api_key',
   created_at: 'created_at'
 } as const

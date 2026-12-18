@@ -55,7 +55,7 @@ let db: PGlite;
 let server: PGLiteSocketServer;
 let prisma: typeof import('@/infra/database/prisma').default;
 let registry: typeof import('./tool-registry');
-let DeepSeekClient: typeof import('./deepseek-client').DeepSeekClient;
+let ChatCompletionsClient: typeof import('./chat-completions-client').ChatCompletionsClient;
 let costMicros: typeof import('./pricing').costMicros;
 const sentToProvider: string[] = [];
 const searched: string[] = [];
@@ -234,7 +234,7 @@ describe.skipIf(!enabled)('avaliação com o modelo real (AI_EVAL=1)', () => {
 
     prisma = (await import('@/infra/database/prisma')).default;
     registry = await import('./tool-registry');
-    ({ DeepSeekClient } = await import('./deepseek-client'));
+    ({ ChatCompletionsClient } = await import('./chat-completions-client'));
     ({ costMicros } = await import('./pricing'));
     await seed();
     // Daqui em diante, tudo roda com as mesmas permissões do usuário de produção.
@@ -246,7 +246,7 @@ describe.skipIf(!enabled)('avaliação com o modelo real (AI_EVAL=1)', () => {
       return realFetch(url, init);
     });
     deps = {
-      llm: new DeepSeekClient({ apiKey: process.env.DEEPSEEK_API_KEY!, baseUrl: 'https://api.deepseek.com', model: 'deepseek-flash' }),
+      llm: new ChatCompletionsClient({ apiKey: process.env.DEEPSEEK_API_KEY!, baseUrl: 'https://api.deepseek.com', model: 'deepseek-flash' }),
       store: memory.store,
       tools: registry.createToolRunner({
         companyId: COMPANY, db: prisma as never, today: () => today, access: () => true, loadAccess: async () => () => true,
