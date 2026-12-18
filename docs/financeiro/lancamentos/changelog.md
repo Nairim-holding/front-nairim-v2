@@ -2,6 +2,14 @@
 
 Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 
+### 2026-12-18 — Extrato já identifica cada movimento
+
+**Arquivos** `src/components/domain/financial/OpenFinance/`, `src/core/entities/open-finance-reconciliation.ts` e `src/core/use-cases/open-finance/`.
+
+**Razão** Ao abrir o extrato, a coluna de conciliação ficava vazia: a instituição só era escolhida se o nome fosse idêntico ao do banco ("Banco do Brasil Empresas" × "BB"). A categoria quase nunca era sugerida e o modal de revisão rolava para o lado.
+
+**Impacto** A instituição vem escolhida pela escolha anterior neste navegador, pelo nome ou sigla do banco ou pela quantidade de lançamentos compatíveis. Cada linha mostra "Já lançado", "N lançamentos possíveis" ou "Não lançado", com o botão da ação, e o topo resume os totais. A revisão já marca o lançamento encontrado. A sugestão de categoria trata plural e compara com o nome de subcategorias e o histórico com sufixos variáveis do banco.
+
 ### 2026-12-18 — Conciliação de extrato com sugestões da DeepSeek
 
 **Arquivos** `src/server/actions/open-finance.ts`, `src/core/use-cases/open-finance/`, `src/infra/ai/open-finance-advisor.ts`, `src/infra/repositories/prisma-open-finance-reconciliation-repository.ts`, `src/components/domain/financial/OpenFinance/` e migration `20261218000000_open_finance_reconciliation`.

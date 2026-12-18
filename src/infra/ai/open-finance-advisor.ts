@@ -17,8 +17,10 @@ const prompt = `Ajude a conciliar um movimento bancário. Responda APENAS com JS
 Substitua cada null pelo índice (a partir de 0) na respectiva lista se houver evidência suficiente.
 Candidatos já têm mesma conta, natureza e valor. Dias é a diferença de data, similaridade textual vai de 0 a 100.
 Prefira descrições compatíveis e data próxima. Em caso de empate ou dúvida mantenha null.
-Categoria é uma sugestão para um novo lançamento. Considere os sinais financeiros e quantos lançamentos semelhantes
-há no histórico. Não deduza categoria só pelo meio de pagamento. Use null se faltarem evidências.`;
+Categoria é uma sugestão para um novo lançamento, que a pessoa confere antes de salvar. Considere os sinais financeiros
+e quantos lançamentos semelhantes há no histórico. Se um sinal do movimento (ex.: tarifa, iof, juros, aluguel, imposto)
+aparece nos sinais de uma única categoria, escolha-a. Não deduza categoria só pelo meio de pagamento (pix, ted, boleto).
+Use null se faltarem evidências.`;
 
 export function openFinanceAdvisor(companyId: string, userId: string, permitted: boolean): Advisor {
   return async signals => {

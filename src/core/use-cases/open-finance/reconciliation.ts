@@ -30,7 +30,9 @@ export class ReconcileStatement {
     ]);
     const movements: StatementRow[] = page.movements.map(movement => ({
       ...movement, period, linked: data.linked.get(movement.id) ?? null,
-      matches: matches(data, movement).map(({ id, institutionId }) => ({ id, institutionId })),
+      matches: matches(data, movement).map(({ id, institutionId, description, date, status }) => ({
+        id, institutionId, description, date, status,
+      })),
     }));
     return { ...page, movements, institutions };
   }

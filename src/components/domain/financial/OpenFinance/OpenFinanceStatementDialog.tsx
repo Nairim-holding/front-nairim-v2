@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { canReconcile, type StatementRow } from '@/core/entities/open-finance-reconciliation';
+import { canReconcile, guessInstitution, type StatementRow } from '@/core/entities/open-finance-reconciliation';
 import MovementReview from '@/components/domain/financial/OpenFinance/MovementReview';
 import { getOpenFinanceStatementAction } from '@/server/actions/open-finance';
 import { describeActionError } from '@/shared/actions/action-result';
@@ -19,6 +19,20 @@ function recentPeriod() {
 
 function displayDate(date: string) {
   return date.split('-').reverse().join('/');
+}
+
+const smallButtonClass = 'mt-1 inline-flex items-center justify-center rounded-md border border-ui-border bg-surface px-2 py-1 text-xs font-medium text-content hover:bg-surface-subtle disabled:opacity-50';
+const rememberKey = (bankName: string) => 'nairim:open-finance-institution:' + bankName;
+
+function remembered(bankName: string) {
+  try { return localStorage.getItem(rememberKey(bankName)); } catch { return null; }
+}
+
+function remember(bankName: string, id: string) {
+  try {
+    if (id) localStorage.setItem(rememberKey(bankName), id);
+    else localStorage.removeItem(rememberKey(bankName));
+  } catch { /* navegação privada: só não lembra a escolha */ }
 }
 
 type StatementResult = Awaited<ReturnType<typeof getOpenFinanceStatementAction>>;
@@ -48,9 +62,8 @@ export default function OpenFinanceStatementDialog({ onClose, canViewSettings, o
       setView(data);
       setAppliedPeriod(requestedPeriod);
       if (data.status === 'ready') {
-        const sameName = data.institutions.filter(i => i.name.localeCompare(data.bankName, 'pt-BR', { sensitivity: 'base' }) === 0);
         setInstitutionId(current => data.institutions.some(i => i.id === current) ? current
-          : sameName.length === 1 ? sameName[0].id : '');
+          : guessInstitution(data.bankName, data.institutions, data.movements, remembered(data.bankName)));
         setRows((current) => cursor
           ? [...new Map([...current, ...data.movements].map((movement) => [movement.id, movement])).values()]
           : data.movements);
@@ -72,6 +85,14 @@ export default function OpenFinanceStatementDialog({ onClose, canViewSettings, o
 
   const accountMissing = view?.status === 'not-connected' || view?.status === 'reauthorize';
   const institution = view?.status === 'ready' && view.institutions.find(i => i.id === institutionId);
+  const own = (movement: StatementRow) => movement.matches.filter(m => m.institutionId === institutionId);
+  const summary = institution ? rows.reduce((acc, row) => {
+    if (row.linked) acc.linked++;
+    else if (!canReconcile(row)) acc.other++;
+    else if (own(row).length) acc.found++;
+    else acc.missing++;
+    return acc;
+  }, { linked: 0, found: 0, missing: 0, other: 0 }) : null;
 
   return (
     <OpenFinanceDialog title="Extrato bancário" onClose={onClose}>
@@ -111,11 +132,21 @@ export default function OpenFinanceStatementDialog({ onClose, canViewSettings, o
               <label className="grid gap-1">
                 Instituição no Nairim para conciliar este extrato
                 <select className={openFinanceInputClass} value={institutionId} disabled={loading}
-                  onChange={event => setInstitutionId(event.target.value)}>
+                  onChange={event => { setInstitutionId(event.target.value); remember(view.bankName, event.target.value); }}>
                   <option value="">{view.institutions.length ? 'Selecione a conta correspondente' : 'Nenhuma instituição ativa'}</option>
                   {view.institutions.map(i => <option key={i.id} value={i.id}>{i.name}</option>)}
                 </select>
               </label>
+            )}
+            {summary && rows.length > 0 && (
+              <p className="flex flex-wrap gap-x-4 gap-y-1 text-content-muted" role="status">
+                <span><strong className="text-state-success">{summary.found}</strong> já lançados, aguardando vínculo</span>
+                <span><strong className="text-state-warning">{summary.missing}</strong> sem lançamento</span>
+                <span><strong className="text-content">{summary.linked}</strong> vinculados</span>
+              </p>
+            )}
+            {!institution && view.institutions.length > 0 && canViewSettings && (
+              <p className="text-state-warning">Selecione a instituição para identificar os lançamentos de cada movimento.</p>
             )}
             {message && <p role="status" className="text-state-success">{message}</p>}
             <div className="overflow-x-auto rounded-lg border border-ui-border">
@@ -125,7 +156,7 @@ export default function OpenFinanceStatementDialog({ onClose, canViewSettings, o
                 </thead>
                 <tbody className="divide-y divide-ui-border">
                   {rows.map((movement) => {
-                    const count = movement.matches.filter(m => m.institutionId === institutionId).length;
+                    const found = own(movement);
                     return (
                     <tr key={movement.id}>
                       <td className="whitespace-nowrap px-3 py-2">{displayDate(movement.date)}</td>
@@ -133,14 +164,30 @@ export default function OpenFinanceStatementDialog({ onClose, canViewSettings, o
                       <td className={`whitespace-nowrap px-3 py-2 text-right tabular-nums ${movement.amount < 0 ? 'text-state-error' : 'text-state-success'}`}>
                         {movement.amount.toLocaleString('pt-BR', { style: 'currency', currency: movement.currency })}
                       </td>
-                      <td className="px-3 py-2">
+                      <td className="min-w-44 max-w-60 px-3 py-2 align-top">
                         {movement.linked ? (
-                          <><strong className="text-state-success">Vinculado</strong><p className="text-xs">{movement.linked}</p></>
-                        ) : !canReconcile(movement) ? 'Valor não suportado' : institution ? (
-                          <button type="button" className={openFinanceButtonClass} disabled={loading} onClick={() => setReviewing(movement)}>
-                            {count ? (count === 1 ? '1 possível vínculo' : count + ' possíveis vínculos') : 'Analisar'}
-                          </button>
-                        ) : '—'}
+                          <><strong className="text-state-success">Vinculado</strong><p className="break-words text-xs">{movement.linked}</p></>
+                        ) : !canReconcile(movement) ? <span className="text-content-muted">Valor não suportado</span>
+                          : !institution ? <span className="text-content-muted">Selecione a instituição</span>
+                          : found.length === 1 ? (
+                            <>
+                              <strong className="text-state-success">Já lançado</strong>
+                              <p className="break-words text-xs text-content-muted">
+                                {found[0].description || 'Sem descrição'} · {displayDate(found[0].date)}{found[0].status === 'PENDING' && ' · pendente'}
+                              </p>
+                              <button type="button" className={smallButtonClass} disabled={loading} onClick={() => setReviewing(movement)}>Conferir e vincular</button>
+                            </>
+                          ) : found.length > 1 ? (
+                            <>
+                              <strong className="text-state-success">{found.length} lançamentos possíveis</strong>
+                              <button type="button" className={smallButtonClass} disabled={loading} onClick={() => setReviewing(movement)}>Escolher</button>
+                            </>
+                          ) : (
+                            <>
+                              <strong className="text-state-warning">Não lançado</strong>
+                              <button type="button" className={smallButtonClass} disabled={loading} onClick={() => setReviewing(movement)}>Lançar</button>
+                            </>
+                          )}
                       </td>
                     </tr>
                     );

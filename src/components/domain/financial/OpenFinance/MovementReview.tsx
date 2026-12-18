@@ -8,7 +8,10 @@ import { describeActionError } from '@/shared/actions/action-result';
 import { displayDate } from '@/shared/utils/date-utils';
 import OpenFinanceDialog, { openFinanceButtonClass, openFinanceInputClass } from '@/components/domain/financial/OpenFinance/OpenFinanceDialog';
 
-type Review = Extract<Awaited<ReturnType<typeof reviewOpenFinanceMovementAction>>, { ok: true }>['data'];
+// Sem largura fixa, o select cresce até o nome mais longo da lista e o modal ganha rolagem lateral.
+const fieldClass = openFinanceInputClass + ' w-full min-w-0 max-w-full';
+
+type Review =Extract<Awaited<ReturnType<typeof reviewOpenFinanceMovementAction>>, { ok: true }>['data'];
 interface Props {
   movement: StatementRow;
   institution: Option;
@@ -22,7 +25,7 @@ function Field({ label, options, value, onChange, required }: {
   return (
     <label className="grid min-w-0 gap-1">
       {label}
-      <select required={required} value={value ?? ''} className={openFinanceInputClass} onChange={e => onChange(e.target.value)}>
+      <select required={required} value={value ?? ''} className={fieldClass} onChange={e => onChange(e.target.value)}>
         <option value="">{required ? 'Selecione' : 'Nenhum'}</option>
         {options.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
       </select>
@@ -54,13 +57,17 @@ export default function MovementReview({ movement, institution, onClose, onSaved
         if (!result.ok) { setError(describeActionError(result)); return; }
         setReview(result.data);
         setClassification(result.data.classification);
-        if (!result.data.candidates.length && canCreate) setChoice('new');
+        const { candidates, suggestedId } = result.data;
+        const linkable = candidates.filter(c => !(c.transfer && c.status === 'PENDING'));
+        const preferred = linkable.find(c => c.id === suggestedId) ?? (linkable.length === 1 ? linkable[0] : undefined);
+        if (preferred && canEdit) setChoice(preferred.id);
+        else if (!candidates.length && canCreate) setChoice('new');
       } catch {
         if (!cancelled) setError('Não foi possível analisar o movimento. Abra a revisão novamente.');
       }
     });
     return () => { cancelled = true; cancelAnimationFrame(frame); };
-  }, [reference, canCreate]);
+  }, [reference, canCreate, canEdit]);
 
   async function save(decision: Decision) {
     setSaving(true);
@@ -132,18 +139,18 @@ export default function MovementReview({ movement, institution, onClose, onSaved
               )}
               {!canCreate && !review.candidates.length && <p>Seu grupo não tem permissão para criar lançamentos.</p>}
               {choice === 'new' && canCreate && (
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="grid gap-1 sm:col-span-2">
+                <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
+                  <label className="grid min-w-0 gap-1 sm:col-span-2">
                     Descrição
-                    <input required maxLength={1000} className={openFinanceInputClass} value={description} onChange={e => setDescription(e.target.value)} />
+                    <input required maxLength={1000} className={fieldClass} value={description} onChange={e => setDescription(e.target.value)} />
                   </label>
-                  <label className="grid gap-1">
+                  <label className="grid min-w-0 gap-1">
                     Data do evento
-                    <input required type="date" className={openFinanceInputClass} value={eventDate} onChange={e => setEventDate(e.target.value)} />
+                    <input required type="date" className={fieldClass} value={eventDate} onChange={e => setEventDate(e.target.value)} />
                   </label>
-                  <label className="grid gap-1">
+                  <label className="grid min-w-0 gap-1">
                     Data de efetivação
-                    <input readOnly type="date" className={openFinanceInputClass} value={movement.date} />
+                    <input readOnly type="date" className={fieldClass} value={movement.date} />
                   </label>
                   <Field label="Categoria" required options={review.catalog.categories} value={classification.category_id}
                     onChange={category_id => setClassification({ ...classification, category_id, subcategory_id: null })} />
