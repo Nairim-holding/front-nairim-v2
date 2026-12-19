@@ -1,5 +1,17 @@
 # Histórico
 
+### 2026-12-19 — Gráficos nas respostas e planejado nos gastos
+**Arquivos** `src/core/ai/charts.ts` (novo), `src/components/chat/ChartBlockView.tsx` (novo), `src/components/chat/DataBlockView.tsx`, `src/core/ai/types.ts`, `src/infra/ai/tools/` (`balances.ts` e `planning.ts` novos; `financial.ts`, `portfolio.ts`, `income-by-property.ts`, `portfolio-groups.ts`, `leases.ts`, `investments.ts`, `compare.ts`), `src/core/ai/system-prompt.ts`, `src/core/ai/pseudonymizer.ts`, `src/core/utils/planned-amount.ts` (movido do repositório de planejamento), `scripts/ai-readonly-grants.sql`.
+
+**Razão** Pedido do cliente (doc. 58, 19/12/2026): respostas mais visuais, com gráficos quando possível, e os exemplos "onde gastei mais este mês" (barras Despesas × Planejado), "total de gastos do mês" (rosca Despesas × Disponível) e "quanto gastei com padaria" (velocímetro do orçamento), além de saldo das contas, imóveis sem locação e vacância.
+
+**Impacto**
+- Bloco novo `chart` (barras, rosca, velocímetro), montado no servidor com os números do banco e mostrado antes da tabela. Ver [domínio](domain.md#gráficos-coreaichartsts).
+- `resumo_financeiro` traz o planejado por categoria/subcategoria (com `planning`), o percentual de cada grupo, o que excedeu, as planejadas sem lançamento e os dias até o fim do período.
+- Ferramenta nova `saldo_contas` (`financial-institutions`), referência `CTA`. `resumo_carteira` traz a taxa de vacância física.
+- Prompt `2026-12-19.1`: formato de lista com nome em negrito, valor, percentual, planejado e 🔴/🟢.
+- **Antes do deploy:** aplicar `scripts/ai-readonly-grants.sql` (agora com `Planning` e `PlanningMonth`) nos três bancos. Sem ele o planejado não aparece.
+
 ### 2026-12-18 — Modelos de outros provedores
 **Arquivos** `src/infra/ai/chat-completions-client.ts` (antes `deepseek-client.ts`), `src/infra/ai/model-check.ts` (novo), `src/infra/ai/pricing.ts`, `src/infra/factories/ai-chat-factory.ts`, `src/infra/ai/open-finance-advisor.ts`, `src/shared/data/ai-chat-terms.ts`.
 

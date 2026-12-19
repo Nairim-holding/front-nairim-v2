@@ -4,6 +4,7 @@
  * Camada: infra.
  */
 import { z } from 'zod';
+import { rankingChart } from '@/core/ai/charts';
 import { formatBRL, formatDateBR, isoDate, sumMoney } from '@/core/ai/format';
 import type { Prisma } from '@/generated/prisma/client';
 import { findOverdueLeasesForCompany } from '@/server/queries/lease-overdue';
@@ -261,6 +262,13 @@ export const overdueRentTool = defineTool({
             cells: { nome: group.name, pendencias: group.amounts.length, dias: group.maxDays, total: group.total },
           })),
         },
+        charts: [rankingChart({
+          title: `Inadimplência por ${label.toLowerCase()}`,
+          subtitle: 'Total devido hoje',
+          valueName: 'Total devido',
+          tone: 'alert',
+          items: ranked.map((group) => ({ label: group.name, value: group.total })),
+        })],
       });
     }
 

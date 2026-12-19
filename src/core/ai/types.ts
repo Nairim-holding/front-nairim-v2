@@ -29,6 +29,49 @@ export interface SourceRef {
   href?: string;
 }
 
+/**
+ * Papel da cor no gráfico; a cor de verdade vem do tema na tela.
+ * `muted` = referência discreta (planejado, período base);
+ * `series` = paleta do tema, na ordem dos itens.
+ */
+export type ChartTone = 'income' | 'expense' | 'alert' | 'muted' | 'neutral' | 'series';
+
+export interface ChartSeries {
+  name: string;
+  tone: ChartTone;
+  values: number[];
+  /** Cor de cada barra, quando difere da série (ex.: gasto acima do planejado). */
+  tones?: (ChartTone | null)[];
+  /** Texto curto ao lado do valor de cada barra (ex.: "251%"). */
+  notes?: (string | null)[];
+}
+
+/** Gráfico montado no servidor com os mesmos números da tabela. */
+export type ChartSpec =
+  | {
+      type: 'bar';
+      /** horizontal = ranking (nomes longos); vertical = sequência de meses ou poucos itens. */
+      orientation: 'horizontal' | 'vertical';
+      format: ColumnFormat;
+      categories: string[];
+      series: ChartSeries[];
+    }
+  | {
+      type: 'donut';
+      format: ColumnFormat;
+      slices: { name: string; value: number; tone: ChartTone }[];
+      /** Destaque no centro (ex.: total gasto, taxa de vacância). */
+      center?: { value: number; label: string; format: ColumnFormat };
+    }
+  | {
+      type: 'gauge';
+      /** Percentual usado; pode passar de 100. */
+      percent: number;
+      label: string;
+      detail: string;
+      tone: ChartTone;
+    };
+
 /** Dado exibido na tela com os valores do banco. Nunca passa pelo modelo. */
 export type DataBlock =
   | {
@@ -46,6 +89,14 @@ export type DataBlock =
       id: string;
       title: string;
       metrics: { label: string; value: number; format: ColumnFormat }[];
+      source: SourceRef;
+    }
+  | {
+      kind: 'chart';
+      id: string;
+      title: string;
+      subtitle?: string;
+      chart: ChartSpec;
       source: SourceRef;
     };
 

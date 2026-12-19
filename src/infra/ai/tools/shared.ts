@@ -151,8 +151,12 @@ export function found(input: {
   data: Record<string, unknown>;
   block: ExtraBlock;
   extraBlocks?: ExtraBlock[];
+  /** Gráficos montados com os mesmos números (`core/ai/charts`); `null` = sem gráfico. */
+  charts?: (ExtraBlock | null)[];
   rowCount: number;
 }): ToolOutcome {
+  const charts = (input.charts ?? []).filter((chart): chart is ExtraBlock => chart !== null);
+  if (charts.length) input = { ...input, extraBlocks: [...(input.extraBlocks ?? []), ...charts] };
   return {
     status: 'ok',
     llm: {
@@ -200,6 +204,8 @@ export interface CategoryMatch {
   /** Lançamentos da categoria ou da subcategoria encontrada. */
   where: Prisma.TransactionWhereInput;
   names: string[];
+  categoryIds: string[];
+  subcategoryIds: string[];
 }
 
 /**
@@ -221,5 +227,7 @@ export async function matchCategories(db: ExtendedPrisma, companyId: string, ter
   return {
     where: { OR: [{ category_id: { in: categoryIds } }, { subcategory_id: { in: subcategoryIds } }] },
     names: [...new Set(all.filter(hit).map((row) => row.name))],
+    categoryIds,
+    subcategoryIds,
   };
 }

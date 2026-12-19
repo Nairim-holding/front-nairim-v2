@@ -272,6 +272,22 @@ describe('orquestrador do assistente', () => {
     expect(run.conversations.get('c1')!.messages.at(-1)?.blocks).toHaveLength(4);
   });
 
+  it('mostra o gráfico antes da tabela da mesma consulta', async () => {
+    const base = tools();
+    const runner: ToolRunner = {
+      ...base,
+      async run(name, args, refs, grounded) {
+        const outcome = await base.run(name, args, refs, grounded);
+        const source = { module: 'Relatórios', label: 'Resumo' };
+        const chart = { type: 'donut' as const, format: 'currency' as const, slices: [] };
+        return { ...outcome, extraBlocks: [{ kind: 'chart', id: '', title: 'Gráfico', chart, source }] };
+      },
+    };
+    const events = await setup([{ call: { name: 'listar', args: '{}' } }, { text: ['Pronto.'] }], runner).ask('quanto gastei');
+    const shown = events.flatMap((event) => (event.type === 'data' ? [[event.block.kind, event.block.id]] : []));
+    expect(shown).toEqual([['chart', 'call-1-2'], [expect.not.stringMatching('chart'), 'call-1']]);
+  });
+
   it('responde "não encontrada" para conversa que não é do usuário', async () => {
     const events = await setup([]).ask('oi', { conversationId: 'de-outro' });
     expect(events).toEqual([expect.objectContaining({ type: 'error', code: 'NOT_FOUND' })]);

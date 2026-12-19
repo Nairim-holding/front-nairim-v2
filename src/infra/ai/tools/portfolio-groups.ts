@@ -10,6 +10,7 @@
  * Camada: infra.
  */
 import { z } from 'zod';
+import { rankingChart } from '@/core/ai/charts';
 import { formatBRL, sumMoney } from '@/core/ai/format';
 import { effectiveStatus } from './property-data';
 import { monthlyCommission } from './properties';
@@ -201,6 +202,22 @@ export const portfolioGroupsTool = defineTool({
           },
         })),
       },
+      // Com contratos, o aluguel mensal; sem acesso a eles, a quantidade de imóveis.
+      charts: [seesLeases
+        ? rankingChart({
+          title: `Aluguel mensal por ${GROUP_LABEL[by].toLowerCase()}`,
+          subtitle: 'Contratos vigentes hoje',
+          valueName: 'Aluguel mensal',
+          tone: 'income',
+          items: ranked.filter((group) => group.rent > 0).map((group) => ({ label: group.name, value: group.rent })),
+        })
+        : rankingChart({
+          title: `Imóveis por ${GROUP_LABEL[by].toLowerCase()}`,
+          format: 'number',
+          valueName: 'Imóveis',
+          tone: 'neutral',
+          items: [...ranked].sort((a, b) => b.properties - a.properties).map((group) => ({ label: group.name, value: group.properties })),
+        })],
     });
   },
 });

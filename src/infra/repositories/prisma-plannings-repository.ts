@@ -2,6 +2,7 @@ import { financialDateField } from '@/core/entities/financial-report';
 import prisma from '@/infra/database/prisma';
 import { isConsolidatedReporting } from '@/infra/database/reporting-context';
 import { consolidatePlanning } from '@/core/utils/consolidated-planning';
+import { sumPlannedOverMonths } from '@/core/utils/planned-amount';
 import type { PlanningsRepository } from '@/core/repositories/plannings-repository';
 import type {
   MonthlyData,
@@ -57,52 +58,6 @@ function round2(value: number): number {
 
 function monthKey(date: Date): string {
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
-}
-
-/**
- * Planejado de um planejamento.
- *
- * `overPeriod = true` (gráficos do dashboard): soma um valor por mês do
- * recorte — espelha o realizado, que soma os lançamentos de todos os meses.
- *  - FIXED: `default_amount` em cada mês (12 meses => 12x o valor mensal).
- *  - VARIABLE: o valor gravado de cada mês-calendário; mês sem registro = 0.
- *    `monthly_values` não tem ano, então Jan/25 e Jan/26 usam ambos Janeiro.
- *
- * `overPeriod = false` (padrão, tela de Planejamento): valor de um único mês,
- * comportamento original — FIXED usa `default_amount` e VARIABLE o mês
- * corrente do relógio.
- */
-function sumPlannedOverMonths(
-  planning: { type: string; default_amount: unknown; monthly_values: Array<{ month: number; amount: unknown }> } | undefined,
-  months: Array<{ month: number; year: number }>,
-  overPeriod: boolean,
-): number {
-  if (!planning) return 0;
-
-  if (!overPeriod) {
-    if (planning.type === 'FIXED') return Number(planning.default_amount ?? 0);
-    if (planning.type === 'VARIABLE') {
-      const currentMonth = new Date().getMonth() + 1;
-      const mv = planning.monthly_values.find((m) => m.month === currentMonth);
-      return Number(mv?.amount ?? 0);
-    }
-    return 0;
-  }
-
-  if (planning.type === 'FIXED') {
-    return Number(planning.default_amount ?? 0) * months.length;
-  }
-
-  if (planning.type === 'VARIABLE') {
-    let total = 0;
-    for (const { month } of months) {
-      const mv = planning.monthly_values.find((m) => m.month === month);
-      total += Number(mv?.amount ?? 0);
-    }
-    return total;
-  }
-
-  return 0;
 }
 
 export class PrismaPlanningsRepository implements PlanningsRepository {

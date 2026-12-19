@@ -8,6 +8,7 @@
  * Camada: infra.
  */
 import { z } from 'zod';
+import { periodTitle, rankingChart } from '@/core/ai/charts';
 import { formatBRL, formatDateBR, sumMoney } from '@/core/ai/format';
 import { matchReportLease } from '@/core/entities/lease-report-matching';
 import type { Prisma } from '@/generated/prisma/client';
@@ -149,6 +150,13 @@ export const incomeByPropertyTool = defineTool({
           cells: { imovel: entry.title, lancamentos: entry.entries, receita: entry.total },
         })),
       },
+      charts: [rankingChart({
+        title: 'Receita por imóvel',
+        subtitle: periodTitle(args.de, args.ate),
+        valueName: 'Receita',
+        tone: 'income',
+        items: ranked.map((entry) => ({ label: entry.title, value: entry.total })),
+      })],
     });
   },
 });
