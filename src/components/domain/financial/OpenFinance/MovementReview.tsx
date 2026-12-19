@@ -10,8 +10,9 @@ import OpenFinanceDialog, { openFinanceButtonClass, openFinanceInputClass } from
 
 // Sem largura fixa, o select cresce até o nome mais longo da lista e o modal ganha rolagem lateral.
 const fieldClass = openFinanceInputClass + ' w-full min-w-0 max-w-full';
+const brl = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
-type Review =Extract<Awaited<ReturnType<typeof reviewOpenFinanceMovementAction>>, { ok: true }>['data'];
+type Review = Extract<Awaited<ReturnType<typeof reviewOpenFinanceMovementAction>>, { ok: true }>['data'];
 interface Props {
   movement: StatementRow;
   institution: Option;
@@ -60,8 +61,10 @@ export default function MovementReview({ movement, institution, onClose, onSaved
         const { candidates, suggestedId } = result.data;
         const linkable = candidates.filter(c => !(c.transfer && c.status === 'PENDING'));
         const preferred = linkable.find(c => c.id === suggestedId) ?? (linkable.length === 1 ? linkable[0] : undefined);
+        const { leases } = result.data;
         if (preferred && canEdit) setChoice(preferred.id);
-        else if (!candidates.length && canCreate) setChoice('new');
+        else if (!candidates.length && leases.length === 1 && canEdit) setChoice('lease:' + leases[0].leaseId);
+        else if (!candidates.length && !leases.length && canCreate) setChoice('new');
       } catch {
         if (!cancelled) setError('Não foi possível analisar o movimento. Abra a revisão novamente.');
       }
@@ -85,6 +88,8 @@ export default function MovementReview({ movement, institution, onClose, onSaved
 
   const selected = review?.candidates.find(c => c.id === choice);
   const pending = selected?.status === 'PENDING';
+  const lease = review?.leases.find(l => 'lease:' + l.leaseId === choice);
+  const found = (review?.candidates.length ?? 0) + (review?.leases.length ?? 0);
   return (
     <OpenFinanceDialog title="Revisar movimento" onClose={() => { if (!saving) onClose(); }}>
       <div className="space-y-4 text-sm" aria-busy={saving || (!error && !review)}>
@@ -103,6 +108,7 @@ export default function MovementReview({ movement, institution, onClose, onSaved
             event.preventDefault();
             if (saving) return;
             if (selected && canEdit) void save({ kind: 'link', transactionId: selected.id, version: selected.version });
+            if (lease && canEdit) void save({ kind: 'lease', leaseId: lease.leaseId });
             if (choice === 'new' && canCreate) void save({
               kind: 'create', eventDate, description, classification, reviewedIds: review.candidates.map(c => c.id),
             });
@@ -111,7 +117,7 @@ export default function MovementReview({ movement, institution, onClose, onSaved
               {review.ai ? 'Análise com IA.' : 'Análise local, sem IA.'} Confira as sugestões antes de confirmar.
             </p>
             <fieldset disabled={saving} className="min-w-0 space-y-2">
-              <legend className="mb-1 font-semibold">{review.candidates.length ? 'Possíveis vínculos' : 'Nenhum lançamento compatível'}</legend>
+              <legend className="mb-1 font-semibold">{found ? 'Possíveis vínculos' : 'Nenhum lançamento compatível'}</legend>
               <p className="text-content-muted">Mesma instituição, valor e tipo, com data de efetivação até {MATCH_DAYS} dias antes ou depois.</p>
               {review.candidates.map(c => {
                 const blocked = c.transfer && c.status === 'PENDING';
@@ -130,14 +136,36 @@ export default function MovementReview({ movement, institution, onClose, onSaved
                   </label>
                 );
               })}
-              {review.candidates.length > 0 && !canEdit && <p>É preciso ter permissão de edição para vincular.</p>}
+              {review.leases.map(l => (
+                <label key={l.leaseId} className="flex items-start gap-3 rounded-lg border border-ui-border p-3">
+                  <input type="radio" name="choice" className="mt-1" checked={choice === 'lease:' + l.leaseId}
+                    disabled={!canEdit} onChange={() => setChoice('lease:' + l.leaseId)} />
+                  <span className="min-w-0 flex-1 break-words">
+                    <strong>Repasse de locação · {l.property}</strong>
+                    <span className="block text-content-muted">
+                      {l.tenant} · vencimento {displayDate(l.dueDate)}{l.pending > 0 && ` · ${l.pending} pendente${l.pending > 1 ? 's' : ''}`}
+                    </span>
+                    <span className="mt-2 grid grid-cols-[1fr_auto] gap-x-4 tabular-nums">
+                      <span>Crédito locação</span><span className="text-right">{brl(l.gross)}</span>
+                      {l.iptu > 0 && <><span>Restituição IPTU</span><span className="text-right">{brl(l.iptu)}</span></>}
+                      {l.condominium > 0 && <><span>Condomínio</span><span className="text-right">{brl(l.condominium)}</span></>}
+                      {l.commission > 0 && <><span>Comissão imobiliária</span><span className="text-right text-state-error">−{brl(l.commission)}</span></>}
+                      {l.withholding > 0 && <><span>IRRF</span><span className="text-right text-state-error">−{brl(l.withholding)}</span></>}
+                      <strong className="border-t border-ui-border pt-1">Líquido</strong>
+                      <strong className="border-t border-ui-border pt-1 text-right">{brl(l.net)}</strong>
+                    </span>
+                  </span>
+                </label>
+              ))}
+              {lease && <p>Ao confirmar, os lançamentos pendentes desta locação são concluídos em {displayDate(movement.date)} e o movimento fica vinculado ao aluguel.</p>}
+              {found > 0 && !canEdit && <p>É preciso ter permissão de edição para vincular.</p>}
               {canCreate && (
                 <label className="flex items-center gap-3 py-2 font-medium">
                   <input type="radio" name="choice" checked={choice === 'new'} onChange={() => setChoice('new')} />
-                  {review.candidates.length ? 'Nenhum corresponde. Criar outro lançamento' : 'Criar lançamento concluído'}
+                  {found ? 'Nenhum corresponde. Criar outro lançamento' : 'Criar lançamento concluído'}
                 </label>
               )}
-              {!canCreate && !review.candidates.length && <p>Seu grupo não tem permissão para criar lançamentos.</p>}
+              {!canCreate && !found && <p>Seu grupo não tem permissão para criar lançamentos.</p>}
               {choice === 'new' && canCreate && (
                 <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
                   <label className="grid min-w-0 gap-1 sm:col-span-2">
@@ -161,7 +189,7 @@ export default function MovementReview({ movement, institution, onClose, onSaved
                   <Field label="Contato" options={review.catalog.suppliers} value={classification.supplier_id}
                     onChange={v => setClassification({ ...classification, supplier_id: v || null })} />
                   {!review.catalog.categories.length && <p className="sm:col-span-2">Nenhuma categoria disponível. Confira o cadastro e as permissões.</p>}
-                  {review.candidates.length > 0 && (
+                  {found > 0 && (
                     <label className="flex items-center gap-2 sm:col-span-2">
                       <input type="checkbox" required /> Conferi os possíveis vínculos e este movimento é diferente.
                     </label>
@@ -175,7 +203,7 @@ export default function MovementReview({ movement, institution, onClose, onSaved
             <div className="flex flex-wrap justify-end gap-2">
               <button type="button" className={openFinanceButtonClass} disabled={saving} onClick={onClose}>Voltar</button>
               {choice && <button type="submit" disabled={saving} className="rounded-lg bg-brand px-4 py-2 font-medium text-white disabled:opacity-50">
-                {saving ? 'Salvando…' : selected ? (pending ? 'Vincular e concluir' : 'Confirmar vínculo') : 'Criar e vincular'}
+                {saving ? 'Salvando…' : lease ? 'Confirmar repasse' : selected ? (pending ? 'Vincular e concluir' : 'Confirmar vínculo') : 'Criar e vincular'}
               </button>}
             </div>
           </form>

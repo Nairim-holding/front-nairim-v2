@@ -1,5 +1,8 @@
 import type { OpenFinanceMovement } from '@/core/entities/open-finance';
-import { canReconcile, DAY_MS, MATCH_DAYS, type Candidate, type ViewAccess } from '@/core/entities/open-finance-reconciliation';
+import {
+  canReconcile, DAY_MS, MATCH_DAYS, type Candidate, type LeaseGroupMatch, type ViewAccess,
+} from '@/core/entities/open-finance-reconciliation';
+import { PrismaLeaseCreditReconciliationRepository } from '@/infra/repositories/prisma-lease-credit-reconciliation-repository';
 import { ConflictError, ValidationError } from '@/core/errors/domain-errors';
 import type { ReconciliationRepository } from '@/core/repositories/open-finance-reconciliation-repository';
 import prisma from '@/infra/database/prisma';
@@ -112,4 +115,42 @@ export class PrismaOpenFinanceReconciliationRepository implements Reconciliation
     });
     if (result.count !== 1) throw new ConflictError('O lançamento mudou. Consulte o extrato novamente.');
   }
+
+  async leaseGroups(companyId: string, date: string, institutionId?: string): Promise<LeaseGroupMatch[]> {
+    const candidates = await leaseCredits.search(companyId, {
+      credit_date: date, credited_amount: 0, financial_institution_id: institutionId ?? '', agency_ids: [],
+    }, { allAgencies: true, includeCompleted: true });
+    return candidates.flatMap(c => c.rent_transaction_id && c.financial_institution_id ? [{
+      leaseId: c.lease_id, institutionId: c.financial_institution_id, property: c.property_title, tenant: c.tenant_name,
+      dueDate: c.rent_due_date, gross: c.gross_amount, iptu: c.property_tax_refund, condominium: c.condominium_income ?? 0,
+      withholding: c.income_tax_withheld, commission: c.agency_commission, net: c.net_amount,
+      pending: c.pending_transaction_ids.length, rentTransactionId: c.rent_transaction_id,
+      pendingIds: c.pending_transaction_ids, transactionIds: c.transaction_ids ?? [],
+    }] : []);
+  }
+
+  async linkLease(companyId: string, movement: OpenFinanceMovement, group: LeaseGroupMatch) {
+    const changed = () => new ConflictError('Os lançamentos desta locação mudaram. Consulte o extrato novamente.');
+    await prisma.$transaction(async (tx) => {
+      const base = {
+        company_id: companyId, financial_institution_id: group.institutionId,
+        deleted_at: null, canceled_at: null, open_finance_movement_id: null,
+      };
+      if (group.pendingIds.length) {
+        const done = await tx.transaction.updateMany({
+          where: { ...base, id: { in: group.pendingIds }, status: 'PENDING' },
+          data: { status: 'COMPLETED', effective_date: new Date(movement.date) },
+        });
+        if (done.count !== group.pendingIds.length) throw changed();
+      }
+      // O índice único permite um lançamento por movimento: o aluguel representa o repasse.
+      const linked = await tx.transaction.updateMany({
+        where: { ...base, id: group.rentTransactionId },
+        data: { open_finance_movement_id: movement.id },
+      });
+      if (linked.count !== 1) throw changed();
+    });
+  }
 }
+
+const leaseCredits = new PrismaLeaseCreditReconciliationRepository();

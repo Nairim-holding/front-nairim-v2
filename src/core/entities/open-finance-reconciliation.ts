@@ -9,9 +9,46 @@ export function canReconcile(movement: OpenFinanceMovement) {
     && cents / 100 === Math.abs(movement.amount);
 }
 
+/**
+ * Repasse de locação: o banco credita o líquido de uma locação
+ * (aluguel + IPTU + condomínio − IRRF − comissão), que não é igual a nenhum lançamento sozinho.
+ */
+export interface LeaseGroup {
+  leaseId: string;
+  institutionId: string;
+  property: string;
+  tenant: string;
+  dueDate: string;
+  gross: number;
+  iptu: number;
+  condominium: number;
+  withholding: number;
+  commission: number;
+  net: number;
+  pending: number;
+}
+
+export interface LeaseGroupMatch extends LeaseGroup {
+  rentTransactionId: string;
+  pendingIds: string[];
+  transactionIds: string[];
+}
+
+/** Só o resumo vai ao navegador; os IDs são recalculados no servidor ao confirmar. */
+export function publicLeaseGroup(match: LeaseGroupMatch): LeaseGroup {
+  const { leaseId, institutionId, property, tenant, dueDate, gross, iptu, condominium, withholding, commission, net, pending } = match;
+  return { leaseId, institutionId, property, tenant, dueDate, gross, iptu, condominium, withholding, commission, net, pending };
+}
+
+/** Mesma tolerância de "Identificar crédito": o líquido vem de percentuais. */
+export function netMatches(group: Pick<LeaseGroup, 'net'>, amount: number) {
+  return amount > 0 && Math.abs(Math.round(group.net * 100) - Math.round(amount * 100)) <= 2;
+}
+
 export interface StatementRow extends OpenFinanceMovement {
   period: OpenFinancePeriod;
   linked: string | null;
+  leases: LeaseGroup[];
   matches: { id: string; institutionId: string; description: string; date: string; status: 'COMPLETED' | 'PENDING' }[];
 }
 
@@ -92,6 +129,7 @@ export interface ReconciliationData {
 
 export type Decision =
   | { kind: 'link'; transactionId: string; version: string }
+  | { kind: 'lease'; leaseId: string }
   | { kind: 'create'; classification: Classification; description: string; eventDate: string; reviewedIds: string[] };
 
 export type ViewAccess = (resource: string) => boolean;

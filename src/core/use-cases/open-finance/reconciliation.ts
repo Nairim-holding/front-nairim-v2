@@ -1,7 +1,7 @@
 import type { OpenFinanceMovement, OpenFinancePeriod } from '@/core/entities/open-finance';
 import {
-  canReconcile, DAY_MS, MATCH_DAYS, type Decision, type MovementReference, type ReconciliationData,
-  type StatementRow, type ViewAccess,
+  canReconcile, DAY_MS, MATCH_DAYS, netMatches, publicLeaseGroup, type Decision, type MovementReference,
+  type ReconciliationData, type StatementRow, type ViewAccess,
 } from '@/core/entities/open-finance-reconciliation';
 import { ConflictError, ForbiddenError, ValidationError } from '@/core/errors/domain-errors';
 import type { ReconciliationRepository } from '@/core/repositories/open-finance-reconciliation-repository';
@@ -28,13 +28,27 @@ export class ReconcileStatement {
       this.repository.find(companyId, page.movements),
       access('financial-institutions') ? this.repository.institutions(companyId) : [],
     ]);
+    // Crédito sem lançamento de mesmo valor pode ser o líquido de uma locação.
+    const credits = page.movements.filter(m => m.amount > 0 && canReconcile(m) && !data.linked.has(m.id)
+      && matches(data, m).length === 0);
+    const groupsByDate = new Map(await Promise.all([...new Set(credits.map(m => m.date))].map(async date =>
+      [date, await this.repository.leaseGroups(companyId, date).catch(() => [])] as const)));
     const movements: StatementRow[] = page.movements.map(movement => ({
       ...movement, period, linked: data.linked.get(movement.id) ?? null,
       matches: matches(data, movement).map(({ id, institutionId, description, date, status }) => ({
         id, institutionId, description, date, status,
       })),
+      leases: credits.includes(movement)
+        ? (groupsByDate.get(movement.date) ?? []).filter(g => netMatches(g, movement.amount)).map(publicLeaseGroup)
+        : [],
     }));
     return { ...page, movements, institutions };
+  }
+
+  private async leasesFor(companyId: string, movement: OpenFinanceMovement, institutionId: string) {
+    if (movement.amount <= 0) return [];
+    return (await this.repository.leaseGroups(companyId, movement.date, institutionId))
+      .filter(g => netMatches(g, movement.amount));
   }
 
   private async load(companyId: string, ref: MovementReference, access: ViewAccess) {
@@ -51,11 +65,12 @@ export class ReconcileStatement {
 
   async review(companyId: string, ref: MovementReference, access: ViewAccess, advise: Advisor) {
     const { movement, candidates } = await this.load(companyId, ref, access);
-    const [catalog, history] = await Promise.all([
+    const [catalog, history, leases] = await Promise.all([
       this.repository.catalog(companyId, movement, access),
       this.repository.history(companyId, ref.institutionId, movement),
+      this.leasesFor(companyId, movement, ref.institutionId),
     ]);
-    return { catalog, ...await suggest(movement, candidates, catalog, history, advise) };
+    return { catalog, leases: leases.map(publicLeaseGroup), ...await suggest(movement, candidates, catalog, history, advise) };
   }
 
   async confirm(companyId: string, ref: MovementReference, access: ViewAccess, decision: Decision) {
@@ -68,6 +83,13 @@ export class ReconcileStatement {
       }
       await this.repository.link(companyId, movement, match);
       return { id: match.id, description: match.description };
+    }
+    if (decision.kind === 'lease') {
+      // Recalcula no servidor: o navegador só informa qual locação foi escolhida.
+      const group = (await this.leasesFor(companyId, movement, ref.institutionId)).find(g => g.leaseId === decision.leaseId);
+      if (!group) throw new ConflictError('O repasse desta locação mudou. Revise o movimento novamente.');
+      await this.repository.linkLease(companyId, movement, group);
+      return { id: group.rentTransactionId, description: 'Repasse de locação · ' + group.property };
     }
     if (candidates.some(c => !decision.reviewedIds.includes(c.id))) {
       throw new ConflictError('Há outro lançamento compatível. Revise o movimento novamente.');

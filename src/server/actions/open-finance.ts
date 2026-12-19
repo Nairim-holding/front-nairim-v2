@@ -47,6 +47,7 @@ const reference = z.object({
 });
 const decision = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('link'), transactionId: id, version: z.string().datetime() }),
+  z.object({ kind: z.literal('lease'), leaseId: id }).strict(),
   z.object({
     kind: z.literal('create'), description: z.string().trim().min(1).max(1000), eventDate: date,
     reviewedIds: z.array(id).max(1000),
@@ -67,7 +68,7 @@ export async function reviewOpenFinanceMovementAction(input: unknown) {
 export async function confirmOpenFinanceMovementAction(input: unknown, choice: unknown) {
   return runAction(async () => {
     const data = decision.parse(choice);
-    return withPermissions('financial-transactions', ['view', data.kind === 'link' ? 'edit' : 'create'], async session =>
+    return withPermissions('financial-transactions', ['view', data.kind === 'create' ? 'create' : 'edit'], async session =>
       reconciliation.confirm(session.company_id, reference.parse(input), await resolveViewAccess(session), data));
   });
 }

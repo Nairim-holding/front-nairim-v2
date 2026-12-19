@@ -86,10 +86,11 @@ export default function OpenFinanceStatementDialog({ onClose, canViewSettings, o
   const accountMissing = view?.status === 'not-connected' || view?.status === 'reauthorize';
   const institution = view?.status === 'ready' && view.institutions.find(i => i.id === institutionId);
   const own = (movement: StatementRow) => movement.matches.filter(m => m.institutionId === institutionId);
+  const ownLeases = (movement: StatementRow) => movement.leases.filter(l => l.institutionId === institutionId);
   const summary = institution ? rows.reduce((acc, row) => {
     if (row.linked) acc.linked++;
     else if (!canReconcile(row)) acc.other++;
-    else if (own(row).length) acc.found++;
+    else if (own(row).length || ownLeases(row).length) acc.found++;
     else acc.missing++;
     return acc;
   }, { linked: 0, found: 0, missing: 0, other: 0 }) : null;
@@ -157,6 +158,7 @@ export default function OpenFinanceStatementDialog({ onClose, canViewSettings, o
                 <tbody className="divide-y divide-ui-border">
                   {rows.map((movement) => {
                     const found = own(movement);
+                    const leases = ownLeases(movement);
                     return (
                     <tr key={movement.id}>
                       <td className="whitespace-nowrap px-3 py-2">{displayDate(movement.date)}</td>
@@ -175,6 +177,18 @@ export default function OpenFinanceStatementDialog({ onClose, canViewSettings, o
                               <p className="break-words text-xs text-content-muted">
                                 {found[0].description || 'Sem descrição'} · {displayDate(found[0].date)}{found[0].status === 'PENDING' && ' · pendente'}
                               </p>
+                              <button type="button" className={smallButtonClass} disabled={loading} onClick={() => setReviewing(movement)}>Conferir e vincular</button>
+                            </>
+                          ) : found.length === 0 && leases.length > 0 ? (
+                            <>
+                              <strong className="text-state-success">
+                                {leases.length === 1 ? 'Repasse de locação' : leases.length + ' repasses possíveis'}
+                              </strong>
+                              {leases.length === 1 && (
+                                <p className="break-words text-xs text-content-muted">
+                                  {leases[0].property} · aluguel de {leases[0].gross.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                                </p>
+                              )}
                               <button type="button" className={smallButtonClass} disabled={loading} onClick={() => setReviewing(movement)}>Conferir e vincular</button>
                             </>
                           ) : found.length > 1 ? (

@@ -2,6 +2,14 @@
 
 Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 
+### 2026-12-19 — Extrato reconhece o repasse líquido da locação
+
+**Arquivos** `src/core/use-cases/open-finance/reconciliation.ts`, `src/infra/repositories/prisma-open-finance-reconciliation-repository.ts`, `src/infra/repositories/prisma-lease-credit-reconciliation-repository.ts` e `src/components/domain/financial/OpenFinance/`.
+
+**Razão** O banco credita o líquido da locação (aluguel + IPTU + condomínio − IRRF − comissão), que não é igual a nenhum lançamento. Pedido do cliente com o exemplo da Av. Rafael Paes de Barros: 22.249,89 − 1.112,49 − 2.102,61.
+
+**Impacto** Crédito sem lançamento de mesmo valor é comparado com o líquido de cada locação, calculado pela regra de "Identificar crédito de locação" (mesma data de repasse e tolerância de R$ 0,02). Entram lançamentos pendentes e concluídos ainda sem vínculo, de qualquer imobiliária. A revisão mostra a conta. Confirmar conclui os pendentes do grupo na data do crédito e vincula o movimento ao aluguel, numa só transação. O servidor recalcula o grupo antes de gravar.
+
 ### 2026-12-18 — Extrato já identifica cada movimento
 
 **Arquivos** `src/components/domain/financial/OpenFinance/`, `src/core/entities/open-finance-reconciliation.ts` e `src/core/use-cases/open-finance/`.
