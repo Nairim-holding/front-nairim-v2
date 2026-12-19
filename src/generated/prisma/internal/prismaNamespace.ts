@@ -428,6 +428,7 @@ export const ModelName = {
   TenantAddress: 'TenantAddress',
   FinancialInstitution: 'FinancialInstitution',
   OpenFinanceConnection: 'OpenFinanceConnection',
+  OpenFinanceIgnoredMovement: 'OpenFinanceIgnoredMovement',
   Category: 'Category',
   Subcategory: 'Subcategory',
   IptuAuditSettings: 'IptuAuditSettings',
@@ -473,7 +474,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "company" | "companyBranding" | "agency" | "property" | "repair" | "repairProfessional" | "repairItem" | "repairMedia" | "propertyIptu" | "user" | "userAccessSchedule" | "userGroup" | "userGroupPermission" | "auditLogOutbox" | "userColumnPreference" | "userDashboardLayout" | "document" | "owner" | "tenant" | "lease" | "propertyValue" | "propertyType" | "address" | "contact" | "favorite" | "agencyAddress" | "propertyAddress" | "ownerAddress" | "tenantAddress" | "financialInstitution" | "openFinanceConnection" | "category" | "subcategory" | "iptuAuditSettings" | "roiSettings" | "card" | "center" | "supplier" | "supplierAddress" | "transaction" | "invoice" | "recurringConfig" | "planning" | "planningMonth" | "investment" | "investmentTransaction" | "investmentMonthBalance" | "investmentSettings" | "contactChannel" | "adjustmentIndex" | "adjustmentIndexValue" | "holiday" | "leaseNotification" | "leaseExpiryReminder" | "aiSettings" | "aiModelProfile" | "aiModelPreference" | "aiConversation" | "aiMessage" | "aiEntityRef" | "aiUsageDaily"
+    modelProps: "company" | "companyBranding" | "agency" | "property" | "repair" | "repairProfessional" | "repairItem" | "repairMedia" | "propertyIptu" | "user" | "userAccessSchedule" | "userGroup" | "userGroupPermission" | "auditLogOutbox" | "userColumnPreference" | "userDashboardLayout" | "document" | "owner" | "tenant" | "lease" | "propertyValue" | "propertyType" | "address" | "contact" | "favorite" | "agencyAddress" | "propertyAddress" | "ownerAddress" | "tenantAddress" | "financialInstitution" | "openFinanceConnection" | "openFinanceIgnoredMovement" | "category" | "subcategory" | "iptuAuditSettings" | "roiSettings" | "card" | "center" | "supplier" | "supplierAddress" | "transaction" | "invoice" | "recurringConfig" | "planning" | "planningMonth" | "investment" | "investmentTransaction" | "investmentMonthBalance" | "investmentSettings" | "contactChannel" | "adjustmentIndex" | "adjustmentIndexValue" | "holiday" | "leaseNotification" | "leaseExpiryReminder" | "aiSettings" | "aiModelProfile" | "aiModelPreference" | "aiConversation" | "aiMessage" | "aiEntityRef" | "aiUsageDaily"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2768,6 +2769,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.OpenFinanceConnectionCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.OpenFinanceConnectionCountAggregateOutputType> | number
+        }
+      }
+    }
+    OpenFinanceIgnoredMovement: {
+      payload: Prisma.$OpenFinanceIgnoredMovementPayload<ExtArgs>
+      fields: Prisma.OpenFinanceIgnoredMovementFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OpenFinanceIgnoredMovementFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceIgnoredMovementPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OpenFinanceIgnoredMovementFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceIgnoredMovementPayload>
+        }
+        findFirst: {
+          args: Prisma.OpenFinanceIgnoredMovementFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceIgnoredMovementPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OpenFinanceIgnoredMovementFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceIgnoredMovementPayload>
+        }
+        findMany: {
+          args: Prisma.OpenFinanceIgnoredMovementFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceIgnoredMovementPayload>[]
+        }
+        create: {
+          args: Prisma.OpenFinanceIgnoredMovementCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceIgnoredMovementPayload>
+        }
+        createMany: {
+          args: Prisma.OpenFinanceIgnoredMovementCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OpenFinanceIgnoredMovementCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceIgnoredMovementPayload>[]
+        }
+        delete: {
+          args: Prisma.OpenFinanceIgnoredMovementDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceIgnoredMovementPayload>
+        }
+        update: {
+          args: Prisma.OpenFinanceIgnoredMovementUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceIgnoredMovementPayload>
+        }
+        deleteMany: {
+          args: Prisma.OpenFinanceIgnoredMovementDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OpenFinanceIgnoredMovementUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OpenFinanceIgnoredMovementUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceIgnoredMovementPayload>[]
+        }
+        upsert: {
+          args: Prisma.OpenFinanceIgnoredMovementUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceIgnoredMovementPayload>
+        }
+        aggregate: {
+          args: Prisma.OpenFinanceIgnoredMovementAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOpenFinanceIgnoredMovement>
+        }
+        groupBy: {
+          args: Prisma.OpenFinanceIgnoredMovementGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OpenFinanceIgnoredMovementGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OpenFinanceIgnoredMovementCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OpenFinanceIgnoredMovementCountAggregateOutputType> | number
         }
       }
     }
@@ -5643,6 +5718,16 @@ export const OpenFinanceConnectionScalarFieldEnum = {
 export type OpenFinanceConnectionScalarFieldEnum = (typeof OpenFinanceConnectionScalarFieldEnum)[keyof typeof OpenFinanceConnectionScalarFieldEnum]
 
 
+export const OpenFinanceIgnoredMovementScalarFieldEnum = {
+  id: 'id',
+  company_id: 'company_id',
+  movement_id: 'movement_id',
+  created_at: 'created_at'
+} as const
+
+export type OpenFinanceIgnoredMovementScalarFieldEnum = (typeof OpenFinanceIgnoredMovementScalarFieldEnum)[keyof typeof OpenFinanceIgnoredMovementScalarFieldEnum]
+
+
 export const CategoryScalarFieldEnum = {
   id: 'id',
   company_id: 'company_id',
@@ -6794,6 +6879,7 @@ export type GlobalOmitConfig = {
   tenantAddress?: Prisma.TenantAddressOmit
   financialInstitution?: Prisma.FinancialInstitutionOmit
   openFinanceConnection?: Prisma.OpenFinanceConnectionOmit
+  openFinanceIgnoredMovement?: Prisma.OpenFinanceIgnoredMovementOmit
   category?: Prisma.CategoryOmit
   subcategory?: Prisma.SubcategoryOmit
   iptuAuditSettings?: Prisma.IptuAuditSettingsOmit

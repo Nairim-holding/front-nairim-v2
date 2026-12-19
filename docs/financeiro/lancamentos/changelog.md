@@ -2,6 +2,19 @@
 
 Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 
+### 2026-12-19 — Extrato: mês atual, vínculos classificados, busca nos campos e "Ignorar"
+
+**Arquivos** `src/components/domain/financial/OpenFinance/` (`OpenFinanceStatementDialog.tsx`, `MovementReview.tsx`), `src/core/entities/open-finance-reconciliation.ts`, `src/core/use-cases/open-finance/reconciliation.ts`, `src/infra/repositories/prisma-open-finance-reconciliation-repository.ts`, `src/server/actions/open-finance.ts`, `src/components/table/TableTransferActions/index.tsx` e migration `20261219000000_open_finance_ignored_movements`.
+
+**Razão** Pedido do cliente (doc. 58, 19/12/2026, itens 1, 2, 3, 5 e 6).
+
+**Impacto**
+- O extrato abre no mês atual (do dia 1 ao último dia), e não mais nos últimos 30 dias.
+- Em "Possíveis vínculos", cada lançamento mostra Categoria, Subcategoria, Centro e Contato.
+- No novo lançamento, Categoria, Subcategoria, Centro e Contato são campos de busca por digitação, como na tela de Lançamentos. Categoria continua obrigatória.
+- Botão **Ignorar** (permissão de editar lançamentos) em movimento "Não lançado" que não terá lançamento próprio, ex.: PIS e COFINS pagos num único DARF. O movimento sai da contagem de "sem lançamento", não entra na busca de repasse de locação e não pode ser lançado até **Desfazer**. Fica gravado em `OpenFinanceIgnoredMovement` (empresa + movimento, auditado). **Aplique a migration antes do deploy.**
+- O seletor ao lado dos ícones de exportar/importar ganhou explicação ao passar o mouse: ele escolhe o cadastro (Lançamentos, Faturas, Recorrências, Feriados) que os ícones exportam ou importam em JSON; não filtra a tela.
+
 ### 2026-12-19 — Extrato reconhece o repasse líquido da locação
 
 **Arquivos** `src/core/use-cases/open-finance/reconciliation.ts`, `src/infra/repositories/prisma-open-finance-reconciliation-repository.ts`, `src/infra/repositories/prisma-lease-credit-reconciliation-repository.ts` e `src/components/domain/financial/OpenFinance/`.

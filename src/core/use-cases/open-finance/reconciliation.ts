@@ -30,11 +30,11 @@ export class ReconcileStatement {
     ]);
     // Crédito sem lançamento de mesmo valor pode ser o líquido de uma locação.
     const credits = page.movements.filter(m => m.amount > 0 && canReconcile(m) && !data.linked.has(m.id)
-      && matches(data, m).length === 0);
+      && !data.ignored.has(m.id) && matches(data, m).length === 0);
     const groupsByDate = new Map(await Promise.all([...new Set(credits.map(m => m.date))].map(async date =>
       [date, await this.repository.leaseGroups(companyId, date).catch(() => [])] as const)));
     const movements: StatementRow[] = page.movements.map(movement => ({
-      ...movement, period, linked: data.linked.get(movement.id) ?? null,
+      ...movement, period, linked: data.linked.get(movement.id) ?? null, ignored: data.ignored.has(movement.id),
       matches: matches(data, movement).map(({ id, institutionId, description, date, status }) => ({
         id, institutionId, description, date, status,
       })),
@@ -51,16 +51,37 @@ export class ReconcileStatement {
       .filter(g => netMatches(g, movement.amount));
   }
 
-  private async load(companyId: string, ref: MovementReference, access: ViewAccess) {
-    if (!access('financial-institutions')) throw new ForbiddenError('Sem acesso às instituições financeiras.');
+  private async movement(companyId: string, ref: Omit<MovementReference, 'institutionId'>) {
     const page = await this.bank.getStatement(companyId, ref.period);
     const movement = page.status === 'ready' && page.movements.find(m => m.id === ref.movementId);
-    if (!movement || movement.date !== ref.date || movement.amount !== ref.amount || !canReconcile(movement)) {
+    if (!movement || movement.date !== ref.date || movement.amount !== ref.amount) {
       throw new ConflictError('Movimento indisponível ou alterado. Consulte o extrato novamente.');
     }
+    return movement;
+  }
+
+  private async load(companyId: string, ref: MovementReference, access: ViewAccess) {
+    if (!access('financial-institutions')) throw new ForbiddenError('Sem acesso às instituições financeiras.');
+    const movement = await this.movement(companyId, ref);
+    if (!canReconcile(movement)) throw new ConflictError('Movimento indisponível ou alterado. Consulte o extrato novamente.');
     const data = await this.repository.find(companyId, [movement], ref.institutionId);
     if (data.linked.has(movement.id)) throw new ConflictError('Movimento já vinculado. Consulte o extrato novamente.');
+    if (data.ignored.has(movement.id)) throw new ConflictError('Movimento ignorado. Desfaça o "Ignorar" no extrato para lançá-lo.');
     return { movement, candidates: matches(data, movement) };
+  }
+
+  /**
+   * "Ignorar": o movimento não terá lançamento próprio (ex.: guia única de PIS + COFINS,
+   * que no sistema são dois lançamentos). Desfazer volta o movimento para a conciliação.
+   */
+  async ignore(companyId: string, ref: Omit<MovementReference, 'institutionId'>, ignored: boolean) {
+    if (ignored) {
+      const movement = await this.movement(companyId, ref);
+      const data = await this.repository.find(companyId, [movement]);
+      if (data.linked.has(movement.id)) throw new ConflictError('Movimento já vinculado. Consulte o extrato novamente.');
+    }
+    await this.repository.setIgnored(companyId, ref.movementId, ignored);
+    return { ignored };
   }
 
   async review(companyId: string, ref: MovementReference, access: ViewAccess, advise: Advisor) {

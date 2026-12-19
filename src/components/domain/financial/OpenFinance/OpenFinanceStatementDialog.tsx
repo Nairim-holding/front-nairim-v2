@@ -2,20 +2,14 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { canReconcile, guessInstitution, type StatementRow } from '@/core/entities/open-finance-reconciliation';
+import { canReconcile, currentMonthPeriod, guessInstitution, type StatementRow } from '@/core/entities/open-finance-reconciliation';
 import MovementReview from '@/components/domain/financial/OpenFinance/MovementReview';
-import { getOpenFinanceStatementAction } from '@/server/actions/open-finance';
+import { usePermissions } from '@/contexts/PermissionsContext';
+import { getOpenFinanceStatementAction, ignoreOpenFinanceMovementAction } from '@/server/actions/open-finance';
 import { describeActionError } from '@/shared/actions/action-result';
 import OpenFinanceDialog, { openFinanceButtonClass, openFinanceInputClass } from '@/components/domain/financial/OpenFinance/OpenFinanceDialog';
 
 const settingsPath = '/dashboard/instituicoes-financeiras?openFinance=1';
-
-function recentPeriod() {
-  const today = new Date();
-  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 29);
-  const isoDate = (value: Date) => `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
-  return { start: isoDate(start), end: isoDate(today) };
-}
 
 function displayDate(date: string) {
   return date.split('-').reverse().join('/');
@@ -41,7 +35,7 @@ type StatementView = Extract<StatementResult, { ok: true }>['data'];
 export default function OpenFinanceStatementDialog({ onClose, canViewSettings, onCompleted }: {
   onClose: () => void; canViewSettings: boolean; onCompleted: () => void;
 }) {
-  const [period, setPeriod] = useState(recentPeriod);
+  const [period, setPeriod] = useState(() => currentMonthPeriod());
   const [appliedPeriod, setAppliedPeriod] = useState(period);
   const [view, setView] = useState<StatementView>();
   const [rows, setRows] = useState<StatementRow[]>([]);
@@ -50,6 +44,27 @@ export default function OpenFinanceStatementDialog({ onClose, canViewSettings, o
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [ignoring, setIgnoring] = useState('');
+  const { can } = usePermissions();
+  const canEdit = can('financial-transactions', 'edit');
+
+  async function setIgnored(movement: StatementRow, ignored: boolean) {
+    setIgnoring(movement.id);
+    setError('');
+    setMessage('');
+    try {
+      const result = await ignoreOpenFinanceMovementAction({
+        period: movement.period, movementId: movement.id, amount: movement.amount, date: movement.date, ignored,
+      });
+      if (!result.ok) { setError(describeActionError(result)); return; }
+      setRows(current => current.map(row => row.id === movement.id ? { ...row, ignored } : row));
+      setMessage(ignored ? 'Movimento ignorado. Ele não entra mais como "sem lançamento".' : 'O movimento voltou para a conciliação.');
+    } catch {
+      setError('Não foi possível atualizar o movimento. Tente novamente.');
+    } finally {
+      setIgnoring('');
+    }
+  }
 
   const load = useCallback(async (requestedPeriod: typeof period, cursor?: string) => {
     setLoading(true);
@@ -79,7 +94,7 @@ export default function OpenFinanceStatementDialog({ onClose, canViewSettings, o
   }, []);
 
   useEffect(() => {
-    const frame = requestAnimationFrame(() => { void load(recentPeriod()); });
+    const frame = requestAnimationFrame(() => { void load(currentMonthPeriod()); });
     return () => cancelAnimationFrame(frame);
   }, [load]);
 
@@ -89,11 +104,13 @@ export default function OpenFinanceStatementDialog({ onClose, canViewSettings, o
   const ownLeases = (movement: StatementRow) => movement.leases.filter(l => l.institutionId === institutionId);
   const summary = institution ? rows.reduce((acc, row) => {
     if (row.linked) acc.linked++;
+    else if (row.ignored) acc.ignored++;
     else if (!canReconcile(row)) acc.other++;
     else if (own(row).length || ownLeases(row).length) acc.found++;
     else acc.missing++;
     return acc;
-  }, { linked: 0, found: 0, missing: 0, other: 0 }) : null;
+  }, { linked: 0, ignored: 0, found: 0, missing: 0, other: 0 }) : null;
+  const busy = loading || Boolean(ignoring);
 
   return (
     <OpenFinanceDialog title="Extrato bancário" onClose={onClose}>
@@ -144,6 +161,7 @@ export default function OpenFinanceStatementDialog({ onClose, canViewSettings, o
                 <span><strong className="text-state-success">{summary.found}</strong> já lançados, aguardando vínculo</span>
                 <span><strong className="text-state-warning">{summary.missing}</strong> sem lançamento</span>
                 <span><strong className="text-content">{summary.linked}</strong> vinculados</span>
+                {summary.ignored > 0 && <span><strong className="text-content">{summary.ignored}</strong> ignorados</span>}
               </p>
             )}
             {!institution && view.institutions.length > 0 && canViewSettings && (
@@ -169,6 +187,17 @@ export default function OpenFinanceStatementDialog({ onClose, canViewSettings, o
                       <td className="min-w-44 max-w-60 px-3 py-2 align-top">
                         {movement.linked ? (
                           <><strong className="text-state-success">Vinculado</strong><p className="break-words text-xs">{movement.linked}</p></>
+                        ) : movement.ignored ? (
+                          <>
+                            <strong className="text-content-muted">Ignorado</strong>
+                            <p className="text-xs text-content-muted">Não terá lançamento próprio.</p>
+                            {canEdit && (
+                              <button type="button" className={smallButtonClass} disabled={busy}
+                                onClick={() => void setIgnored(movement, false)}>
+                                {ignoring === movement.id ? 'Desfazendo…' : 'Desfazer'}
+                              </button>
+                            )}
+                          </>
                         ) : !canReconcile(movement) ? <span className="text-content-muted">Valor não suportado</span>
                           : !institution ? <span className="text-content-muted">Selecione a instituição</span>
                           : found.length === 1 ? (
@@ -199,7 +228,16 @@ export default function OpenFinanceStatementDialog({ onClose, canViewSettings, o
                           ) : (
                             <>
                               <strong className="text-state-warning">Não lançado</strong>
-                              <button type="button" className={smallButtonClass} disabled={loading} onClick={() => setReviewing(movement)}>Lançar</button>
+                              <span className="flex flex-wrap gap-1">
+                                <button type="button" className={smallButtonClass} disabled={busy} onClick={() => setReviewing(movement)}>Lançar</button>
+                                {canEdit && (
+                                  <button type="button" className={smallButtonClass} disabled={busy}
+                                    title="Para movimento que não terá lançamento próprio, como uma guia que paga vários lançamentos"
+                                    onClick={() => void setIgnored(movement, true)}>
+                                    {ignoring === movement.id ? 'Ignorando…' : 'Ignorar'}
+                                  </button>
+                                )}
+                              </span>
                             </>
                           )}
                       </td>

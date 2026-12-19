@@ -82,6 +82,7 @@ export const ModelName = {
   TenantAddress: 'TenantAddress',
   FinancialInstitution: 'FinancialInstitution',
   OpenFinanceConnection: 'OpenFinanceConnection',
+  OpenFinanceIgnoredMovement: 'OpenFinanceIgnoredMovement',
   Category: 'Category',
   Subcategory: 'Subcategory',
   IptuAuditSettings: 'IptuAuditSettings',
@@ -741,6 +742,16 @@ export const OpenFinanceConnectionScalarFieldEnum = {
 } as const
 
 export type OpenFinanceConnectionScalarFieldEnum = (typeof OpenFinanceConnectionScalarFieldEnum)[keyof typeof OpenFinanceConnectionScalarFieldEnum]
+
+
+export const OpenFinanceIgnoredMovementScalarFieldEnum = {
+  id: 'id',
+  company_id: 'company_id',
+  movement_id: 'movement_id',
+  created_at: 'created_at'
+} as const
+
+export type OpenFinanceIgnoredMovementScalarFieldEnum = (typeof OpenFinanceIgnoredMovementScalarFieldEnum)[keyof typeof OpenFinanceIgnoredMovementScalarFieldEnum]
 
 
 export const CategoryScalarFieldEnum = {

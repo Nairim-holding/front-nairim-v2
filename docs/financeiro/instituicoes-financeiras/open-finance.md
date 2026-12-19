@@ -15,6 +15,9 @@ Aplique a migration `20261218000000_open_finance_reconciliation` antes do deploy
 3. Ao abrir a revisão, o sistema compara descrições com os últimos 500 lançamentos concluídos da conta e do mesmo tipo até o dia do movimento. A DeepSeek recebe termos de um vocabulário financeiro fechado, diferenças de datas, situação, similaridade e contagens. As descrições, identificadores e nomes ficam no Nairim. A análise usa as permissões, ativação, termos e cotas do assistente. Sem IA, permanecem as sugestões locais.
 4. **Vincular** exige edição. Uma pendência passa a concluída na data bancária. Um lançamento já concluído mantém as datas originais. Conclua transferências pendentes pela tela de lançamentos antes de vinculá-las.
 5. **Criar e vincular** exige criação. O novo lançamento usa o valor e a efetivação do banco. Revise a descrição, data do evento, categoria, subcategoria, centro e contato. As opções respeitam os cadastros ativos e as permissões de visualização. Havendo candidatos, confirme que o movimento é distinto.
+6. **Ignorar** exige edição de lançamentos e vale para movimento "Não lançado" que não terá lançamento próprio (ex.: dois tributos pagos num único DARF, já lançado pelo total). Grava `OpenFinanceIgnoredMovement` (empresa + movimento, migration `20261219000000_open_finance_ignored_movements`). O movimento ignorado não conta como "sem lançamento", não entra na busca do repasse de locação e não pode ser lançado; **Desfazer** apaga a marca.
+
+O extrato abre no mês atual, do dia 1 ao último dia.
 
 ## Permissões e dados
 

@@ -36,6 +36,7 @@ model Company {
   leases                  Lease[]
   financial_institutions  FinancialInstitution[]
   open_finance_connection OpenFinanceConnection?
+  open_finance_ignored_movements OpenFinanceIgnoredMovement[]
   cards                   Card[]
   transactions            Transaction[]
   invoices                Invoice[]
@@ -884,6 +885,18 @@ model OpenFinanceConnection {
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
   company    Company  @relation(fields: [company_id], references: [id])
+}
+
+/// Movimento do extrato Open Finance marcado como "Ignorar": não terá lançamento
+/// próprio (ex.: guia única de PIS + COFINS que no sistema são dois lançamentos).
+model OpenFinanceIgnoredMovement {
+  id          String   @id @default(uuid())
+  company_id  String
+  movement_id String   @db.Uuid
+  created_at  DateTime @default(now())
+  company     Company  @relation(fields: [company_id], references: [id])
+
+  @@unique([company_id, movement_id])
 }
 
 model Category {

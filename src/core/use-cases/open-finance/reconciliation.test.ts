@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import type { LeaseGroupMatch } from '@/core/entities/open-finance-reconciliation';
+import { currentMonthPeriod, type LeaseGroupMatch } from '@/core/entities/open-finance-reconciliation';
 import type { ReconciliationRepository } from '@/core/repositories/open-finance-reconciliation-repository';
 import { ReconcileStatement } from '@/core/use-cases/open-finance/reconciliation';
 
@@ -11,15 +11,16 @@ const group: LeaseGroupMatch = {
   rentTransactionId: 'rent', pendingIds: ['commission'], transactionIds: ['rent', 'commission'],
 };
 
-function setup(groups: LeaseGroupMatch[] = [group]) {
+function setup(groups: LeaseGroupMatch[] = [group], state: { linked?: Map<string, string>; ignored?: Set<string> } = {}) {
   const repository = {
     institutions: vi.fn().mockResolvedValue([{ id: 'bb', name: 'BB' }]),
-    find: vi.fn().mockResolvedValue({ linked: new Map(), candidates: [] }),
+    find: vi.fn().mockResolvedValue({ linked: state.linked ?? new Map(), ignored: state.ignored ?? new Set(), candidates: [] }),
     catalog: vi.fn().mockResolvedValue({ categories: [], subcategories: [], centers: [], suppliers: [] }),
     history: vi.fn().mockResolvedValue([]),
     link: vi.fn(),
     leaseGroups: vi.fn().mockResolvedValue(groups),
     linkLease: vi.fn(),
+    setIgnored: vi.fn(),
   } satisfies ReconciliationRepository;
   const bank = { getStatement: vi.fn().mockResolvedValue({ status: 'ready', bankName: 'Banco do Brasil', movements: [credit], nextCursor: null }) };
   const useCase = new ReconcileStatement(bank as never, repository, { execute: vi.fn() } as never);
@@ -45,6 +46,33 @@ it('revisa e confirma o repasse recalculando o grupo no servidor', async () => {
   expect(repository.linkLease).toHaveBeenCalledWith('company', credit, group);
   expect(saved.id).toBe('rent');
   await expect(useCase.confirm('company', ref, access, { kind: 'lease', leaseId: 'forjado' })).rejects.toThrow(/mudou/);
+});
+
+it('abre o extrato no mês corrente inteiro', () => {
+  expect(currentMonthPeriod(new Date(2026, 11, 19))).toEqual({ start: '2026-12-01', end: '2026-12-31' });
+  expect(currentMonthPeriod(new Date(2028, 1, 10))).toEqual({ start: '2028-02-01', end: '2028-02-29' });
+});
+
+it('marca o movimento como ignorado só se ele está no extrato e não foi vinculado', async () => {
+  const { useCase, repository } = setup();
+  const movementRef = { period: ref.period, movementId: ref.movementId, amount: ref.amount, date: ref.date };
+  await expect(useCase.ignore('company', movementRef, true)).resolves.toEqual({ ignored: true });
+  expect(repository.setIgnored).toHaveBeenCalledWith('company', credit.id, true);
+  await expect(useCase.ignore('company', { ...movementRef, amount: 1 }, true)).rejects.toThrow(/indisponível/);
+
+  const linked = setup([group], { linked: new Map([[credit.id, 'Aluguel']]) });
+  await expect(linked.useCase.ignore('company', movementRef, true)).rejects.toThrow(/vinculado/);
+  expect(linked.repository.setIgnored).not.toHaveBeenCalled();
+  // Desfazer não depende do banco: só tira a marca.
+  await expect(linked.useCase.ignore('company', movementRef, false)).resolves.toEqual({ ignored: false });
+});
+
+it('movimento ignorado sai da busca de repasse e não pode ser lançado até desfazer', async () => {
+  const { useCase, repository } = setup([group], { ignored: new Set([credit.id]) });
+  const page = await useCase.statement('company', period, access);
+  expect(page.status === 'ready' && page.movements[0]).toMatchObject({ ignored: true, leases: [] });
+  expect(repository.leaseGroups).not.toHaveBeenCalled();
+  await expect(useCase.review('company', ref, access, async () => null)).rejects.toThrow(/ignorado/);
 });
 
 it('ignora repasse com líquido diferente do crédito', async () => {

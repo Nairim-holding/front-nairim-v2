@@ -3,6 +3,15 @@ import type { OpenFinanceMovement, OpenFinancePeriod } from '@/core/entities/ope
 export const MATCH_DAYS = 7;
 export const DAY_MS = 86_400_000;
 
+/** Mês corrente inteiro (dia 1 ao último dia), na data local. A data final no futuro só não traz nada além de hoje. */
+export function currentMonthPeriod(today = new Date()) {
+  const isoDate = (value: Date) => `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
+  return {
+    start: isoDate(new Date(today.getFullYear(), today.getMonth(), 1)),
+    end: isoDate(new Date(today.getFullYear(), today.getMonth() + 1, 0)),
+  };
+}
+
 export function canReconcile(movement: OpenFinanceMovement) {
   const cents = Math.round(Math.abs(movement.amount) * 100);
   return movement.currency === 'BRL' && cents > 0 && Number.isSafeInteger(cents)
@@ -48,6 +57,8 @@ export function netMatches(group: Pick<LeaseGroup, 'net'>, amount: number) {
 export interface StatementRow extends OpenFinanceMovement {
   period: OpenFinancePeriod;
   linked: string | null;
+  /** Marcado como "Ignorar": não terá lançamento próprio (ex.: guia única de vários impostos). */
+  ignored: boolean;
   leases: LeaseGroup[];
   matches: { id: string; institutionId: string; description: string; date: string; status: 'COMPLETED' | 'PENDING' }[];
 }
@@ -120,10 +131,17 @@ export interface Candidate {
   status: 'COMPLETED' | 'PENDING';
   version: string;
   transfer: boolean;
+  /** Classificação do lançamento, para conferir antes de vincular. */
+  category: string | null;
+  subcategory: string | null;
+  center: string | null;
+  supplier: string | null;
 }
 
 export interface ReconciliationData {
   linked: Map<string, string>;
+  /** Movimentos marcados como "Ignorar". */
+  ignored: Set<string>;
   candidates: Candidate[];
 }
 
@@ -131,5 +149,4 @@ export type Decision =
   | { kind: 'link'; transactionId: string; version: string }
   | { kind: 'lease'; leaseId: string }
   | { kind: 'create'; classification: Classification; description: string; eventDate: string; reviewedIds: string[] };
-
 export type ViewAccess = (resource: string) => boolean;

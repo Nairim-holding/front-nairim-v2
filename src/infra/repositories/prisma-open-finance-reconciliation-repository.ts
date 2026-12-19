@@ -35,10 +35,14 @@ export class PrismaOpenFinanceReconciliationRepository implements Reconciliation
       where: { company_id: companyId, id: institutionId, ...active }, select: { id: true },
     })) throw new ValidationError('Selecione uma instituição ativa da empresa.');
 
-    const [links, rows] = await Promise.all([
+    const ids = movements.map(m => m.id);
+    const [links, ignored, rows] = await Promise.all([
       prisma.transaction.findMany({
-        where: { company_id: companyId, open_finance_movement_id: { in: movements.map(m => m.id) } },
+        where: { company_id: companyId, open_finance_movement_id: { in: ids } },
         select: { open_finance_movement_id: true, description: true, deleted_at: true, canceled_at: true },
+      }),
+      prisma.openFinanceIgnoredMovement.findMany({
+        where: { company_id: companyId, movement_id: { in: ids } }, select: { movement_id: true },
       }),
       prisma.transaction.findMany({
         where: {
@@ -48,7 +52,9 @@ export class PrismaOpenFinanceReconciliationRepository implements Reconciliation
         },
         select: {
           id: true, description: true, amount: true, effective_date: true, status: true, updated_at: true,
-          financial_institution_id: true, category: { select: { type: true } }, is_transfer: true,
+          financial_institution_id: true, category: { select: { type: true, name: true } }, is_transfer: true,
+          subcategory: { select: { name: true } }, center: { select: { name: true } },
+          supplier: { select: { legal_name: true } },
         },
         orderBy: [{ effective_date: 'asc' }, { id: 'asc' }],
       }),
@@ -60,13 +66,29 @@ export class PrismaOpenFinanceReconciliationRepository implements Reconciliation
     }
     return {
       linked,
+      ignored: new Set(ignored.map(row => row.movement_id)),
       candidates: rows.map(row => ({
         id: row.id, institutionId: row.financial_institution_id, description: row.description,
         amount: Number(row.amount) * (row.category.type === 'INCOME' ? 1 : -1),
         date: row.effective_date.toISOString().slice(0, 10), status: row.status,
         version: row.updated_at.toISOString(), transfer: row.is_transfer,
+        category: row.category.name, subcategory: row.subcategory?.name ?? null,
+        center: row.center?.name ?? null, supplier: row.supplier?.legal_name ?? null,
       })),
     };
+  }
+
+  async setIgnored(companyId: string, movementId: string, ignored: boolean) {
+    if (!ignored) {
+      await prisma.openFinanceIgnoredMovement.deleteMany({ where: { company_id: companyId, movement_id: movementId } });
+      return;
+    }
+    // Dois cliques simultâneos não podem duplicar nem falhar: o índice único resolve.
+    await prisma.openFinanceIgnoredMovement.upsert({
+      where: { company_id_movement_id: { company_id: companyId, movement_id: movementId } },
+      create: { company_id: companyId, movement_id: movementId },
+      update: {},
+    });
   }
 
   async catalog(companyId: string, movement: OpenFinanceMovement, access: ViewAccess) {

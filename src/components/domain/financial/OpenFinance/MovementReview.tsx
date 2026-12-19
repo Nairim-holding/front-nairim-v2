@@ -1,8 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { usePermissions } from '@/contexts/PermissionsContext';
-import { MATCH_DAYS, type Classification, type Decision, type Option, type StatementRow } from '@/core/entities/open-finance-reconciliation';
+import QuickCreateAutocomplete from '@/components/ui/QuickCreateAutocomplete';
+import {
+  MATCH_DAYS, type Candidate, type Classification, type Decision, type Option, type StatementRow,
+} from '@/core/entities/open-finance-reconciliation';
 import { confirmOpenFinanceMovementAction, reviewOpenFinanceMovementAction } from '@/server/actions/open-finance';
 import { describeActionError } from '@/shared/actions/action-result';
 import { displayDate } from '@/shared/utils/date-utils';
@@ -20,17 +23,35 @@ interface Props {
   onSaved: (transaction: { id: string; description: string }) => void;
 }
 
+/** Mesmo campo da grade de Lançamentos: digitar filtra a lista, sem rolar até o item. */
 function Field({ label, options, value, onChange, required }: {
   label: string; options: Option[]; value: string | null; onChange: (value: string) => void; required?: boolean;
 }) {
+  const items = useMemo(() => options.map(option => ({ value: option.id, label: option.name })), [options]);
   return (
-    <label className="grid min-w-0 gap-1">
-      {label}
-      <select required={required} value={value ?? ''} className={fieldClass} onChange={e => onChange(e.target.value)}>
-        <option value="">{required ? 'Selecione' : 'Nenhum'}</option>
-        {options.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
-      </select>
-    </label>
+    <div className="grid min-w-0 gap-1">
+      <span aria-hidden="true">{label}{required && <span className="text-state-error"> *</span>}</span>
+      <QuickCreateAutocomplete size="md" allowCreate={false} ariaLabel={label} options={items} value={value ?? ''}
+        placeholder={required ? 'Digite para buscar' : 'Nenhum · digite para buscar'} onChange={onChange} />
+    </div>
+  );
+}
+
+/** Classificação do lançamento já existente, para conferir antes de vincular. */
+function Classified({ candidate }: { candidate: Candidate }) {
+  const parts = [
+    ['Categoria', candidate.category], ['Subcategoria', candidate.subcategory],
+    ['Centro', candidate.center], ['Contato', candidate.supplier],
+  ] as const;
+  return (
+    <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 text-xs">
+      {parts.map(([label, value]) => (
+        <Fragment key={label}>
+          <dt className="text-content-muted">{label}</dt>
+          <dd className="min-w-0 break-words">{value || '—'}</dd>
+        </Fragment>
+      ))}
+    </dl>
   );
 }
 
@@ -109,6 +130,7 @@ export default function MovementReview({ movement, institution, onClose, onSaved
             if (saving) return;
             if (selected && canEdit) void save({ kind: 'link', transactionId: selected.id, version: selected.version });
             if (lease && canEdit) void save({ kind: 'lease', leaseId: lease.leaseId });
+            if (choice === 'new' && canCreate && !classification.category_id) { setError('Selecione a categoria.'); return; }
             if (choice === 'new' && canCreate) void save({
               kind: 'create', eventDate, description, classification, reviewedIds: review.candidates.map(c => c.id),
             });
@@ -131,6 +153,7 @@ export default function MovementReview({ movement, institution, onClose, onSaved
                       <span className="block text-content-muted">
                         {displayDate(c.date)} · {c.status === 'PENDING' ? 'Pendente' : 'Concluído'}{c.transfer && ' · Transferência'}
                       </span>
+                      <Classified candidate={c} />
                       {blocked && 'Conclua a transferência em Lançamentos antes de vincular.'}
                     </span>
                   </label>
@@ -181,7 +204,10 @@ export default function MovementReview({ movement, institution, onClose, onSaved
                     <input readOnly type="date" className={fieldClass} value={movement.date} />
                   </label>
                   <Field label="Categoria" required options={review.catalog.categories} value={classification.category_id}
-                    onChange={category_id => setClassification({ ...classification, category_id, subcategory_id: null })} />
+                    onChange={category_id => {
+                      if (category_id !== classification.category_id) setClassification({ ...classification, category_id, subcategory_id: null });
+                      if (category_id) setError('');
+                    }} />
                   <Field label="Subcategoria" options={review.catalog.subcategories.filter(s => s.category_id === classification.category_id)}
                     value={classification.subcategory_id} onChange={v => setClassification({ ...classification, subcategory_id: v || null })} />
                   <Field label="Centro" options={review.catalog.centers} value={classification.center_id}

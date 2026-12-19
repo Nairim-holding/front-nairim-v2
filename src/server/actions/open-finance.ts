@@ -65,6 +65,19 @@ export async function reviewOpenFinanceMovementAction(input: unknown) {
   }));
 }
 
+const ignoreInput = z.object({
+  period: periodSchema, movementId: uuid, amount: z.number().finite(), date, ignored: z.boolean(),
+}).strict();
+
+/** "Ignorar" um movimento do extrato (ou desfazer). Mesma permissão de vincular. */
+export async function ignoreOpenFinanceMovementAction(input: unknown) {
+  return runAction(async () => {
+    const { ignored, ...ref } = ignoreInput.parse(input);
+    return withPermissions('financial-transactions', ['view', 'edit'], session =>
+      reconciliation.ignore(session.company_id, ref, ignored));
+  });
+}
+
 export async function confirmOpenFinanceMovementAction(input: unknown, choice: unknown) {
   return runAction(async () => {
     const data = decision.parse(choice);

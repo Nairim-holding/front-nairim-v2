@@ -60,6 +60,7 @@ export const MODEL_LABELS: Record<string, string> = {
   Lease: 'Locação',
   FinancialInstitution: 'Instituição Financeira',
   OpenFinanceConnection: 'Conexão Open Finance',
+  OpenFinanceIgnoredMovement: 'Movimento ignorado do extrato',
   Category: 'Categoria',
   Subcategory: 'Subcategoria',
   Card: 'Cartão',

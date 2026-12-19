@@ -13,4 +13,6 @@ export interface ReconciliationRepository {
   leaseGroups(companyId: string, date: string, institutionId?: string): Promise<LeaseGroupMatch[]>;
   /** Conclui os pendentes do repasse e vincula o movimento ao aluguel, numa transação. */
   linkLease(companyId: string, movement: OpenFinanceMovement, group: LeaseGroupMatch): Promise<void>;
+  /** Marca ("Ignorar") ou desmarca o movimento; repetir a mesma marcação não muda nada. */
+  setIgnored(companyId: string, movementId: string, ignored: boolean): Promise<void>;
 }
