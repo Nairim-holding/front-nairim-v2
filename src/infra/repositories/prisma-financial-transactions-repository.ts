@@ -694,6 +694,7 @@ export class PrismaFinancialTransactionsRepository implements TransactionsReposi
 
     const transaction = (await prisma.transaction.create({
       data: {
+        open_finance_movement_id: data.open_finance_movement_id,
         event_date: parseLocalDate(data.event_date),
         effective_date: parseLocalDate(data.effective_date),
         description: data.description ?? '',

@@ -2,6 +2,14 @@
 
 Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 
+### 2026-12-18 — Modelos de IA
+
+**Arquivos** `src/shared/utils/audit-models.ts` e migration `20261218010000_ai_model_profiles`.
+
+**Razão** Registrar o cadastro de modelos e a seleção pessoal.
+
+**Impacto** Os gatilhos usam a fila existente. O filtro de credenciais exclui `encrypted_api_key` dos registros.
+
 ### 2026-10-07 — Cobertura completa
 - Migration `20261007000000_complete_audit_coverage`: ações `EXPORT` e `IMPORT`, um gatilho por tabela de reparos, valores de índices, notificações, lembretes, favoritos, colunas e layouts; IP do usuário nas alterações.
 

@@ -1,11 +1,12 @@
 /**
- * Adaptador da API da DeepSeek (formato OpenAI) para a porta {@link LlmClient}.
+ * Adaptador de Chat Completions (formato OpenAI: DeepSeek, OpenAI, Gemini,
+ * OpenRouter, Groq e compatíveis) para a porta {@link LlmClient}.
  *
  * `fetch` direto, sem SDK: controlamos timeout, cancelamento e retentativa (um
  * retry automático depois de tokens já enviados cobraria duas vezes). Nunca
  * registra cabeçalhos nem o corpo da requisição.
  *
- * Camada: infra. A chave só chega aqui, vinda de `env` (servidor).
+ * Camada: infra. A credencial do modelo é resolvida no servidor.
  */
 import 'server-only';
 import {
@@ -16,11 +17,14 @@ import {
   type LlmToolCall,
   type LlmUsage,
 } from '@/core/ai/llm-client';
+import { providerName, type AiProviderId } from '@/core/ai/providers';
 
-export interface DeepSeekConfig {
+export interface ChatCompletionsConfig {
   apiKey: string;
   baseUrl: string;
   model: string;
+  /** Padrão: deepseek. Define os parâmetros extras e o nome nas mensagens de erro. */
+  provider?: AiProviderId;
   /** Sem nenhum token neste prazo, desiste. */
   firstTokenTimeoutMs?: number;
   totalTimeoutMs?: number;
@@ -41,20 +45,22 @@ interface StreamChunk {
     completion_tokens?: number;
     prompt_cache_hit_tokens?: number;
     prompt_cache_miss_tokens?: number;
+    /** Formato OpenAI para os tokens em cache. */
+    prompt_tokens_details?: { cached_tokens?: number } | null;
   } | null;
 }
 
-function httpError(status: number): LlmError {
+function httpError(status: number, provider: string): LlmError {
   const code = status === 401 || status === 403 ? 'AUTH'
     : status === 402 ? 'BALANCE'
       : status === 429 ? 'RATE_LIMIT'
-        : status === 400 || status === 422 ? 'BAD_REQUEST'
+        : status === 400 || status === 404 || status === 422 ? 'BAD_REQUEST'
           : 'UNAVAILABLE';
-  return new LlmError(code, `DeepSeek respondeu HTTP ${status}.`, status);
+  return new LlmError(code, `${provider} respondeu HTTP ${status}.`, status);
 }
 
 function toUsage(usage: NonNullable<StreamChunk['usage']>): LlmUsage {
-  const hit = usage.prompt_cache_hit_tokens ?? 0;
+  const hit = usage.prompt_cache_hit_tokens ?? usage.prompt_tokens_details?.cached_tokens ?? 0;
   return {
     cacheHitTokens: hit,
     cacheMissTokens: usage.prompt_cache_miss_tokens ?? Math.max(0, (usage.prompt_tokens ?? 0) - hit),
@@ -64,8 +70,25 @@ function toUsage(usage: NonNullable<StreamChunk['usage']>): LlmUsage {
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export class DeepSeekClient implements LlmClient {
-  constructor(private readonly config: DeepSeekConfig) {}
+/** Parâmetros que cada provedor aceita além do formato comum. */
+function providerParams(provider: AiProviderId, maxTokens: number, userKey: string): Record<string, unknown> {
+  switch (provider) {
+    // O padrão da API é raciocínio LIGADO: desligar corta custo e latência.
+    case 'deepseek': return { thinking: { type: 'disabled' }, temperature: 0, max_tokens: maxTokens, user_id: userKey };
+    // Modelos de raciocínio da OpenAI recusam `max_tokens` e temperatura diferente do padrão.
+    case 'openai': return { max_completion_tokens: maxTokens };
+    default: return { temperature: 0, max_tokens: maxTokens };
+  }
+}
+
+export class ChatCompletionsClient implements LlmClient {
+  private readonly provider: AiProviderId;
+  private readonly name: string;
+
+  constructor(private readonly config: ChatCompletionsConfig) {
+    this.provider = config.provider ?? 'deepseek';
+    this.name = providerName(this.provider);
+  }
 
   async *stream(request: LlmRequest): AsyncGenerator<LlmStreamEvent> {
     for (let attempt = 1; ; attempt++) {
@@ -79,7 +102,7 @@ export class DeepSeekClient implements LlmClient {
       } catch (error) {
         const failure = request.signal?.aborted ? new LlmError('ABORTED', 'Cancelado pelo usuário.')
           : error instanceof LlmError ? error
-            : new LlmError('UNAVAILABLE', 'Falha de rede ao chamar a DeepSeek.');
+            : new LlmError('UNAVAILABLE', `Falha de rede ao chamar ${this.name}.`);
         const retryable = failure.code === 'UNAVAILABLE' || failure.code === 'TIMEOUT';
         if (sentText || attempt >= 2 || !retryable) throw failure;
         await wait(this.config.retryDelayMs ?? 1000);
@@ -90,7 +113,7 @@ export class DeepSeekClient implements LlmClient {
   private async *attempt(request: LlmRequest): AsyncGenerator<LlmStreamEvent> {
     if (request.signal?.aborted) throw new LlmError('ABORTED', 'Cancelado pelo usuário.');
     const controller = new AbortController();
-    const timeout = () => controller.abort(new LlmError('TIMEOUT', 'A DeepSeek não respondeu a tempo.'));
+    const timeout = () => controller.abort(new LlmError('TIMEOUT', `${this.name} não respondeu a tempo.`));
     const cancel = () => controller.abort(new LlmError('ABORTED', 'Cancelado pelo usuário.'));
     const firstToken = setTimeout(timeout, this.config.firstTokenTimeoutMs ?? 25_000);
     const total = setTimeout(timeout, this.config.totalTimeoutMs ?? 60_000);
@@ -100,23 +123,20 @@ export class DeepSeekClient implements LlmClient {
     try {
       const response = await fetch(`${this.config.baseUrl}/chat/completions`, {
         method: 'POST',
+        redirect: 'error',
         headers: { Authorization: `Bearer ${this.config.apiKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model: this.config.model,
           messages: request.messages,
-          // O padrão da API é raciocínio LIGADO: desligar corta custo e latência.
-          thinking: { type: 'disabled' },
-          temperature: 0,
-          max_tokens: request.maxTokens,
+          ...providerParams(this.provider, request.maxTokens, request.userKey),
           stream: true,
           stream_options: { include_usage: true },
-          user_id: request.userKey,
           ...(request.tools.length ? { tools: request.tools, tool_choice: request.toolChoice } : {}),
         }),
         signal: controller.signal,
         cache: 'no-store',
       });
-      if (!response.ok || !response.body) throw httpError(response.status);
+      if (!response.ok || !response.body) throw httpError(response.status, this.name);
 
       reader = response.body.getReader();
       const decoder = new TextDecoder();
@@ -164,7 +184,7 @@ export class DeepSeekClient implements LlmClient {
       }
 
       if (!finishReason || finishReason === 'insufficient_system_resource' || finishReason === 'aborted') {
-        throw new LlmError('UNAVAILABLE', 'A DeepSeek interrompeu a resposta.');
+        throw new LlmError('UNAVAILABLE', `${this.name} interrompeu a resposta.`);
       }
       yield { type: 'done', finishReason, content, toolCalls: calls.filter(Boolean), usage, model };
     } catch (error) {

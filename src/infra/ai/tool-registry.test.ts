@@ -45,6 +45,7 @@ describe('contrato das ferramentas', () => {
     expect(runner(['financial-reports']).definitions.map((item) => item.function.name)).toEqual(['resumo_financeiro', 'comparar_periodos', 'receita_por_imovel', 'calcular']);
     expect(runner(['financial-cards']).definitions.map((item) => item.function.name)).toEqual(['faturas_cartao', 'calcular']);
     expect(runner(['investments']).definitions.map((item) => item.function.name)).toEqual(['resumo_investimentos', 'calcular']);
+    expect(runner(['financial-institutions']).definitions.map((item) => item.function.name)).toEqual(['saldo_contas', 'calcular']);
     expect(runner(['repairs']).definitions.map((item) => item.function.name)).toEqual(['listar_reparos', 'calcular']);
   });
 

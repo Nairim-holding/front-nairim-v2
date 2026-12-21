@@ -82,7 +82,7 @@ export default function TableTransferActions() {
     finally { setBusy(false); }
   };
   return <div className="flex flex-wrap items-center gap-2" aria-label="Exportação e importação de dados">
-    {tables.length > 1 && <select aria-label="Tabela para exportar ou importar" value={table.key} disabled={busy} onChange={event => setKey(event.target.value)} className="max-w-44 rounded-lg border border-ui-border bg-surface px-2 py-2 text-sm text-content-secondary">{tables.map(option => <option key={option.key} value={option.key}>{option.label}</option>)}</select>}
+    {tables.length > 1 && <select aria-label="Tabela para exportar ou importar" title="Cadastro que os dois botões ao lado exportam (seta para cima) ou importam (seta para baixo) em arquivo JSON, para cópia ou backup entre ambientes. Não filtra a tela." value={table.key} disabled={busy} onChange={event => setKey(event.target.value)} className="max-w-44 rounded-lg border border-ui-border bg-surface px-2 py-2 text-sm text-content-secondary">{tables.map(option => <option key={option.key} value={option.key}>{option.label}</option>)}</select>}
     {canExport && <button type="button" disabled={busy} className={iconClass} aria-label="Exportar JSON" aria-expanded={allowAll ? menu === 'export' : undefined}
       onClick={() => allowAll ? setMenu(menu === 'export' ? null : 'export') : void exportData()} title={`Exportar ${table.label} em JSON`}>
       {busy ? <Loader2 size={20} className="animate-spin" /> : <Upload size={20} />}

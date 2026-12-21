@@ -740,7 +740,8 @@ const stateToRawListParams = (state: any): Record<string, unknown> => {
         />
       )}
       {showBankStatement && (
-        <OpenFinanceStatementDialog canViewSettings={can('financial-institutions', 'view')} onClose={() => setShowBankStatement(false)} />
+        <OpenFinanceStatementDialog canViewSettings={can('financial-institutions', 'view')}
+          onCompleted={() => tableRef.current?.refresh()} onClose={() => setShowBankStatement(false)} />
       )}
     </Section>
   );

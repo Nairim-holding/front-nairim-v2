@@ -55,6 +55,8 @@ services:
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
       AI_DATABASE_URL: ${AI_DATABASE_URL:-}
       AI_CACHE_KEY_SECRET: ${AI_CACHE_KEY_SECRET:-}
+      # Cifra as chaves de modelos cadastradas em Configuracoes. Nao trocar depois de usada.
+      AI_KEYS_ENCRYPTION_KEY: ${AI_KEYS_ENCRYPTION_KEY:-}
     volumes:
       - app_backups:/app/backup
     depends_on:

@@ -76,6 +76,7 @@ export type TransactionMinAggregateOutputType = {
   is_cancellation_charge: boolean | null
   canceled_at: Date | null
   statement_order: number | null
+  open_finance_movement_id: string | null
 }
 
 export type TransactionMaxAggregateOutputType = {
@@ -112,6 +113,7 @@ export type TransactionMaxAggregateOutputType = {
   is_cancellation_charge: boolean | null
   canceled_at: Date | null
   statement_order: number | null
+  open_finance_movement_id: string | null
 }
 
 export type TransactionCountAggregateOutputType = {
@@ -148,6 +150,7 @@ export type TransactionCountAggregateOutputType = {
   is_cancellation_charge: number
   canceled_at: number
   statement_order: number
+  open_finance_movement_id: number
   _all: number
 }
 
@@ -202,6 +205,7 @@ export type TransactionMinAggregateInputType = {
   is_cancellation_charge?: true
   canceled_at?: true
   statement_order?: true
+  open_finance_movement_id?: true
 }
 
 export type TransactionMaxAggregateInputType = {
@@ -238,6 +242,7 @@ export type TransactionMaxAggregateInputType = {
   is_cancellation_charge?: true
   canceled_at?: true
   statement_order?: true
+  open_finance_movement_id?: true
 }
 
 export type TransactionCountAggregateInputType = {
@@ -274,6 +279,7 @@ export type TransactionCountAggregateInputType = {
   is_cancellation_charge?: true
   canceled_at?: true
   statement_order?: true
+  open_finance_movement_id?: true
   _all?: true
 }
 
@@ -397,6 +403,7 @@ export type TransactionGroupByOutputType = {
   is_cancellation_charge: boolean
   canceled_at: Date | null
   statement_order: number | null
+  open_finance_movement_id: string | null
   _count: TransactionCountAggregateOutputType | null
   _avg: TransactionAvgAggregateOutputType | null
   _sum: TransactionSumAggregateOutputType | null
@@ -456,6 +463,7 @@ export type TransactionWhereInput = {
   is_cancellation_charge?: Prisma.BoolFilter<"Transaction"> | boolean
   canceled_at?: Prisma.DateTimeNullableFilter<"Transaction"> | Date | string | null
   statement_order?: Prisma.IntNullableFilter<"Transaction"> | number | null
+  open_finance_movement_id?: Prisma.UuidNullableFilter<"Transaction"> | string | null
   card?: Prisma.XOR<Prisma.CardNullableScalarRelationFilter, Prisma.CardWhereInput> | null
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   center?: Prisma.XOR<Prisma.CenterNullableScalarRelationFilter, Prisma.CenterWhereInput> | null
@@ -505,6 +513,7 @@ export type TransactionOrderByWithRelationInput = {
   is_cancellation_charge?: Prisma.SortOrder
   canceled_at?: Prisma.SortOrderInput | Prisma.SortOrder
   statement_order?: Prisma.SortOrderInput | Prisma.SortOrder
+  open_finance_movement_id?: Prisma.SortOrderInput | Prisma.SortOrder
   card?: Prisma.CardOrderByWithRelationInput
   category?: Prisma.CategoryOrderByWithRelationInput
   center?: Prisma.CenterOrderByWithRelationInput
@@ -523,6 +532,7 @@ export type TransactionOrderByWithRelationInput = {
 export type TransactionWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   recurring_group_id_occurrence_number?: Prisma.TransactionRecurring_group_idOccurrence_numberCompoundUniqueInput
+  company_id_open_finance_movement_id?: Prisma.TransactionCompany_idOpen_finance_movement_idCompoundUniqueInput
   AND?: Prisma.TransactionWhereInput | Prisma.TransactionWhereInput[]
   OR?: Prisma.TransactionWhereInput[]
   NOT?: Prisma.TransactionWhereInput | Prisma.TransactionWhereInput[]
@@ -558,6 +568,7 @@ export type TransactionWhereUniqueInput = Prisma.AtLeast<{
   is_cancellation_charge?: Prisma.BoolFilter<"Transaction"> | boolean
   canceled_at?: Prisma.DateTimeNullableFilter<"Transaction"> | Date | string | null
   statement_order?: Prisma.IntNullableFilter<"Transaction"> | number | null
+  open_finance_movement_id?: Prisma.UuidNullableFilter<"Transaction"> | string | null
   card?: Prisma.XOR<Prisma.CardNullableScalarRelationFilter, Prisma.CardWhereInput> | null
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   center?: Prisma.XOR<Prisma.CenterNullableScalarRelationFilter, Prisma.CenterWhereInput> | null
@@ -571,7 +582,7 @@ export type TransactionWhereUniqueInput = Prisma.AtLeast<{
   supplier?: Prisma.XOR<Prisma.SupplierNullableScalarRelationFilter, Prisma.SupplierWhereInput> | null
   company?: Prisma.XOR<Prisma.CompanyScalarRelationFilter, Prisma.CompanyWhereInput>
   documents?: Prisma.DocumentListRelationFilter
-}, "id" | "recurring_group_id_occurrence_number">
+}, "id" | "recurring_group_id_occurrence_number" | "company_id_open_finance_movement_id">
 
 export type TransactionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -607,6 +618,7 @@ export type TransactionOrderByWithAggregationInput = {
   is_cancellation_charge?: Prisma.SortOrder
   canceled_at?: Prisma.SortOrderInput | Prisma.SortOrder
   statement_order?: Prisma.SortOrderInput | Prisma.SortOrder
+  open_finance_movement_id?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.TransactionCountOrderByAggregateInput
   _avg?: Prisma.TransactionAvgOrderByAggregateInput
   _max?: Prisma.TransactionMaxOrderByAggregateInput
@@ -651,6 +663,7 @@ export type TransactionScalarWhereWithAggregatesInput = {
   is_cancellation_charge?: Prisma.BoolWithAggregatesFilter<"Transaction"> | boolean
   canceled_at?: Prisma.DateTimeNullableWithAggregatesFilter<"Transaction"> | Date | string | null
   statement_order?: Prisma.IntNullableWithAggregatesFilter<"Transaction"> | number | null
+  open_finance_movement_id?: Prisma.UuidNullableWithAggregatesFilter<"Transaction"> | string | null
 }
 
 export type TransactionCreateInput = {
@@ -676,6 +689,7 @@ export type TransactionCreateInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
   card?: Prisma.CardCreateNestedOneWithoutTransactionsInput
   category: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
   center?: Prisma.CenterCreateNestedOneWithoutTransactionsInput
@@ -725,6 +739,7 @@ export type TransactionUncheckedCreateInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
   child_transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutParent_transactionInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutTransactionInput
 }
@@ -752,6 +767,7 @@ export type TransactionUpdateInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   card?: Prisma.CardUpdateOneWithoutTransactionsNestedInput
   category?: Prisma.CategoryUpdateOneRequiredWithoutTransactionsNestedInput
   center?: Prisma.CenterUpdateOneWithoutTransactionsNestedInput
@@ -801,6 +817,7 @@ export type TransactionUncheckedUpdateInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   child_transactions?: Prisma.TransactionUncheckedUpdateManyWithoutParent_transactionNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutTransactionNestedInput
 }
@@ -839,6 +856,7 @@ export type TransactionCreateManyInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
 }
 
 export type TransactionUpdateManyMutationInput = {
@@ -864,6 +882,7 @@ export type TransactionUpdateManyMutationInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TransactionUncheckedUpdateManyInput = {
@@ -900,6 +919,7 @@ export type TransactionUncheckedUpdateManyInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TransactionListRelationFilter = {
@@ -920,6 +940,11 @@ export type TransactionNullableScalarRelationFilter = {
 export type TransactionRecurring_group_idOccurrence_numberCompoundUniqueInput = {
   recurring_group_id: string
   occurrence_number: number
+}
+
+export type TransactionCompany_idOpen_finance_movement_idCompoundUniqueInput = {
+  company_id: string
+  open_finance_movement_id: string
 }
 
 export type TransactionCountOrderByAggregateInput = {
@@ -956,6 +981,7 @@ export type TransactionCountOrderByAggregateInput = {
   is_cancellation_charge?: Prisma.SortOrder
   canceled_at?: Prisma.SortOrder
   statement_order?: Prisma.SortOrder
+  open_finance_movement_id?: Prisma.SortOrder
 }
 
 export type TransactionAvgOrderByAggregateInput = {
@@ -1000,6 +1026,7 @@ export type TransactionMaxOrderByAggregateInput = {
   is_cancellation_charge?: Prisma.SortOrder
   canceled_at?: Prisma.SortOrder
   statement_order?: Prisma.SortOrder
+  open_finance_movement_id?: Prisma.SortOrder
 }
 
 export type TransactionMinOrderByAggregateInput = {
@@ -1036,6 +1063,7 @@ export type TransactionMinOrderByAggregateInput = {
   is_cancellation_charge?: Prisma.SortOrder
   canceled_at?: Prisma.SortOrder
   statement_order?: Prisma.SortOrder
+  open_finance_movement_id?: Prisma.SortOrder
 }
 
 export type TransactionSumOrderByAggregateInput = {
@@ -1575,6 +1603,7 @@ export type TransactionCreateWithoutCompanyInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
   card?: Prisma.CardCreateNestedOneWithoutTransactionsInput
   category: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
   center?: Prisma.CenterCreateNestedOneWithoutTransactionsInput
@@ -1622,6 +1651,7 @@ export type TransactionUncheckedCreateWithoutCompanyInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
   child_transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutParent_transactionInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutTransactionInput
 }
@@ -1689,6 +1719,7 @@ export type TransactionScalarWhereInput = {
   is_cancellation_charge?: Prisma.BoolFilter<"Transaction"> | boolean
   canceled_at?: Prisma.DateTimeNullableFilter<"Transaction"> | Date | string | null
   statement_order?: Prisma.IntNullableFilter<"Transaction"> | number | null
+  open_finance_movement_id?: Prisma.UuidNullableFilter<"Transaction"> | string | null
 }
 
 export type TransactionCreateWithoutDocumentsInput = {
@@ -1714,6 +1745,7 @@ export type TransactionCreateWithoutDocumentsInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
   card?: Prisma.CardCreateNestedOneWithoutTransactionsInput
   category: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
   center?: Prisma.CenterCreateNestedOneWithoutTransactionsInput
@@ -1762,6 +1794,7 @@ export type TransactionUncheckedCreateWithoutDocumentsInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
   child_transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutParent_transactionInput
 }
 
@@ -1804,6 +1837,7 @@ export type TransactionUpdateWithoutDocumentsInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   card?: Prisma.CardUpdateOneWithoutTransactionsNestedInput
   category?: Prisma.CategoryUpdateOneRequiredWithoutTransactionsNestedInput
   center?: Prisma.CenterUpdateOneWithoutTransactionsNestedInput
@@ -1852,6 +1886,7 @@ export type TransactionUncheckedUpdateWithoutDocumentsInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   child_transactions?: Prisma.TransactionUncheckedUpdateManyWithoutParent_transactionNestedInput
 }
 
@@ -1878,6 +1913,7 @@ export type TransactionCreateWithoutLeaseInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
   card?: Prisma.CardCreateNestedOneWithoutTransactionsInput
   category: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
   center?: Prisma.CenterCreateNestedOneWithoutTransactionsInput
@@ -1925,6 +1961,7 @@ export type TransactionUncheckedCreateWithoutLeaseInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
   child_transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutParent_transactionInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutTransactionInput
 }
@@ -1978,6 +2015,7 @@ export type TransactionCreateWithoutFinancial_institutionInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
   card?: Prisma.CardCreateNestedOneWithoutTransactionsInput
   category: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
   center?: Prisma.CenterCreateNestedOneWithoutTransactionsInput
@@ -2025,6 +2063,7 @@ export type TransactionUncheckedCreateWithoutFinancial_institutionInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
   child_transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutParent_transactionInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutTransactionInput
 }
@@ -2078,6 +2117,7 @@ export type TransactionCreateWithoutCategoryInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
   card?: Prisma.CardCreateNestedOneWithoutTransactionsInput
   center?: Prisma.CenterCreateNestedOneWithoutTransactionsInput
   financial_institution: Prisma.FinancialInstitutionCreateNestedOneWithoutTransactionsInput
@@ -2125,6 +2165,7 @@ export type TransactionUncheckedCreateWithoutCategoryInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
   child_transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutParent_transactionInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutTransactionInput
 }
@@ -2178,6 +2219,7 @@ export type TransactionCreateWithoutSubcategoryInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
   card?: Prisma.CardCreateNestedOneWithoutTransactionsInput
   category: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
   center?: Prisma.CenterCreateNestedOneWithoutTransactionsInput
@@ -2225,6 +2267,7 @@ export type TransactionUncheckedCreateWithoutSubcategoryInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
   child_transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutParent_transactionInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutTransactionInput
 }
@@ -2278,6 +2321,7 @@ export type TransactionCreateWithoutCardInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
   category: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
   center?: Prisma.CenterCreateNestedOneWithoutTransactionsInput
   financial_institution: Prisma.FinancialInstitutionCreateNestedOneWithoutTransactionsInput
@@ -2325,6 +2369,7 @@ export type TransactionUncheckedCreateWithoutCardInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
   child_transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutParent_transactionInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutTransactionInput
 }
@@ -2378,6 +2423,7 @@ export type TransactionCreateWithoutCenterInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
   card?: Prisma.CardCreateNestedOneWithoutTransactionsInput
   category: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
   financial_institution: Prisma.FinancialInstitutionCreateNestedOneWithoutTransactionsInput
@@ -2425,6 +2471,7 @@ export type TransactionUncheckedCreateWithoutCenterInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
   child_transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutParent_transactionInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutTransactionInput
 }
@@ -2478,6 +2525,7 @@ export type TransactionCreateWithoutSupplierInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
   card?: Prisma.CardCreateNestedOneWithoutTransactionsInput
   category: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
   center?: Prisma.CenterCreateNestedOneWithoutTransactionsInput
@@ -2525,6 +2573,7 @@ export type TransactionUncheckedCreateWithoutSupplierInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
   child_transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutParent_transactionInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutTransactionInput
 }
@@ -2578,6 +2627,7 @@ export type TransactionCreateWithoutChild_transactionsInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
   card?: Prisma.CardCreateNestedOneWithoutTransactionsInput
   category: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
   center?: Prisma.CenterCreateNestedOneWithoutTransactionsInput
@@ -2626,6 +2676,7 @@ export type TransactionUncheckedCreateWithoutChild_transactionsInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutTransactionInput
 }
 
@@ -2657,6 +2708,7 @@ export type TransactionCreateWithoutParent_transactionInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
   card?: Prisma.CardCreateNestedOneWithoutTransactionsInput
   category: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
   center?: Prisma.CenterCreateNestedOneWithoutTransactionsInput
@@ -2704,6 +2756,7 @@ export type TransactionUncheckedCreateWithoutParent_transactionInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
   child_transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutParent_transactionInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutTransactionInput
 }
@@ -2752,6 +2805,7 @@ export type TransactionUpdateWithoutChild_transactionsInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   card?: Prisma.CardUpdateOneWithoutTransactionsNestedInput
   category?: Prisma.CategoryUpdateOneRequiredWithoutTransactionsNestedInput
   center?: Prisma.CenterUpdateOneWithoutTransactionsNestedInput
@@ -2800,6 +2854,7 @@ export type TransactionUncheckedUpdateWithoutChild_transactionsInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutTransactionNestedInput
 }
 
@@ -2842,6 +2897,7 @@ export type TransactionCreateWithoutInvoiceInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
   card?: Prisma.CardCreateNestedOneWithoutTransactionsInput
   category: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
   center?: Prisma.CenterCreateNestedOneWithoutTransactionsInput
@@ -2889,6 +2945,7 @@ export type TransactionUncheckedCreateWithoutInvoiceInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
   child_transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutParent_transactionInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutTransactionInput
 }
@@ -2942,6 +2999,7 @@ export type TransactionCreateWithoutRecurring_configInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
   card?: Prisma.CardCreateNestedOneWithoutTransactionsInput
   category: Prisma.CategoryCreateNestedOneWithoutTransactionsInput
   center?: Prisma.CenterCreateNestedOneWithoutTransactionsInput
@@ -2989,6 +3047,7 @@ export type TransactionUncheckedCreateWithoutRecurring_configInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
   child_transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutParent_transactionInput
   documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutTransactionInput
 }
@@ -3052,6 +3111,7 @@ export type TransactionCreateManyCompanyInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
 }
 
 export type TransactionUpdateWithoutCompanyInput = {
@@ -3077,6 +3137,7 @@ export type TransactionUpdateWithoutCompanyInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   card?: Prisma.CardUpdateOneWithoutTransactionsNestedInput
   category?: Prisma.CategoryUpdateOneRequiredWithoutTransactionsNestedInput
   center?: Prisma.CenterUpdateOneWithoutTransactionsNestedInput
@@ -3124,6 +3185,7 @@ export type TransactionUncheckedUpdateWithoutCompanyInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   child_transactions?: Prisma.TransactionUncheckedUpdateManyWithoutParent_transactionNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutTransactionNestedInput
 }
@@ -3161,6 +3223,7 @@ export type TransactionUncheckedUpdateManyWithoutCompanyInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TransactionCreateManyLeaseInput = {
@@ -3196,6 +3259,7 @@ export type TransactionCreateManyLeaseInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
 }
 
 export type TransactionUpdateWithoutLeaseInput = {
@@ -3221,6 +3285,7 @@ export type TransactionUpdateWithoutLeaseInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   card?: Prisma.CardUpdateOneWithoutTransactionsNestedInput
   category?: Prisma.CategoryUpdateOneRequiredWithoutTransactionsNestedInput
   center?: Prisma.CenterUpdateOneWithoutTransactionsNestedInput
@@ -3268,6 +3333,7 @@ export type TransactionUncheckedUpdateWithoutLeaseInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   child_transactions?: Prisma.TransactionUncheckedUpdateManyWithoutParent_transactionNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutTransactionNestedInput
 }
@@ -3305,6 +3371,7 @@ export type TransactionUncheckedUpdateManyWithoutLeaseInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TransactionCreateManyFinancial_institutionInput = {
@@ -3340,6 +3407,7 @@ export type TransactionCreateManyFinancial_institutionInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
 }
 
 export type TransactionUpdateWithoutFinancial_institutionInput = {
@@ -3365,6 +3433,7 @@ export type TransactionUpdateWithoutFinancial_institutionInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   card?: Prisma.CardUpdateOneWithoutTransactionsNestedInput
   category?: Prisma.CategoryUpdateOneRequiredWithoutTransactionsNestedInput
   center?: Prisma.CenterUpdateOneWithoutTransactionsNestedInput
@@ -3412,6 +3481,7 @@ export type TransactionUncheckedUpdateWithoutFinancial_institutionInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   child_transactions?: Prisma.TransactionUncheckedUpdateManyWithoutParent_transactionNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutTransactionNestedInput
 }
@@ -3449,6 +3519,7 @@ export type TransactionUncheckedUpdateManyWithoutFinancial_institutionInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TransactionCreateManyCategoryInput = {
@@ -3484,6 +3555,7 @@ export type TransactionCreateManyCategoryInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
 }
 
 export type TransactionUpdateWithoutCategoryInput = {
@@ -3509,6 +3581,7 @@ export type TransactionUpdateWithoutCategoryInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   card?: Prisma.CardUpdateOneWithoutTransactionsNestedInput
   center?: Prisma.CenterUpdateOneWithoutTransactionsNestedInput
   financial_institution?: Prisma.FinancialInstitutionUpdateOneRequiredWithoutTransactionsNestedInput
@@ -3556,6 +3629,7 @@ export type TransactionUncheckedUpdateWithoutCategoryInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   child_transactions?: Prisma.TransactionUncheckedUpdateManyWithoutParent_transactionNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutTransactionNestedInput
 }
@@ -3593,6 +3667,7 @@ export type TransactionUncheckedUpdateManyWithoutCategoryInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TransactionCreateManySubcategoryInput = {
@@ -3628,6 +3703,7 @@ export type TransactionCreateManySubcategoryInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
 }
 
 export type TransactionUpdateWithoutSubcategoryInput = {
@@ -3653,6 +3729,7 @@ export type TransactionUpdateWithoutSubcategoryInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   card?: Prisma.CardUpdateOneWithoutTransactionsNestedInput
   category?: Prisma.CategoryUpdateOneRequiredWithoutTransactionsNestedInput
   center?: Prisma.CenterUpdateOneWithoutTransactionsNestedInput
@@ -3700,6 +3777,7 @@ export type TransactionUncheckedUpdateWithoutSubcategoryInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   child_transactions?: Prisma.TransactionUncheckedUpdateManyWithoutParent_transactionNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutTransactionNestedInput
 }
@@ -3737,6 +3815,7 @@ export type TransactionUncheckedUpdateManyWithoutSubcategoryInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TransactionCreateManyCardInput = {
@@ -3772,6 +3851,7 @@ export type TransactionCreateManyCardInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
 }
 
 export type TransactionUpdateWithoutCardInput = {
@@ -3797,6 +3877,7 @@ export type TransactionUpdateWithoutCardInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   category?: Prisma.CategoryUpdateOneRequiredWithoutTransactionsNestedInput
   center?: Prisma.CenterUpdateOneWithoutTransactionsNestedInput
   financial_institution?: Prisma.FinancialInstitutionUpdateOneRequiredWithoutTransactionsNestedInput
@@ -3844,6 +3925,7 @@ export type TransactionUncheckedUpdateWithoutCardInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   child_transactions?: Prisma.TransactionUncheckedUpdateManyWithoutParent_transactionNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutTransactionNestedInput
 }
@@ -3881,6 +3963,7 @@ export type TransactionUncheckedUpdateManyWithoutCardInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TransactionCreateManyCenterInput = {
@@ -3916,6 +3999,7 @@ export type TransactionCreateManyCenterInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
 }
 
 export type TransactionUpdateWithoutCenterInput = {
@@ -3941,6 +4025,7 @@ export type TransactionUpdateWithoutCenterInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   card?: Prisma.CardUpdateOneWithoutTransactionsNestedInput
   category?: Prisma.CategoryUpdateOneRequiredWithoutTransactionsNestedInput
   financial_institution?: Prisma.FinancialInstitutionUpdateOneRequiredWithoutTransactionsNestedInput
@@ -3988,6 +4073,7 @@ export type TransactionUncheckedUpdateWithoutCenterInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   child_transactions?: Prisma.TransactionUncheckedUpdateManyWithoutParent_transactionNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutTransactionNestedInput
 }
@@ -4025,6 +4111,7 @@ export type TransactionUncheckedUpdateManyWithoutCenterInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TransactionCreateManySupplierInput = {
@@ -4060,6 +4147,7 @@ export type TransactionCreateManySupplierInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
 }
 
 export type TransactionUpdateWithoutSupplierInput = {
@@ -4085,6 +4173,7 @@ export type TransactionUpdateWithoutSupplierInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   card?: Prisma.CardUpdateOneWithoutTransactionsNestedInput
   category?: Prisma.CategoryUpdateOneRequiredWithoutTransactionsNestedInput
   center?: Prisma.CenterUpdateOneWithoutTransactionsNestedInput
@@ -4132,6 +4221,7 @@ export type TransactionUncheckedUpdateWithoutSupplierInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   child_transactions?: Prisma.TransactionUncheckedUpdateManyWithoutParent_transactionNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutTransactionNestedInput
 }
@@ -4169,6 +4259,7 @@ export type TransactionUncheckedUpdateManyWithoutSupplierInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TransactionCreateManyParent_transactionInput = {
@@ -4204,6 +4295,7 @@ export type TransactionCreateManyParent_transactionInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
 }
 
 export type TransactionUpdateWithoutParent_transactionInput = {
@@ -4229,6 +4321,7 @@ export type TransactionUpdateWithoutParent_transactionInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   card?: Prisma.CardUpdateOneWithoutTransactionsNestedInput
   category?: Prisma.CategoryUpdateOneRequiredWithoutTransactionsNestedInput
   center?: Prisma.CenterUpdateOneWithoutTransactionsNestedInput
@@ -4276,6 +4369,7 @@ export type TransactionUncheckedUpdateWithoutParent_transactionInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   child_transactions?: Prisma.TransactionUncheckedUpdateManyWithoutParent_transactionNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutTransactionNestedInput
 }
@@ -4313,6 +4407,7 @@ export type TransactionUncheckedUpdateManyWithoutParent_transactionInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TransactionCreateManyInvoiceInput = {
@@ -4348,6 +4443,7 @@ export type TransactionCreateManyInvoiceInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
 }
 
 export type TransactionUpdateWithoutInvoiceInput = {
@@ -4373,6 +4469,7 @@ export type TransactionUpdateWithoutInvoiceInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   card?: Prisma.CardUpdateOneWithoutTransactionsNestedInput
   category?: Prisma.CategoryUpdateOneRequiredWithoutTransactionsNestedInput
   center?: Prisma.CenterUpdateOneWithoutTransactionsNestedInput
@@ -4420,6 +4517,7 @@ export type TransactionUncheckedUpdateWithoutInvoiceInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   child_transactions?: Prisma.TransactionUncheckedUpdateManyWithoutParent_transactionNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutTransactionNestedInput
 }
@@ -4457,6 +4555,7 @@ export type TransactionUncheckedUpdateManyWithoutInvoiceInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type TransactionCreateManyRecurring_configInput = {
@@ -4492,6 +4591,7 @@ export type TransactionCreateManyRecurring_configInput = {
   is_cancellation_charge?: boolean
   canceled_at?: Date | string | null
   statement_order?: number | null
+  open_finance_movement_id?: string | null
 }
 
 export type TransactionUpdateWithoutRecurring_configInput = {
@@ -4517,6 +4617,7 @@ export type TransactionUpdateWithoutRecurring_configInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   card?: Prisma.CardUpdateOneWithoutTransactionsNestedInput
   category?: Prisma.CategoryUpdateOneRequiredWithoutTransactionsNestedInput
   center?: Prisma.CenterUpdateOneWithoutTransactionsNestedInput
@@ -4564,6 +4665,7 @@ export type TransactionUncheckedUpdateWithoutRecurring_configInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   child_transactions?: Prisma.TransactionUncheckedUpdateManyWithoutParent_transactionNestedInput
   documents?: Prisma.DocumentUncheckedUpdateManyWithoutTransactionNestedInput
 }
@@ -4601,6 +4703,7 @@ export type TransactionUncheckedUpdateManyWithoutRecurring_configInput = {
   is_cancellation_charge?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canceled_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   statement_order?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  open_finance_movement_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -4677,6 +4780,7 @@ export type TransactionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   is_cancellation_charge?: boolean
   canceled_at?: boolean
   statement_order?: boolean
+  open_finance_movement_id?: boolean
   card?: boolean | Prisma.Transaction$cardArgs<ExtArgs>
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   center?: boolean | Prisma.Transaction$centerArgs<ExtArgs>
@@ -4727,6 +4831,7 @@ export type TransactionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   is_cancellation_charge?: boolean
   canceled_at?: boolean
   statement_order?: boolean
+  open_finance_movement_id?: boolean
   card?: boolean | Prisma.Transaction$cardArgs<ExtArgs>
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   center?: boolean | Prisma.Transaction$centerArgs<ExtArgs>
@@ -4774,6 +4879,7 @@ export type TransactionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   is_cancellation_charge?: boolean
   canceled_at?: boolean
   statement_order?: boolean
+  open_finance_movement_id?: boolean
   card?: boolean | Prisma.Transaction$cardArgs<ExtArgs>
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   center?: boolean | Prisma.Transaction$centerArgs<ExtArgs>
@@ -4821,9 +4927,10 @@ export type TransactionSelectScalar = {
   is_cancellation_charge?: boolean
   canceled_at?: boolean
   statement_order?: boolean
+  open_finance_movement_id?: boolean
 }
 
-export type TransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "company_id" | "event_date" | "effective_date" | "purchase_date" | "description" | "amount" | "status" | "category_id" | "subcategory_id" | "financial_institution_id" | "card_id" | "center_id" | "created_at" | "updated_at" | "deleted_at" | "supplier_id" | "installment_number" | "is_recurring" | "occurrence_number" | "parent_transaction_id" | "payment_mode" | "recurring_frequency" | "recurring_group_id" | "installment_group_id" | "total_installments" | "invoice_id" | "lease_id" | "transfer_group_id" | "is_transfer" | "is_cancellation_charge" | "canceled_at" | "statement_order", ExtArgs["result"]["transaction"]>
+export type TransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "company_id" | "event_date" | "effective_date" | "purchase_date" | "description" | "amount" | "status" | "category_id" | "subcategory_id" | "financial_institution_id" | "card_id" | "center_id" | "created_at" | "updated_at" | "deleted_at" | "supplier_id" | "installment_number" | "is_recurring" | "occurrence_number" | "parent_transaction_id" | "payment_mode" | "recurring_frequency" | "recurring_group_id" | "installment_group_id" | "total_installments" | "invoice_id" | "lease_id" | "transfer_group_id" | "is_transfer" | "is_cancellation_charge" | "canceled_at" | "statement_order" | "open_finance_movement_id", ExtArgs["result"]["transaction"]>
 export type TransactionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   card?: boolean | Prisma.Transaction$cardArgs<ExtArgs>
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
@@ -4926,6 +5033,10 @@ export type $TransactionPayload<ExtArgs extends runtime.Types.Extensions.Interna
      * Registros antigos sem sequência usam data de criação como desempate.
      */
     statement_order: number | null
+    /**
+     * Movimento efetivado na Pluggy. A exclusão lógica preserva a conciliação.
+     */
+    open_finance_movement_id: string | null
   }, ExtArgs["result"]["transaction"]>
   composites: {}
 }
@@ -5395,6 +5506,7 @@ export interface TransactionFieldRefs {
   readonly is_cancellation_charge: Prisma.FieldRef<"Transaction", 'Boolean'>
   readonly canceled_at: Prisma.FieldRef<"Transaction", 'DateTime'>
   readonly statement_order: Prisma.FieldRef<"Transaction", 'Int'>
+  readonly open_finance_movement_id: Prisma.FieldRef<"Transaction", 'String'>
 }
     
 

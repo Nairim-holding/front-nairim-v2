@@ -208,6 +208,12 @@ export type FinancialInstitution = Prisma.FinancialInstitutionModel
  */
 export type OpenFinanceConnection = Prisma.OpenFinanceConnectionModel
 /**
+ * Model OpenFinanceIgnoredMovement
+ * Movimento do extrato Open Finance marcado como "Ignorar": não terá lançamento
+ * próprio (ex.: guia única de PIS + COFINS que no sistema são dois lançamentos).
+ */
+export type OpenFinanceIgnoredMovement = Prisma.OpenFinanceIgnoredMovementModel
+/**
  * Model Category
  * 
  */
@@ -351,6 +357,16 @@ export type LeaseExpiryReminder = Prisma.LeaseExpiryReminderModel
  * Opt-in, aceite de termos e limites do assistente por empresa.
  */
 export type AiSettings = Prisma.AiSettingsModel
+/**
+ * Model AiModelProfile
+ * Cada perfil expõe só nome e modelo. Chave nula reutiliza a do ambiente.
+ */
+export type AiModelProfile = Prisma.AiModelProfileModel
+/**
+ * Model AiModelPreference
+ * Escolha pessoal por empresa. Sem preferência, vale o padrão do ambiente ou o primeiro perfil.
+ */
+export type AiModelPreference = Prisma.AiModelPreferenceModel
 /**
  * Model AiConversation
  * 

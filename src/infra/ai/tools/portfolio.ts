@@ -5,13 +5,14 @@
  * Camada: infra.
  */
 import { z } from 'zod';
+import { donutChart } from '@/core/ai/charts';
 import { formatBRL, formatDateBR, formatPercentBR, sumMoney } from '@/core/ai/format';
 import { effectiveStatus } from './property-data';
 import { assertScan, defineTool, found, MAX_SCAN_ROWS, nothingFound, parameters } from './shared';
 
 export const portfolioTool = defineTool({
   name: 'resumo_carteira',
-  description: 'Retrato de hoje da carteira: imóveis por situação (ocupados, disponíveis, vendidos), taxa de ocupação, contratos vigentes, aluguel mensal contratado e contratos que terminam nos próximos 30 dias. Também conta os cadastros (proprietários, inquilinos, imobiliárias, fornecedores). Use para QUANTOS imóveis estão vagos, ocupação, tamanho da carteira ou "quantos inquilinos/proprietários tenho". Para saber QUAIS imóveis (nomes e endereços), use a lista de imóveis.',
+  description: 'Retrato de hoje da carteira: imóveis por situação (ocupados, disponíveis, vendidos), taxa de ocupação e taxa de vacância (física), contratos vigentes, aluguel mensal contratado e contratos que terminam nos próximos 30 dias. Também conta os cadastros (proprietários, inquilinos, imobiliárias, fornecedores). Use para QUANTOS imóveis estão vagos, ocupação, tamanho da carteira ou "quantos inquilinos/proprietários tenho". Para saber QUAIS imóveis (nomes e endereços), use a lista de imóveis.',
   parameters: parameters({}),
   schema: z.object({}).strict(),
   resources: ['dashboard'],
@@ -56,6 +57,9 @@ export const portfolioTool = defineTool({
     const sold = count('SOLD');
     const rentable = properties.length - sold;
     const occupancy = rentable ? Math.round((occupied / rentable) * 1000) / 10 : 0;
+    // Vacância física = disponíveis ÷ imóveis que podem ser alugados (regra do Dashboard).
+    const vacancy = rentable ? Math.round((available / rentable) * 1000) / 10 : 0;
+    const others = rentable - occupied - available;
     const monthlyRent = sumMoney(leases.map((lease) => Number(lease.rent_amount)));
     const inThirtyDays = new Date(today.getTime() + 30 * 86_400_000);
     const ending = leases.filter((lease) => lease.end_date <= inThirtyDays).length;
@@ -70,6 +74,7 @@ export const portfolioTool = defineTool({
         imoveis_disponiveis: available,
         imoveis_vendidos: sold,
         taxa_de_ocupacao_formatado: formatPercentBR(occupancy),
+        taxa_de_vacancia_formatado: formatPercentBR(vacancy),
         contratos_vigentes: leases.length,
         aluguel_mensal_contratado_formatado: formatBRL(monthlyRent),
         contratos_terminando: { prazo: 'próximos 30 dias', quantidade: ending },
@@ -87,6 +92,7 @@ export const portfolioTool = defineTool({
           { label: 'Disponíveis', value: available, format: 'number' },
           { label: 'Vendidos', value: sold, format: 'number' },
           { label: 'Ocupação', value: occupancy, format: 'percent' },
+          { label: 'Vacância', value: vacancy, format: 'percent' },
           { label: 'Contratos vigentes', value: leases.length, format: 'number' },
           { label: 'Aluguel mensal contratado', value: monthlyRent, format: 'currency' },
           { label: 'Terminam em 30 dias', value: ending, format: 'number' },
@@ -96,6 +102,17 @@ export const portfolioTool = defineTool({
           ...(suppliers !== null ? [{ label: 'Fornecedores', value: suppliers, format: 'number' as const }] : []),
         ],
       },
+      charts: [donutChart({
+        title: 'Situação dos imóveis',
+        subtitle: `Hoje, ${formatDateBR(today)} · vendidos fora da conta`,
+        format: 'number',
+        slices: [
+          { name: 'Ocupados', value: occupied, tone: 'income' },
+          { name: 'Disponíveis', value: available, tone: 'expense' },
+          { name: 'Outras situações', value: others, tone: 'neutral' },
+        ],
+        center: { value: vacancy, label: 'vacância', format: 'percent' },
+      })],
     });
   },
 });

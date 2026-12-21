@@ -6,6 +6,7 @@
 - **Cabeçalho:** conversas anteriores, nova conversa, apagar minhas conversas, desativar (admin), fechar.
 - **Histórico** (`HistoryList`): o ícone de relógio troca a conversa pela lista das últimas 30 conversas do usuário (título e data). Clicar reabre a conversa, com tabelas e fontes, e a próxima pergunta continua nela; a lixeira de cada linha apaga só aquela, com confirmação. Só aparece o que o próprio usuário perguntou: nada do que foi trocado com o modelo.
 - **Mensagens:** tabelas e indicadores (`DataBlockView`) com a fonte e "Abrir no Nairim"; texto em markdown mínimo (`MessageContent`). Uma pergunta pode trazer várias tabelas (ex.: a ficha de um imóvel mostra valores, IPTU e contratos).
+- **Gráficos** (`ChartBlockView`, carregado sob demanda): barras, rosca e meio-velocímetro em ECharts modular, com as cores do tema (claro, escuro e marca da empresa) e redesenho quando o tema muda. Rótulos em R$ abreviados no eixo e completos no tooltip; total da rosca e texto do velocímetro em HTML sobre o gráfico. A lista de valores vai para leitor de tela; respeita "reduzir movimento". Os números vêm prontos do servidor ([domínio](domain.md#gráficos-coreaichartsts)).
 - **Estados:** vazio com sugestões, consultando, erro com "Tentar de novo", não encontrado, não verificado, interrompido, limite atingido.
 
 ## Voz (`ChatInput`, `useSpeechInput`, `shared/utils/speech-recognition.ts`)

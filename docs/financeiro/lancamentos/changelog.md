@@ -2,6 +2,43 @@
 
 Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 
+### 2026-12-19 — Extrato: mês atual, vínculos classificados, busca nos campos e "Ignorar"
+
+**Arquivos** `src/components/domain/financial/OpenFinance/` (`OpenFinanceStatementDialog.tsx`, `MovementReview.tsx`), `src/core/entities/open-finance-reconciliation.ts`, `src/core/use-cases/open-finance/reconciliation.ts`, `src/infra/repositories/prisma-open-finance-reconciliation-repository.ts`, `src/server/actions/open-finance.ts`, `src/components/table/TableTransferActions/index.tsx` e migration `20261219000000_open_finance_ignored_movements`.
+
+**Razão** Pedido do cliente (doc. 58, 19/12/2026, itens 1, 2, 3, 5 e 6).
+
+**Impacto**
+- O extrato abre no mês atual (do dia 1 ao último dia), e não mais nos últimos 30 dias.
+- Em "Possíveis vínculos", cada lançamento mostra Categoria, Subcategoria, Centro e Contato.
+- No novo lançamento, Categoria, Subcategoria, Centro e Contato são campos de busca por digitação, como na tela de Lançamentos. Categoria continua obrigatória.
+- Botão **Ignorar** (permissão de editar lançamentos) em movimento "Não lançado" que não terá lançamento próprio, ex.: PIS e COFINS pagos num único DARF. O movimento sai da contagem de "sem lançamento", não entra na busca de repasse de locação e não pode ser lançado até **Desfazer**. Fica gravado em `OpenFinanceIgnoredMovement` (empresa + movimento, auditado). **Aplique a migration antes do deploy.**
+- O seletor ao lado dos ícones de exportar/importar ganhou explicação ao passar o mouse: ele escolhe o cadastro (Lançamentos, Faturas, Recorrências, Feriados) que os ícones exportam ou importam em JSON; não filtra a tela.
+
+### 2026-12-19 — Extrato reconhece o repasse líquido da locação
+
+**Arquivos** `src/core/use-cases/open-finance/reconciliation.ts`, `src/infra/repositories/prisma-open-finance-reconciliation-repository.ts`, `src/infra/repositories/prisma-lease-credit-reconciliation-repository.ts` e `src/components/domain/financial/OpenFinance/`.
+
+**Razão** O banco credita o líquido da locação (aluguel + IPTU + condomínio − IRRF − comissão), que não é igual a nenhum lançamento. Pedido do cliente com o exemplo da Av. Rafael Paes de Barros: 22.249,89 − 1.112,49 − 2.102,61.
+
+**Impacto** Crédito sem lançamento de mesmo valor é comparado com o líquido de cada locação, calculado pela regra de "Identificar crédito de locação" (mesma data de repasse e tolerância de R$ 0,02). Entram lançamentos pendentes e concluídos ainda sem vínculo, de qualquer imobiliária. A revisão mostra a conta. Confirmar conclui os pendentes do grupo na data do crédito e vincula o movimento ao aluguel, numa só transação. O servidor recalcula o grupo antes de gravar.
+
+### 2026-12-18 — Extrato já identifica cada movimento
+
+**Arquivos** `src/components/domain/financial/OpenFinance/`, `src/core/entities/open-finance-reconciliation.ts` e `src/core/use-cases/open-finance/`.
+
+**Razão** Ao abrir o extrato, a coluna de conciliação ficava vazia: a instituição só era escolhida se o nome fosse idêntico ao do banco ("Banco do Brasil Empresas" × "BB"). A categoria quase nunca era sugerida e o modal de revisão rolava para o lado.
+
+**Impacto** A instituição vem escolhida pela escolha anterior neste navegador, pelo nome ou sigla do banco ou pela quantidade de lançamentos compatíveis. Cada linha mostra "Já lançado", "N lançamentos possíveis" ou "Não lançado", com o botão da ação, e o topo resume os totais. A revisão já marca o lançamento encontrado. A sugestão de categoria trata plural e compara com o nome de subcategorias e o histórico com sufixos variáveis do banco.
+
+### 2026-12-18 — Conciliação de extrato com sugestões da DeepSeek
+
+**Arquivos** `src/server/actions/open-finance.ts`, `src/core/use-cases/open-finance/`, `src/infra/ai/open-finance-advisor.ts`, `src/infra/repositories/prisma-open-finance-reconciliation-repository.ts`, `src/components/domain/financial/OpenFinance/` e migration `20261218000000_open_finance_reconciliation`.
+
+**Razão** Reaproveitar lançamentos da empresa e reduzir a digitação dos movimentos ainda sem registro.
+
+**Impacto** A confirmação vincula um lançamento ou cria um concluído. A chave única por empresa e movimento impede reutilizar a mesma movimentação. Aplique a migration antes do deploy. [Regras e limites](../instituicoes-financeiras/open-finance.md).
+
 ### 2026-11-30 — Extrato bancário via Open Finance
 
 **Arquivos** `src/app/dashboard/(financeiro)/lancamentos/page.tsx`, `src/components/domain/financial/OpenFinance/OpenFinanceStatementDialog.tsx` e `src/server/actions/open-finance.ts`.

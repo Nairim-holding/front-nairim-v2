@@ -429,6 +429,7 @@ export const ModelName = {
   TenantAddress: 'TenantAddress',
   FinancialInstitution: 'FinancialInstitution',
   OpenFinanceConnection: 'OpenFinanceConnection',
+  OpenFinanceIgnoredMovement: 'OpenFinanceIgnoredMovement',
   Category: 'Category',
   Subcategory: 'Subcategory',
   IptuAuditSettings: 'IptuAuditSettings',
@@ -453,6 +454,8 @@ export const ModelName = {
   LeaseNotification: 'LeaseNotification',
   LeaseExpiryReminder: 'LeaseExpiryReminder',
   AiSettings: 'AiSettings',
+  AiModelProfile: 'AiModelProfile',
+  AiModelPreference: 'AiModelPreference',
   AiConversation: 'AiConversation',
   AiMessage: 'AiMessage',
   AiEntityRef: 'AiEntityRef',
@@ -472,7 +475,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "company" | "publicSiteSettings" | "companyBranding" | "agency" | "property" | "repair" | "repairProfessional" | "repairItem" | "repairMedia" | "propertyIptu" | "user" | "userAccessSchedule" | "userGroup" | "userGroupPermission" | "auditLogOutbox" | "userColumnPreference" | "userDashboardLayout" | "document" | "owner" | "tenant" | "lease" | "propertyValue" | "propertyType" | "address" | "contact" | "favorite" | "agencyAddress" | "propertyAddress" | "ownerAddress" | "tenantAddress" | "financialInstitution" | "openFinanceConnection" | "category" | "subcategory" | "iptuAuditSettings" | "roiSettings" | "card" | "center" | "supplier" | "supplierAddress" | "transaction" | "invoice" | "recurringConfig" | "planning" | "planningMonth" | "investment" | "investmentTransaction" | "investmentMonthBalance" | "investmentSettings" | "contactChannel" | "adjustmentIndex" | "adjustmentIndexValue" | "holiday" | "leaseNotification" | "leaseExpiryReminder" | "aiSettings" | "aiConversation" | "aiMessage" | "aiEntityRef" | "aiUsageDaily"
+    modelProps: "company" | "publicSiteSettings" | "companyBranding" | "agency" | "property" | "repair" | "repairProfessional" | "repairItem" | "repairMedia" | "propertyIptu" | "user" | "userAccessSchedule" | "userGroup" | "userGroupPermission" | "auditLogOutbox" | "userColumnPreference" | "userDashboardLayout" | "document" | "owner" | "tenant" | "lease" | "propertyValue" | "propertyType" | "address" | "contact" | "favorite" | "agencyAddress" | "propertyAddress" | "ownerAddress" | "tenantAddress" | "financialInstitution" | "openFinanceConnection" | "openFinanceIgnoredMovement" | "category" | "subcategory" | "iptuAuditSettings" | "roiSettings" | "card" | "center" | "supplier" | "supplierAddress" | "transaction" | "invoice" | "recurringConfig" | "planning" | "planningMonth" | "investment" | "investmentTransaction" | "investmentMonthBalance" | "investmentSettings" | "contactChannel" | "adjustmentIndex" | "adjustmentIndexValue" | "holiday" | "leaseNotification" | "leaseExpiryReminder" | "aiSettings" | "aiModelProfile" | "aiModelPreference" | "aiConversation" | "aiMessage" | "aiEntityRef" | "aiUsageDaily"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2844,6 +2847,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    OpenFinanceIgnoredMovement: {
+      payload: Prisma.$OpenFinanceIgnoredMovementPayload<ExtArgs>
+      fields: Prisma.OpenFinanceIgnoredMovementFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OpenFinanceIgnoredMovementFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceIgnoredMovementPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OpenFinanceIgnoredMovementFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceIgnoredMovementPayload>
+        }
+        findFirst: {
+          args: Prisma.OpenFinanceIgnoredMovementFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceIgnoredMovementPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OpenFinanceIgnoredMovementFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceIgnoredMovementPayload>
+        }
+        findMany: {
+          args: Prisma.OpenFinanceIgnoredMovementFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceIgnoredMovementPayload>[]
+        }
+        create: {
+          args: Prisma.OpenFinanceIgnoredMovementCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceIgnoredMovementPayload>
+        }
+        createMany: {
+          args: Prisma.OpenFinanceIgnoredMovementCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OpenFinanceIgnoredMovementCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceIgnoredMovementPayload>[]
+        }
+        delete: {
+          args: Prisma.OpenFinanceIgnoredMovementDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceIgnoredMovementPayload>
+        }
+        update: {
+          args: Prisma.OpenFinanceIgnoredMovementUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceIgnoredMovementPayload>
+        }
+        deleteMany: {
+          args: Prisma.OpenFinanceIgnoredMovementDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OpenFinanceIgnoredMovementUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OpenFinanceIgnoredMovementUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceIgnoredMovementPayload>[]
+        }
+        upsert: {
+          args: Prisma.OpenFinanceIgnoredMovementUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenFinanceIgnoredMovementPayload>
+        }
+        aggregate: {
+          args: Prisma.OpenFinanceIgnoredMovementAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOpenFinanceIgnoredMovement>
+        }
+        groupBy: {
+          args: Prisma.OpenFinanceIgnoredMovementGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OpenFinanceIgnoredMovementGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OpenFinanceIgnoredMovementCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OpenFinanceIgnoredMovementCountAggregateOutputType> | number
+        }
+      }
+    }
     Category: {
       payload: Prisma.$CategoryPayload<ExtArgs>
       fields: Prisma.CategoryFieldRefs
@@ -4620,6 +4697,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AiModelProfile: {
+      payload: Prisma.$AiModelProfilePayload<ExtArgs>
+      fields: Prisma.AiModelProfileFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AiModelProfileFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiModelProfilePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AiModelProfileFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiModelProfilePayload>
+        }
+        findFirst: {
+          args: Prisma.AiModelProfileFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiModelProfilePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AiModelProfileFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiModelProfilePayload>
+        }
+        findMany: {
+          args: Prisma.AiModelProfileFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiModelProfilePayload>[]
+        }
+        create: {
+          args: Prisma.AiModelProfileCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiModelProfilePayload>
+        }
+        createMany: {
+          args: Prisma.AiModelProfileCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AiModelProfileCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiModelProfilePayload>[]
+        }
+        delete: {
+          args: Prisma.AiModelProfileDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiModelProfilePayload>
+        }
+        update: {
+          args: Prisma.AiModelProfileUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiModelProfilePayload>
+        }
+        deleteMany: {
+          args: Prisma.AiModelProfileDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AiModelProfileUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AiModelProfileUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiModelProfilePayload>[]
+        }
+        upsert: {
+          args: Prisma.AiModelProfileUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiModelProfilePayload>
+        }
+        aggregate: {
+          args: Prisma.AiModelProfileAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAiModelProfile>
+        }
+        groupBy: {
+          args: Prisma.AiModelProfileGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiModelProfileGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AiModelProfileCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiModelProfileCountAggregateOutputType> | number
+        }
+      }
+    }
+    AiModelPreference: {
+      payload: Prisma.$AiModelPreferencePayload<ExtArgs>
+      fields: Prisma.AiModelPreferenceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AiModelPreferenceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiModelPreferencePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AiModelPreferenceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiModelPreferencePayload>
+        }
+        findFirst: {
+          args: Prisma.AiModelPreferenceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiModelPreferencePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AiModelPreferenceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiModelPreferencePayload>
+        }
+        findMany: {
+          args: Prisma.AiModelPreferenceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiModelPreferencePayload>[]
+        }
+        create: {
+          args: Prisma.AiModelPreferenceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiModelPreferencePayload>
+        }
+        createMany: {
+          args: Prisma.AiModelPreferenceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AiModelPreferenceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiModelPreferencePayload>[]
+        }
+        delete: {
+          args: Prisma.AiModelPreferenceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiModelPreferencePayload>
+        }
+        update: {
+          args: Prisma.AiModelPreferenceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiModelPreferencePayload>
+        }
+        deleteMany: {
+          args: Prisma.AiModelPreferenceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AiModelPreferenceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AiModelPreferenceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiModelPreferencePayload>[]
+        }
+        upsert: {
+          args: Prisma.AiModelPreferenceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiModelPreferencePayload>
+        }
+        aggregate: {
+          args: Prisma.AiModelPreferenceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAiModelPreference>
+        }
+        groupBy: {
+          args: Prisma.AiModelPreferenceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiModelPreferenceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AiModelPreferenceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiModelPreferenceCountAggregateOutputType> | number
+        }
+      }
+    }
     AiConversation: {
       payload: Prisma.$AiConversationPayload<ExtArgs>
       fields: Prisma.AiConversationFieldRefs
@@ -5577,6 +5802,16 @@ export const OpenFinanceConnectionScalarFieldEnum = {
 export type OpenFinanceConnectionScalarFieldEnum = (typeof OpenFinanceConnectionScalarFieldEnum)[keyof typeof OpenFinanceConnectionScalarFieldEnum]
 
 
+export const OpenFinanceIgnoredMovementScalarFieldEnum = {
+  id: 'id',
+  company_id: 'company_id',
+  movement_id: 'movement_id',
+  created_at: 'created_at'
+} as const
+
+export type OpenFinanceIgnoredMovementScalarFieldEnum = (typeof OpenFinanceIgnoredMovementScalarFieldEnum)[keyof typeof OpenFinanceIgnoredMovementScalarFieldEnum]
+
+
 export const CategoryScalarFieldEnum = {
   id: 'id',
   company_id: 'company_id',
@@ -5733,7 +5968,8 @@ export const TransactionScalarFieldEnum = {
   is_transfer: 'is_transfer',
   is_cancellation_charge: 'is_cancellation_charge',
   canceled_at: 'canceled_at',
-  statement_order: 'statement_order'
+  statement_order: 'statement_order',
+  open_finance_movement_id: 'open_finance_movement_id'
 } as const
 
 export type TransactionScalarFieldEnum = (typeof TransactionScalarFieldEnum)[keyof typeof TransactionScalarFieldEnum]
@@ -5988,6 +6224,33 @@ export const AiSettingsScalarFieldEnum = {
 } as const
 
 export type AiSettingsScalarFieldEnum = (typeof AiSettingsScalarFieldEnum)[keyof typeof AiSettingsScalarFieldEnum]
+
+
+export const AiModelProfileScalarFieldEnum = {
+  id: 'id',
+  company_id: 'company_id',
+  label: 'label',
+  model: 'model',
+  provider: 'provider',
+  base_url: 'base_url',
+  input_price_micros: 'input_price_micros',
+  output_price_micros: 'output_price_micros',
+  encrypted_api_key: 'encrypted_api_key',
+  created_at: 'created_at'
+} as const
+
+export type AiModelProfileScalarFieldEnum = (typeof AiModelProfileScalarFieldEnum)[keyof typeof AiModelProfileScalarFieldEnum]
+
+
+export const AiModelPreferenceScalarFieldEnum = {
+  id: 'id',
+  company_id: 'company_id',
+  user_id: 'user_id',
+  profile_id: 'profile_id',
+  updated_at: 'updated_at'
+} as const
+
+export type AiModelPreferenceScalarFieldEnum = (typeof AiModelPreferenceScalarFieldEnum)[keyof typeof AiModelPreferenceScalarFieldEnum]
 
 
 export const AiConversationScalarFieldEnum = {
@@ -6701,6 +6964,7 @@ export type GlobalOmitConfig = {
   tenantAddress?: Prisma.TenantAddressOmit
   financialInstitution?: Prisma.FinancialInstitutionOmit
   openFinanceConnection?: Prisma.OpenFinanceConnectionOmit
+  openFinanceIgnoredMovement?: Prisma.OpenFinanceIgnoredMovementOmit
   category?: Prisma.CategoryOmit
   subcategory?: Prisma.SubcategoryOmit
   iptuAuditSettings?: Prisma.IptuAuditSettingsOmit
@@ -6725,6 +6989,8 @@ export type GlobalOmitConfig = {
   leaseNotification?: Prisma.LeaseNotificationOmit
   leaseExpiryReminder?: Prisma.LeaseExpiryReminderOmit
   aiSettings?: Prisma.AiSettingsOmit
+  aiModelProfile?: Prisma.AiModelProfileOmit
+  aiModelPreference?: Prisma.AiModelPreferenceOmit
   aiConversation?: Prisma.AiConversationOmit
   aiMessage?: Prisma.AiMessageOmit
   aiEntityRef?: Prisma.AiEntityRefOmit

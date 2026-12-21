@@ -1,13 +1,13 @@
 # Configurações
 
-Configurações da empresa: backup e restauração, transferência de cadastros em JSON, exclusão de dados por grupo e gerenciamento de logs.
+Configurações da empresa, backup e restauração, transferência de cadastros em JSON, exclusão por grupo, logs e [modelos de IA](../plataforma/assistente-ia/operacao.md).
 
 | Aspecto | Detalhe |
 |---|---|
 | Menu | Configurações |
 | Rota | `/dashboard/configuracoes` |
 | Permissão | recurso `settings` (ver, criar, editar, excluir) |
-| Modelos Prisma | `Company`, `CompanyBranding` |
+| Modelos Prisma | `Company`, `CompanyBranding`, `AiModelProfile`, `AiModelPreference`, `AiUsageDaily` |
 | Server | `server/actions/backup.ts`, `server/actions/table-transfer.ts`, `server/actions/company-data-deletion.ts`, `server/actions/log-management.ts` |
 | Domínio | `core/use-cases/backup/crud.ts`, `core/use-cases/transfer/ensure-categories.ts`, `core/entities/backup.ts`, `core/entities/transfer.ts` |
 | Infra | — |

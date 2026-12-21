@@ -10,6 +10,7 @@
  * Camada: infra.
  */
 import { z } from 'zod';
+import { donutChart } from '@/core/ai/charts';
 import { formatBRL, formatDateBR, isoDate, sumMoney } from '@/core/ai/format';
 import { monthKey, resolveInvestmentHistory } from '@/core/use-cases/investment/dashboard-math';
 import {
@@ -146,6 +147,14 @@ export const investmentSummaryTool = defineTool({
           },
         })),
       },
+      charts: [donutChart({
+        title: 'Saldo por tipo de produto',
+        subtitle: `Hoje, ${formatDateBR(today)}`,
+        slices: [...types.entries()]
+          .map(([name, entry]) => ({ name, value: sumMoney(entry.balances), tone: 'series' as const }))
+          .sort((a, b) => b.value - a.value),
+        center: { value: totalBalance, label: 'saldo total', format: 'currency' },
+      })],
     });
   },
 });

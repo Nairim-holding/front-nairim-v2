@@ -4,10 +4,17 @@
  * Dados exibidos junto da resposta: tabela ou indicadores com os valores que
  * vieram do banco (não passam pelo modelo) e a fonte logo abaixo.
  */
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { formatBRL, formatDateBR, formatPercentBR } from '@/core/ai/format';
 import type { ColumnFormat, DataBlock, SourceRef } from '@/core/ai/types';
 import { FOCUS_RING } from './styles';
+
+// ECharts só é baixado quando alguma resposta traz gráfico.
+const ChartBlockView = dynamic(() => import('./ChartBlockView'), {
+  ssr: false,
+  loading: () => <div className="h-40 animate-pulse rounded-xl border border-ui-border-soft bg-surface" aria-hidden="true" />,
+});
 
 /** Endereço externo (resultado de busca), montado no servidor: só http(s) vira link. */
 function linkHost(value: string): string | null {
@@ -49,8 +56,10 @@ export function SourceNote({ source, onNavigate }: { source: SourceRef; onNaviga
 
 export default function DataBlockView({ block, onNavigate }: { block: DataBlock; onNavigate?: () => void }) {
   return (
-    <figure className="min-w-0">
-      {block.kind === 'metrics' ? (
+    <figure className="min-w-0" aria-label={block.kind === 'chart' ? `Gráfico: ${block.title}` : undefined}>
+      {block.kind === 'chart' ? (
+        <ChartBlockView block={block} />
+      ) : block.kind === 'metrics' ? (
         <dl aria-label={block.title} className="grid grid-cols-2 gap-2">
           {block.metrics.map((metric) => (
             <div key={metric.label} className="rounded-xl border border-ui-border-soft bg-surface p-3">

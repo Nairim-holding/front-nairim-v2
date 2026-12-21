@@ -97,6 +97,7 @@ export class PrismaTableTransferRepository {
       const readLimit = audit ? {} : { take: 100001 };
       const checkReadLimit = () => { if (!audit && Object.values(data).reduce((sum, rows) => sum + rows.length, 0) > 100000) throw new ValidationError('O arquivo conjunto excede 100.000 registros. Exporte as empresas individualmente.'); };
       data[table.model] = await delegate(tx, table.model).findMany({ where: table.global ? {} : scope(table.model, companyId), orderBy: { id: 'asc' }, ...readLimit });
+      for (const row of data.Transaction ?? []) delete row.open_finance_movement_id;
       checkReadLimit();
       for (const model of table.children.filter(model => model !== 'Address')) {
         data[model] = await delegate(tx, model).findMany({ where: { ...(table.global ? {} : scope(model, companyId)), ...childFilter(model, table, data) }, orderBy: { id: 'asc' }, ...readLimit });
@@ -119,6 +120,8 @@ export class PrismaTableTransferRepository {
 
   async import(table: TransferTable, payload: TableTransferPayload, companyId: string, actorId: string, superAdmin: boolean) {
     const data: TransferRows = structuredClone(payload.data);
+    // Só a conciliação com o extrato autenticado pode atribuir o vínculo.
+    for (const row of data.Transaction ?? []) delete row.open_finance_movement_id;
     const copyingCompany = !table.global && !!payload.meta?.company_id && payload.meta.company_id !== companyId;
     const rootIds = new Set(ids(data[table.model]));
     // Child rows cannot be used to edit unrelated cadastros using the root's permission.

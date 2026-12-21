@@ -6,8 +6,23 @@
 4. Em **Financeiro → Instituições Financeiras → Open Finance**, escolha PF ou PJ, autorize no seu banco e selecione uma das contas compartilhadas. Se o navegador for fechado antes de registrar o vínculo, use **Retomar com o código da autorização** e informe o `itemId` da conexão criada no Dashboard da Pluggy. O código só é aceito para a mesma autorização iniciada na empresa.
 5. Em **Financeiro → Lançamentos → Extrato bancário**, o Nairim exibe os movimentos efetivados. A Pluggy atualiza a origem em segundo plano. O Nairim consulta a versão mais recente quando o extrato é aberto e reaproveita páginas por até 15 minutos em memória para reduzir chamadas repetidas. [Atualização da Pluggy](https://docs.pluggy.ai/en/docs/connections/item)
 
+## Conciliação em Lançamentos
+
+Aplique a migration `20261218000000_open_finance_reconciliation` antes do deploy. A coluna opcional `Transaction.open_finance_movement_id` tem índice único com `company_id`. A exclusão lógica preserva o vínculo.
+
+1. Confira a instituição do Nairim. A tela pré-seleciona uma correspondência única pelo nome do banco. Para revisar um movimento, é preciso ver instituições financeiras e lançamentos.
+2. Para movimentos em reais, o extrato indica possíveis vínculos por empresa, instituição, tipo, valor exato e data de efetivação até sete dias antes ou depois. Exclui cartões, faturas, cancelados, excluídos e registros com outro vínculo.
+3. Ao abrir a revisão, o sistema compara descrições com os últimos 500 lançamentos concluídos da conta e do mesmo tipo até o dia do movimento. A DeepSeek recebe termos de um vocabulário financeiro fechado, diferenças de datas, situação, similaridade e contagens. As descrições, identificadores e nomes ficam no Nairim. A análise usa as permissões, ativação, termos e cotas do assistente. Sem IA, permanecem as sugestões locais.
+4. **Vincular** exige edição. Uma pendência passa a concluída na data bancária. Um lançamento já concluído mantém as datas originais. Conclua transferências pendentes pela tela de lançamentos antes de vinculá-las.
+5. **Criar e vincular** exige criação. O novo lançamento usa o valor e a efetivação do banco. Revise a descrição, data do evento, categoria, subcategoria, centro e contato. As opções respeitam os cadastros ativos e as permissões de visualização. Havendo candidatos, confirme que o movimento é distinto.
+6. **Ignorar** exige edição de lançamentos e vale para movimento "Não lançado" que não terá lançamento próprio (ex.: dois tributos pagos num único DARF, já lançado pelo total). Grava `OpenFinanceIgnoredMovement` (empresa + movimento, migration `20261219000000_open_finance_ignored_movements`). O movimento ignorado não conta como "sem lançamento", não entra na busca do repasse de locação e não pode ser lançado; **Desfazer** apaga a marca.
+
+O extrato abre no mês atual, do dia 1 ao último dia.
+
 ## Permissões e dados
 
 - Quem pode editar `financial-institutions` pode conectar, vincular e desconectar a conta. Quem pode ver `financial-transactions` pode consultar o extrato.
 - `OpenFinanceConnection.company_id` é único. O banco guarda o vínculo e a auditoria guarda alterações do vínculo. O extrato exibe data, descrição e valor a partir da API.
+- No perfil PJ o fluxo pede o CPF de quem representa a empresa e o CNPJ. Se abrir o login de pessoa física do banco, confira o perfil mostrado na tela.
+- O perfil PF ou PJ pode ser trocado enquanto não há autorização na Pluggy. Depois disso é preciso desconectar.
 - **Desconectar** encerra a conexão na Pluggy e libera a empresa para vincular outra conta. Desconecte antes de encerrar a integração ou substituir as credenciais da aplicação Pluggy.

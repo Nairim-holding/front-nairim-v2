@@ -1,5 +1,36 @@
 # Histórico
 
+### 2026-12-19 — Gráficos nas respostas e planejado nos gastos
+**Arquivos** `src/core/ai/charts.ts` (novo), `src/components/chat/ChartBlockView.tsx` (novo), `src/components/chat/DataBlockView.tsx`, `src/core/ai/types.ts`, `src/infra/ai/tools/` (`balances.ts` e `planning.ts` novos; `financial.ts`, `portfolio.ts`, `income-by-property.ts`, `portfolio-groups.ts`, `leases.ts`, `investments.ts`, `compare.ts`), `src/core/ai/system-prompt.ts`, `src/core/ai/pseudonymizer.ts`, `src/core/utils/planned-amount.ts` (movido do repositório de planejamento), `scripts/ai-readonly-grants.sql`.
+
+**Razão** Pedido do cliente (doc. 58, 19/12/2026): respostas mais visuais, com gráficos quando possível, e os exemplos "onde gastei mais este mês" (barras Despesas × Planejado), "total de gastos do mês" (rosca Despesas × Disponível) e "quanto gastei com padaria" (velocímetro do orçamento), além de saldo das contas, imóveis sem locação e vacância.
+
+**Impacto**
+- Bloco novo `chart` (barras, rosca, velocímetro), montado no servidor com os números do banco e mostrado antes da tabela. Ver [domínio](domain.md#gráficos-coreaichartsts).
+- `resumo_financeiro` traz o planejado por categoria/subcategoria (com `planning`), o percentual de cada grupo, o que excedeu, as planejadas sem lançamento e os dias até o fim do período.
+- Ferramenta nova `saldo_contas` (`financial-institutions`), referência `CTA`. `resumo_carteira` traz a taxa de vacância física.
+- Prompt `2026-12-19.1`: formato de lista com nome em negrito, valor, percentual, planejado e 🔴/🟢.
+- **Antes do deploy:** aplicar `scripts/ai-readonly-grants.sql` (agora com `Planning` e `PlanningMonth`) nos três bancos. Sem ele o planejado não aparece.
+
+### 2026-12-18 — Modelos de outros provedores
+**Arquivos** `src/infra/ai/chat-completions-client.ts` (antes `deepseek-client.ts`), `src/infra/ai/model-check.ts` (novo), `src/infra/ai/pricing.ts`, `src/infra/factories/ai-chat-factory.ts`, `src/infra/ai/open-finance-advisor.ts`, `src/shared/data/ai-chat-terms.ts`.
+
+**Razão** Permitir que o chat e o extrato usem modelos de outros provedores compatíveis com a OpenAI.
+
+**Impacto**
+- O cliente envia `thinking` e `user_id` só para a DeepSeek. Para a OpenAI envia `max_completion_tokens` e não envia temperatura. Lê os tokens em cache nos dois formatos.
+- A pesquisa na internet só existe nos modelos da DeepSeek; nos outros a ferramenta não é oferecida.
+- O custo usa o preço do cadastro quando ele existe; senão, a tabela da DeepSeek; senão, zero.
+- **Termos novos (versão 2026-12-18): cada empresa precisa aceitar de novo.** O provedor passa a ser o do modelo escolhido. Minuta, a revisar pelo jurídico.
+- Migration `20261218020000_ai_model_providers` (aplicar antes do deploy).
+
+### 2026-12-18 — Escolha pessoal de modelo
+**Arquivos** `src/infra/factories/ai-model-factory.ts`, `src/infra/ai/model-keys.ts`, `src/infra/ai/deepseek-account.ts`, `src/app/api/ai/chat/route.ts`, `src/infra/ai/open-finance-advisor.ts`.
+
+**Razão** Usar o modelo escolhido em Configurações.
+
+**Impacto** Chat, busca e extrato usam a credencial da preferência atual. Termos, permissões e cotas da empresa continuam valendo. Veja [operação](operacao.md).
+
 ### 2026-12-14 — Gastos e receitas de um imóvel
 **Arquivos:** `src/infra/ai/tools/transaction-scope.ts` (novo), `financial.ts`, `shared.ts`, `property-data.ts`, `repairs.ts`, `compare.ts`, `system-prompt.ts`, repositório de relatórios, testes.
 **Razão:** um cliente perguntou quanto gastou com manutenção no imóvel de um endereço. As consultas financeiras não filtravam por imóvel nem por centro, e a resposta vinha do cadastro de Reparos.

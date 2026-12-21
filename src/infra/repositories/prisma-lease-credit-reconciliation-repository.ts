@@ -11,6 +11,7 @@ import {
   type CompleteCreditReconciliationInput,
   type CreditCandidate,
   type CreditReconciliationSearchInput,
+  type CreditSearchOptions,
 } from '@/core/entities/credit-reconciliation';
 import { WITHHOLDING_TOTAL_RATE } from '@/core/entities/lease-report';
 import { createDateLocal } from '@/shared/utils/date-utils';
@@ -43,7 +44,7 @@ function dateKey(value: Date): string {
 }
 
 export class PrismaLeaseCreditReconciliationRepository implements LeaseCreditReconciliationRepository {
-  async search(companyId: string, input: CreditReconciliationSearchInput): Promise<CreditCandidate[]> {
+  async search(companyId: string, input: CreditReconciliationSearchInput, options: CreditSearchOptions = {}): Promise<CreditCandidate[]> {
     const creditDate = parseCalendarDate(input.credit_date);
     const rangeStart = new Date(creditDate);
     rangeStart.setDate(rangeStart.getDate() - 35);
@@ -54,10 +55,10 @@ export class PrismaLeaseCreditReconciliationRepository implements LeaseCreditRec
           company_id: companyId,
           deleted_at: null,
           status: { not: 'CANCELED' },
-          OR: [
+          ...(!options.allAgencies && { OR: [
             { agency_id: { in: input.agency_ids } },
             { agency_id: null, property: { agency_id: { in: input.agency_ids } } },
-          ],
+          ] }),
           start_date: { lte: createDateLocal(creditDate.getFullYear(), creditDate.getMonth() + 1, creditDate.getDate()) },
         },
         select: {
@@ -111,13 +112,15 @@ export class PrismaLeaseCreditReconciliationRepository implements LeaseCreditRec
 
     if (matchedLeases.length === 0) return [];
 
-    const pending = await prisma.transaction.findMany({
+    const allPending = await prisma.transaction.findMany({
       where: {
         company_id: companyId,
         deleted_at: null,
-        status: 'PENDING',
+        ...(options.includeCompleted
+          ? { status: { in: ['PENDING', 'COMPLETED'] }, canceled_at: null, open_finance_movement_id: null }
+          : { status: 'PENDING' }),
         is_cancellation_charge: false,
-        financial_institution_id: input.financial_institution_id,
+        financial_institution_id: input.financial_institution_id || undefined,
         OR: [
           { lease_id: { in: matchedLeases.map(({ lease }) => lease.id) } },
           { lease_id: null },
@@ -127,11 +130,22 @@ export class PrismaLeaseCreditReconciliationRepository implements LeaseCreditRec
           lte: createDateLocal(creditDate.getFullYear(), creditDate.getMonth() + 1, creditDate.getDate()),
         },
       },
-      select: { id: true, lease_id: true, amount: true, description: true, effective_date: true },
+      select: {
+        id: true, lease_id: true, amount: true, description: true, effective_date: true,
+        financial_institution_id: true, status: true,
+      },
     });
 
     const leasesById = new Map(matchedLeases.map(({ lease }) => [lease.id, lease]));
     const holidaysByLeaseId = new Map(matchedLeases.map(({ lease, holidays }) => [lease.id, holidays]));
+    // Sem conta informada (extrato), cada conta forma seus próprios grupos.
+    const institutionIds = input.financial_institution_id
+      ? [input.financial_institution_id]
+      : [...new Set(allPending.map((transaction) => transaction.financial_institution_id))];
+    return sortCandidates(institutionIds.flatMap((institutionId) => {
+    const pending = input.financial_institution_id
+      ? allPending
+      : allPending.filter((transaction) => transaction.financial_institution_id === institutionId);
     const rentLeaseIdsByProperty = new Map<string, Set<string>>();
     for (const transaction of pending) {
       if (kindOf(transaction.description) !== 'rent') continue;
@@ -200,12 +214,16 @@ export class PrismaLeaseCreditReconciliationRepository implements LeaseCreditRec
         agency_commission: commission,
         net_amount: net,
         rent_due_date: dateKey(dueDate),
-        pending_transaction_ids: transactions.map((transaction) => transaction.id),
+        pending_transaction_ids: transactions.filter((transaction) => transaction.status !== 'COMPLETED').map((transaction) => transaction.id),
         amount_matches: amountMatches(net, input.credited_amount),
+        financial_institution_id: institutionId,
+        rent_transaction_id: rentTransactions[0].id,
+        transaction_ids: transactions.map((transaction) => transaction.id),
       }];
     });
 
-    return sortCandidates(candidates);
+    return candidates;
+    }));
   }
 
   async complete(companyId: string, input: CompleteCreditReconciliationInput) {

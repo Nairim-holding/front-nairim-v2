@@ -21,7 +21,7 @@ import { injectReportingRead } from './reporting-context';
 // PlanningMonth, Company e CompanyBranding são excluídos intencionalmente.
 const TENANT_MODELS = new Set([
   'Agency', 'Property', 'PropertyType', 'User', 'UserColumnPreference', 'UserDashboardLayout',
-  'Document', 'Owner', 'Tenant', 'Lease', 'FinancialInstitution', 'OpenFinanceConnection',
+  'Document', 'Owner', 'Tenant', 'Lease', 'FinancialInstitution', 'OpenFinanceConnection', 'OpenFinanceIgnoredMovement',
   'Category', 'Subcategory', 'Card', 'Center', 'Supplier',
   'Transaction', 'Invoice', 'RecurringConfig', 'Planning', 'Favorite',
   // Grupos de rota portados posteriormente ao mapeamento original (ver
@@ -41,6 +41,7 @@ const TENANT_MODELS = new Set([
   // Assistente de IA: conversas, referências e consumo são sempre por empresa
   // (e ficam fora das leituras consolidadas de reporting-context).
   'AiSettings', 'AiConversation', 'AiMessage', 'AiEntityRef', 'AiUsageDaily',
+  'AiModelProfile', 'AiModelPreference',
 ]);
 
 /** Injeta company_id no `where` das queries de leitura. */

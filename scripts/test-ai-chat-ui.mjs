@@ -62,6 +62,31 @@ try {
       if (question.includes('cota')) {
         return Response.json({ error: { code: 'QUOTA_EXCEEDED', message: 'Você atingiu o limite de 40 perguntas por hoje.', retryable: false, resetAt: '2027-01-01T03:00:00.000Z' } }, { status: 429 });
       }
+      if (question.includes('gastei')) {
+        const spent = { module: 'Relatórios financeiros', label: 'Lançamentos de 01/12/2026 a 31/12/2026', href: '/dashboard/relatorios' };
+        const ranking = { kind: 'chart', id: 'call-g-2', title: 'Despesas vs planejado', subtitle: 'Dezembro/2026', source: spent,
+          chart: { type: 'bar', orientation: 'horizontal', format: 'currency',
+            categories: ['Gastos Extras', 'Saúde', 'Alimentação', 'Animais de Estimação'],
+            series: [
+              { name: 'Gasto', tone: 'expense', values: [5029.9, 3552.39, 1719.66, 0], tones: ['alert', null, null, null], notes: ['251,5%', '65,8%', '31,3%', '0%'] },
+              { name: 'Planejado', tone: 'muted', values: [2000, 5400, 5500, 950] },
+            ] } };
+        const donut = { kind: 'chart', id: 'call-h-2', title: 'Despesas no período', subtitle: 'Dezembro/2026', source: spent,
+          chart: { type: 'donut', format: 'currency', center: { value: 13153.27, label: 'total gasto', format: 'currency' },
+            slices: [{ name: 'Despesas', value: 13153.27, tone: 'expense' }, { name: 'Disponível', value: 3781.82, tone: 'income' }] } };
+        const gauge = { kind: 'chart', id: 'call-i-2', title: 'Orçamento: Alimentação › Padaria', subtitle: 'Dezembro/2026', source: spent,
+          chart: { type: 'gauge', percent: 37.2, label: 'utilizado', detail: 'R$ 148,91 de R$ 400,00', tone: 'expense' } };
+        const table = { kind: 'table', id: 'call-g', title: 'Resumo financeiro', total: 1, truncated: false, source: spent,
+          columns: [{ key: 'grupo', label: 'Categoria', format: 'text' }, { key: 'despesas', label: 'Despesas', format: 'currency' }],
+          rows: [{ id: 'x', cells: { grupo: 'Gastos Extras', despesas: 5029.9 } }] };
+        const text = 'Em Dezembro/2026 o total gasto é R$ 13.230,74.\\n\\n- 🔴 **Gastos Extras** — R$ 5.029,90 (38%), planejado R$ 2.000,00, excedeu R$ 3.029,90\\n- 🟢 **Saúde** — R$ 3.552,39 (26,9%), planejado R$ 5.400,00\\n\\nFaltam 12 dias para o fim do período.';
+        const events = [
+          { type: 'meta', conversationId: '00000000-0000-4000-8000-000000000001', messageId: 'g', maskedInput: [] },
+          ...[ranking, table, donut, gauge].map((block) => ({ type: 'data', block })),
+          { type: 'final', answerKind: 'ANSWER', grounding: 'VERIFIED', sources: [spent], text },
+        ];
+        return new Response(events.map((event) => 'event: ' + event.type + '\\ndata: ' + JSON.stringify(event) + '\\n\\n').join(''), { headers: { 'Content-Type': 'text/event-stream' } });
+      }
       if (question.includes('internet')) {
         const web = { kind: 'table', id: 'call-web', title: 'Páginas encontradas na internet', total: 1, truncated: false,
           source: { module: 'Internet', label: 'Pesquisa por "apartamento à venda"' },
@@ -310,6 +335,31 @@ try {
   await dialog.getByText('Quanto recebi em novembro?').waitFor({ state: 'detached' });
   await dialog.getByRole('button', { name: 'Conversas anteriores' }).click();
   await input.waitFor();
+
+  // Gráficos: chegam prontos do servidor, com os mesmos números da tabela.
+  await input.fill('onde gastei mais este mês');
+  await input.press('Enter');
+  const ranking = dialog.getByRole('figure', { name: 'Gráfico: Despesas vs planejado' });
+  await ranking.locator('canvas').first().waitFor();
+  await dialog.getByRole('figure', { name: 'Gráfico: Despesas no período' }).locator('canvas').first().waitFor();
+  await dialog.getByRole('figure', { name: 'Gráfico: Orçamento: Alimentação › Padaria' }).locator('canvas').first().waitFor();
+  await dialog.getByText('R$ 148,91 de R$ 400,00', { exact: true }).waitFor();
+  await dialog.getByText('total gasto', { exact: true }).waitFor();
+  assert.equal(await ranking.getByText('Gastos Extras: Gasto R$ 5.029,90 (251,5%), Planejado R$ 2.000,00').count(), 1, 'Leitor de tela recebe os valores do gráfico');
+  const canvasHeight = await ranking.locator('canvas').first().evaluate((canvas) => canvas.getBoundingClientRect().height);
+  assert.ok(canvasHeight > 100, 'Gráfico sem altura: ' + canvasHeight);
+  await dialog.getByText('Faltam 12 dias para o fim do período.', { exact: true }).waitFor();
+  await page.waitForTimeout(600);
+  await ranking.scrollIntoViewIfNeeded();
+  await shot(page, '12-graficos');
+  await dialog.getByRole('figure', { name: 'Gráfico: Despesas no período' }).scrollIntoViewIfNeeded();
+  await shot(page, '12b-rosca');
+  await dialog.getByRole('figure', { name: 'Gráfico: Orçamento: Alimentação › Padaria' }).scrollIntoViewIfNeeded();
+  await shot(page, '12c-orcamento');
+  await page.evaluate(() => document.body.classList.add('dark'));
+  await page.waitForTimeout(400);
+  await shot(page, '13-graficos-escuro');
+  await page.evaluate(() => document.body.classList.remove('dark'));
 
   // Limite
   await input.fill('cota');

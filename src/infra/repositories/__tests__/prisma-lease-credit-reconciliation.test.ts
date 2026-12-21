@@ -96,3 +96,31 @@ it('inclui o condomínio no valor do repasse e na quitação dos lançamentos', 
   expect(await repo.complete('company',{...search,lease_id:'lease'})).toMatchObject({updated_transactions:4});
   expect(mocks.update.mock.calls[0][0].where.id.in).toContain('condo');
 });
+
+it('agrupa o repasse do extrato por conta, inclusive com lançamentos já concluídos', async () => {
+  vi.resetAllMocks();
+  const withholding = lease();
+  withholding.property.income_tax_withholding = true;
+  mocks.leases.mockResolvedValue([withholding]);
+  mocks.holidays.mockResolvedValue([]);
+  const row = (id: string, description: string, amount: number, bank: string, status: string) => ({
+    ...transaction(id, description, amount, '2026-12-10'), financial_institution_id: bank, status,
+  });
+  mocks.transactions.mockResolvedValue([
+    row('rent', 'Aluguel - Av. Rafael Paes de Barros', 22249.89, 'bb', 'COMPLETED'),
+    row('commission', 'Comissão - Av. Rafael Paes de Barros', 1112.49, 'bb', 'PENDING'),
+    row('other-bank', 'Aluguel - Av. Rafael Paes de Barros', 500, 'itau', 'PENDING'),
+  ]);
+  const result = await new PrismaLeaseCreditReconciliationRepository().search('company',
+    { credit_date: '2026-12-10', credited_amount: 0, financial_institution_id: '', agency_ids: [] },
+    { allAgencies: true, includeCompleted: true });
+  expect(mocks.leases.mock.calls[0][0].where).not.toHaveProperty('OR');
+  expect(mocks.transactions.mock.calls[0][0].where).toMatchObject({ open_finance_movement_id: null, canceled_at: null });
+  expect(mocks.transactions.mock.calls[0][0].where.financial_institution_id).toBeUndefined();
+  const bb = result.find(c => c.financial_institution_id === 'bb');
+  expect(bb).toMatchObject({
+    gross_amount: 22249.89, agency_commission: 1112.49, income_tax_withheld: 2102.61, net_amount: 19034.79,
+    rent_transaction_id: 'rent', pending_transaction_ids: ['commission'], transaction_ids: ['rent', 'commission'],
+  });
+  expect(result.find(c => c.financial_institution_id === 'itau')?.transaction_ids).toEqual(['other-bank']);
+});

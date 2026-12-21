@@ -1,8 +1,9 @@
 'use server';
 
 import { z } from 'zod';
-import { withPermission } from '@/infra/auth/session';
-import { openFinanceUseCases } from '@/infra/factories/open-finance-factory';
+import { resolveViewAccess, withPermission, withPermissions } from '@/infra/auth/session';
+import { openFinanceUseCases, reconciliation } from '@/infra/factories/open-finance-factory';
+import { openFinanceAdvisor } from '@/infra/ai/open-finance-advisor';
 import { runAction } from '@/shared/actions/action-result';
 
 const uuid = z.string().uuid();
@@ -36,6 +37,51 @@ export async function disconnectOpenFinanceAction() {
 }
 
 export async function getOpenFinanceStatementAction(input: unknown) {
-  return runAction(() => withPermission('financial-transactions', 'view', ({ company_id }) =>
-    openFinanceUseCases.getStatement(company_id, periodSchema.parse(input))));
+  return runAction(() => withPermission('financial-transactions', 'view', async session =>
+    reconciliation.statement(session.company_id, periodSchema.parse(input), await resolveViewAccess(session))));
+}
+
+const id = z.string().min(1).max(200);
+const reference = z.object({
+  period: periodSchema, movementId: uuid, institutionId: id, amount: z.number().finite(), date,
+});
+const decision = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('link'), transactionId: id, version: z.string().datetime() }),
+  z.object({ kind: z.literal('lease'), leaseId: id }).strict(),
+  z.object({
+    kind: z.literal('create'), description: z.string().trim().min(1).max(1000), eventDate: date,
+    reviewedIds: z.array(id).max(1000),
+    classification: z.object({
+      category_id: id, subcategory_id: id.nullable(), center_id: id.nullable(), supplier_id: id.nullable(),
+    }),
+  }),
+]);
+
+export async function reviewOpenFinanceMovementAction(input: unknown) {
+  return runAction(() => withPermission('financial-transactions', 'view', async session => {
+    const access = await resolveViewAccess(session);
+    return reconciliation.review(session.company_id, reference.parse(input), access,
+      openFinanceAdvisor(session.company_id, session.id, access('ai-assistant')));
+  }));
+}
+
+const ignoreInput = z.object({
+  period: periodSchema, movementId: uuid, amount: z.number().finite(), date, ignored: z.boolean(),
+}).strict();
+
+/** "Ignorar" um movimento do extrato (ou desfazer). Mesma permissão de vincular. */
+export async function ignoreOpenFinanceMovementAction(input: unknown) {
+  return runAction(async () => {
+    const { ignored, ...ref } = ignoreInput.parse(input);
+    return withPermissions('financial-transactions', ['view', 'edit'], session =>
+      reconciliation.ignore(session.company_id, ref, ignored));
+  });
+}
+
+export async function confirmOpenFinanceMovementAction(input: unknown, choice: unknown) {
+  return runAction(async () => {
+    const data = decision.parse(choice);
+    return withPermissions('financial-transactions', ['view', data.kind === 'create' ? 'create' : 'edit'], async session =>
+      reconciliation.confirm(session.company_id, reference.parse(input), await resolveViewAccess(session), data));
+  });
 }

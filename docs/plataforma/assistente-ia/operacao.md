@@ -7,7 +7,7 @@
 ## Antes do push em `main`
 O deploy **não roda** migrations nem SQL de banco. Aplique em produção **antes** de o código subir:
 - a migration, mesmo que o assistente vá ficar desligado. Sem as tabelas, o resto do sistema continua funcionando (a exclusão de dados ignora o grupo das conversas), mas o assistente não;
-- o arquivo `scripts/ai-readonly-grants.sql` sempre que ele mudar (ferramenta nova; a rodada de 12/12/2026 acrescentou sete tabelas, ver o [histórico](changelog.md)). É idempotente e só concede `SELECT`. Sem o `GRANT`, a consulta daquela ferramenta falha (o log `[ai-chat]` mostra "permission denied") e o assistente responde que não conseguiu consultar. Confira com `\dp "NomeDaTabela"` ou `information_schema.role_table_grants` para o usuário `nairim_ai_ro`.
+- o arquivo `scripts/ai-readonly-grants.sql` sempre que ele mudar (ferramenta nova; a rodada de 12/12/2026 acrescentou sete tabelas, ver o [histórico](changelog.md)). É idempotente e só concede `SELECT`. Sem o `GRANT`, a consulta daquela ferramenta falha (o log `[ai-chat]` mostra "permission denied") e o assistente responde que não conseguiu consultar. Confira com `\dp "NomeDaTabela"` ou `information_schema.role_table_grants` para o usuário `nairim_ai_ro`. Exceção: sem `GRANT` em `Planning`/`PlanningMonth` (acrescentadas em 19/12/2026) o resumo financeiro continua respondendo, só sem o planejado, e o log mostra `[ai] planejamento indisponível para o assistente`.
 
 ```
 psql "$URL_DE_ADMIN" -v ON_ERROR_STOP=1 -f scripts/ai-readonly-grants.sql
@@ -17,7 +17,7 @@ psql "$URL_DE_ADMIN" -v ON_ERROR_STOP=1 -f scripts/ai-readonly-grants.sql
 1. Backup e `prisma migrate diff` somente leitura contra o banco do ambiente.
 2. Aplicar a migration: `npx prisma migrate deploy` (o deploy **não** roda migrations).
 3. Criar o usuário somente leitura com `scripts/ai-readonly-role.sql` (instruções no próprio arquivo; ele já aplica `ai-readonly-grants.sql`). Em ambiente que já tem o usuário, aplique só o `ai-readonly-grants.sql`.
-4. No `.env` do servidor: `DEEPSEEK_API_KEY`, `AI_DATABASE_URL`, `AI_CACHE_KEY_SECRET` e `AI_CHAT_ENABLED=true` (ver `ENV.md`).
+4. Configure `AI_DATABASE_URL`, `AI_CACHE_KEY_SECRET` e `AI_CHAT_ENABLED=true` no servidor. Use `DEEPSEEK_API_KEY` como padrão ou cadastre um modelo na empresa com chave própria (ver `ENV.md`).
 5. Testar a chave com dados fictícios: `node --env-file=.env scripts/ai-smoke-test.mjs`.
 6. Recriar o container para reler o `.env`.
 7. Um administrador abre o assistente e aceita os termos da empresa.
@@ -41,7 +41,11 @@ Ele cria o usuário somente leitura no `iholding_postgres`, pede a chave da Deep
 - Os textos do assistente dizem "o sistema" em vez do nome da plataforma. Preserve isso nos merges de `main`.
 
 ## Chave da API
-Só no `.env` do servidor, uma por ambiente. Nunca em `NEXT_PUBLIC_*`, build-arg, log ou Git. Para trocar: gere a nova, atualize o `.env`, recrie o container e revogue a antiga.
+Após a migration `20261218010000_ai_model_profiles`, o SUPER_ADMIN pode cadastrar modelos em **Configurações → Assistente de IA**. Cada perfil tem um nome público e usa a credencial do ambiente ou uma chave própria. O cadastro confere o modelo com [GET /models](https://api-docs.deepseek.com/api/list-models/). As chaves próprias usam AES-256-GCM, com empresa e perfil autenticados, e exigem `AI_KEYS_ENCRYPTION_KEY` de 64 caracteres hexadecimais no servidor. Guarde a chave mestra separada do banco. Nunca em `NEXT_PUBLIC_*`, build-arg, log ou Git.
+
+A preferência pessoal é por empresa. A próxima solicitação do chat, da busca ou do Open Finance resolve a credencial no servidor. Remover um perfil apaga as preferências correspondentes e mantém a chave válida no provedor. O padrão é o modelo do ambiente ou, sem ele, o primeiro cadastro disponível.
+
+O saldo vem de [GET /user/balance](https://api-docs.deepseek.com/api/get-user-balance/) por conta e moeda. Não some saldos de chaves da mesma conta. Para USD, a tela estima cenários separados de entrada sem cache e saída pela [tarifa atual](https://api-docs.deepseek.com/quick_start/pricing/). Consumo e custo estimado vêm de `AiUsageDaily` da empresa, em todos os modelos, com datas de São Paulo. O limite mensal local é independente do saldo.
 
 ## Modelo, custo e limites
 - `deepseek-flash` com raciocínio desligado. Os nomes `deepseek-chat`/`deepseek-reasoner` foram descontinuados pelo provedor; acompanhe o changelog dele.

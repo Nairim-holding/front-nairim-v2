@@ -7,13 +7,15 @@
  */
 import 'server-only';
 import { createHmac } from 'node:crypto';
+import type { ResolvedProfile } from '@/core/ai/model-profiles';
+import { AI_PROVIDERS } from '@/core/ai/providers';
 import type { SendChatMessageDeps } from '@/core/ai/use-cases/send-chat-message';
 import type { DecodedSessionToken } from '@/core/cryptography/token-signer';
 import { getAiReadonlyPrisma } from '@/infra/ai/ai-readonly-prisma';
-import { DeepSeekClient } from '@/infra/ai/deepseek-client';
+import { ChatCompletionsClient } from '@/infra/ai/chat-completions-client';
 import { DeepSeekSearchClient } from '@/infra/ai/deepseek-search-client';
 import { loadNameDirectory } from '@/infra/ai/name-directory';
-import { costMicros } from '@/infra/ai/pricing';
+import { profileCost } from '@/infra/ai/pricing';
 import { createToolRunner, type ViewAccess } from '@/infra/ai/tool-registry';
 import { resolveViewAccess } from '@/infra/auth/session';
 import { env } from '@/infra/config/env';
@@ -32,25 +34,29 @@ function logFailure(companyId: string, step: string, error: unknown): void {
   console.error('[ai-chat] falha', { step, company: companyId, error: detail?.name, code: detail?.code, status: detail?.status });
 }
 
-export function buildAiChatDeps(session: DecodedSessionToken, access: ViewAccess): SendChatMessageDeps {
+export function buildAiChatDeps(
+  session: DecodedSessionToken, access: ViewAccess, profile: ResolvedProfile,
+): SendChatMessageDeps {
   const companyId = session.company_id;
   const today = () => occupancyDate();
   return {
-    llm: new DeepSeekClient({ apiKey: env.DEEPSEEK_API_KEY, baseUrl: env.DEEPSEEK_BASE_URL, model: env.DEEPSEEK_MODEL }),
+    llm: new ChatCompletionsClient(profile),
     store: new PrismaAiChatStore(companyId, session.id, today),
     tools: createToolRunner({
       companyId,
       db: getAiReadonlyPrisma(),
       today,
       access,
-      web: new DeepSeekSearchClient({ apiKey: env.DEEPSEEK_API_KEY, baseUrl: env.DEEPSEEK_BASE_URL }),
+      // Só a DeepSeek tem busca na internet; nos outros provedores a ferramenta some.
+      web: AI_PROVIDERS[profile.provider].webSearch
+        ? new DeepSeekSearchClient({ apiKey: profile.apiKey, baseUrl: profile.baseUrl }) : undefined,
       loadAccess: () => runWithTenant(companyId, () => resolveViewAccess(session)),
       onError: (tool, error) => logFailure(companyId, tool, error),
     }),
     names: { list: () => runWithTenant(companyId, () => loadNameDirectory(getAiReadonlyPrisma(), companyId, access)) },
     today,
     now: () => Date.now(),
-    costMicros,
+    costMicros: profileCost(profile),
     onError: (error) => logFailure(companyId, 'chat', error),
   };
 }

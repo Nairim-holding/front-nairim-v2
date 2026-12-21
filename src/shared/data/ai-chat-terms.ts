@@ -6,7 +6,7 @@
  *
  * Camada: shared (texto estático).
  */
-export const AI_TERMS_VERSION = '2026-12-13';
+export const AI_TERMS_VERSION = '2026-12-18';
 
 export const AI_TERMS: { title: string; text: string }[] = [
   {
@@ -15,7 +15,7 @@ export const AI_TERMS: { title: string; text: string }[] = [
   },
   {
     title: 'Provedor de IA',
-    text: 'O texto é processado pela Hangzhou DeepSeek Artificial Intelligence Co., Ltd., com tratamento e armazenamento de dados na China.',
+    text: 'O texto é processado pelo provedor do modelo escolhido por cada usuário em Configurações. O modelo padrão é da Hangzhou DeepSeek Artificial Intelligence Co., Ltd., com tratamento e armazenamento de dados na China. O administrador pode cadastrar modelos de outros provedores (por exemplo OpenAI, Google, OpenRouter ou Groq), que tratam os dados conforme a política de cada um, inclusive fora do Brasil. O provedor de cada modelo aparece na lista de modelos.',
   },
   {
     title: 'O que é enviado ao provedor',
@@ -23,7 +23,7 @@ export const AI_TERMS: { title: string; text: string }[] = [
   },
   {
     title: 'Pesquisa na internet',
-    text: 'Quando a pergunta pede o que o sistema não tem (preços anunciados, índices, regras do mercado), o assistente envia uma consulta ao serviço de busca da própria DeepSeek. Em perguntas sobre um imóvel, vão o bairro, a cidade e o estado dele; rua, número, nomes e documentos cadastrados não vão. Os resultados são páginas de terceiros, podem estar errados ou desatualizados, e anúncio mostra preço pedido, não preço de venda: não substituem a avaliação de um profissional.',
+    text: 'Quando a pergunta pede o que o sistema não tem (preços anunciados, índices, regras do mercado), o assistente envia uma consulta ao serviço de busca da DeepSeek (disponível apenas nos modelos da DeepSeek). Em perguntas sobre um imóvel, vão o bairro, a cidade e o estado dele; rua, número, nomes e documentos cadastrados não vão. Os resultados são páginas de terceiros, podem estar errados ou desatualizados, e anúncio mostra preço pedido, não preço de venda: não substituem a avaliação de um profissional.',
   },
   {
     title: 'Comando por voz',
@@ -43,7 +43,7 @@ export const AI_TERMS: { title: string; text: string }[] = [
   },
   {
     title: 'Responsabilidade da empresa',
-    text: 'Como controladora dos dados, a empresa deve informar os titulares sobre o uso deste suboperador e prever a transferência internacional nos seus documentos.',
+    text: 'Como controladora dos dados, a empresa deve informar os titulares sobre o uso dos provedores que cadastrar como suboperadores e prever a transferência internacional nos seus documentos.',
   },
   {
     title: 'Direitos dos titulares',

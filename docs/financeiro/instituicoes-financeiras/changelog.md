@@ -2,6 +2,22 @@
 
 Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 
+### 2026-12-18 — Conciliação no extrato
+
+**Arquivos** `src/server/actions/open-finance.ts`, `src/infra/factories/open-finance-factory.ts` e [open-finance.md](open-finance.md).
+
+**Razão** Identificar a instituição interna correspondente ao extrato e evitar duplicidades.
+
+**Impacto** A seleção de instituição vale para a consulta. O vínculo da conta na Pluggy permanece independente.
+
+### 2026-12-16 — Troca de PF para PJ no Open Finance
+
+**Arquivos** `src/core/use-cases/open-finance/connection.ts` e `src/components/domain/financial/OpenFinance/OpenFinanceConnectionDialog.tsx`.
+
+**Razão** Uma tentativa abandonada em PF escondia o seletor e mantinha a empresa em PF, sem mostrar o perfil.
+
+**Impacto** Enquanto não há autorização na Pluggy, o perfil pode ser trocado na própria tela. Depois disso a tela mostra o perfil e orienta a desconectar.
+
 ### 2026-12-01 — Open Finance na iholding
 
 **Arquivos** `docker-compose.iholding.yml`, `.env.iholding.example` e `deploy/iholding/init-database.mjs`.

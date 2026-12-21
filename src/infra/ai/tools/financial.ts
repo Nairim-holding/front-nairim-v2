@@ -9,7 +9,8 @@
  */
 import { z } from 'zod';
 import { monthsInPeriod } from '@/core/ai/calc';
-import { formatBRL, formatDateBR, isoDate } from '@/core/ai/format';
+import { barChart, budgetGauge, donutChart, MAX_BARS, percentOf, periodTitle, rankingChart } from '@/core/ai/charts';
+import { formatBRL, formatDateBR, formatPercentBR, isoDate } from '@/core/ai/format';
 import type { Prisma } from '@/generated/prisma/client';
 import { PrismaFinancialReportsRepository } from '@/infra/repositories/prisma-financial-reports-repository';
 import { parseLocalDate } from '@/shared/utils/date-utils';
@@ -17,6 +18,7 @@ import {
   assertPeriod, BOOLEAN, dateArg, defineTool, enumOf, found, idFromRef, INTEGER, limitArg, matchCategories,
   MAX_SCAN_ROWS, nothingFound, nullable, parameters, refArg, STRING, ToolLimitError, unknownCategory,
 } from './shared';
+import { loadPlanned, plannedForMatch } from './planning';
 import { allOf, propertyByCenter, resolveScope, SCOPE_PARAMETERS, scopeSchema } from './transaction-scope';
 
 /** Até 20 anos: "quanto já gastei nesse imóvel" não cabe em 24 meses. O volume é limitado por linhas. */
@@ -156,6 +158,40 @@ export const financialSummaryTool = defineTool({
     const first = sorted.slice(0, MAX_GROUPS);
     const others = sorted.slice(MAX_GROUPS);
 
+    // Planejado × realizado: só para a empresa inteira (sem imóvel, centro ou fornecedor),
+    // senão o planejado da empresa seria comparado com uma parte dos lançamentos.
+    const single = types.length === 1 ? types[0] : null;
+    const byPlan = groupBy === 'categoria' || groupBy === 'subcategoria';
+    const planned = single && status !== 'PENDING' && !scope && !supplierId && (byPlan || match)
+      ? await loadPlanned(context, args.de, args.ate) : null;
+    const plannedOf = (key: string) => (planned && byPlan && !match
+      ? (groupBy === 'categoria' ? planned.byCategory : planned.bySubcategory).get(key) ?? null
+      : null);
+    // Categorias planejadas sem nenhum lançamento no período ("sem gastos em Lazer").
+    const idle = planned && single && groupBy === 'categoria' && !match
+      ? [...planned.byCategory].filter(([id]) => planned.types.get(id) === single && !groups.has(id))
+        .map(([id, cents]) => ({ key: id, label: planned.names.get(id) ?? '', cents }))
+        .sort((a, b) => b.cents - a.cents || a.label.localeCompare(b.label, 'pt-BR'))
+      : [];
+    const budget = planned && match && single ? plannedForMatch(planned, match) : null;
+    const usable = budget && budget.cents > 0 && budget.types.size === 1 && budget.types.has(single!) ? budget : null;
+    const todayIso = isoDate(context.today);
+    const daysLeft = args.de <= todayIso && todayIso <= args.ate
+      ? Math.round((parseLocalDate(args.ate).getTime() - parseLocalDate(todayIso).getTime()) / 86_400_000) : null;
+
+    const planFields = (key: string, value: number) => {
+      const plan = plannedOf(key);
+      if (plan === null) return {};
+      return {
+        planejado_formatado: formatBRL(plan / 100),
+        percentual_do_planejado_formatado: formatPercentBR(percentOf(value, plan)),
+        ...(value > plan ? { acima_do_planejado_formatado: formatBRL((value - plan) / 100) } : {}),
+      };
+    };
+    const shareFields = (value: number) => (single && totals[single] > 0
+      ? { percentual_do_total_formatado: formatPercentBR(percentOf(value, totals[single])) }
+      : {});
+
     const cells = (name: string, row: { INCOME: number; EXPENSE: number }) => ({
       grupo: name,
       receitas: row.INCOME / 100,
@@ -182,6 +218,19 @@ export const financialSummaryTool = defineTool({
         }),
         ...(match ? { categorias_consideradas: match.names } : {}),
         ...scope?.data,
+        ...(daysLeft !== null ? { dias_ate_o_fim_do_periodo: daysLeft } : {}),
+        ...(usable ? {
+          orcamento: {
+            itens: usable.names,
+            planejado_formatado: formatBRL(usable.cents / 100),
+            usado_formatado: formatBRL(totals[single!] / 100),
+            percentual_usado_formatado: formatPercentBR(percentOf(totals[single!], usable.cents)),
+            ...(totals[single!] > usable.cents
+              ? { excedido_formatado: formatBRL((totals[single!] - usable.cents) / 100) }
+              : { restante_formatado: formatBRL((usable.cents - totals[single!]) / 100) }),
+          },
+        } : {}),
+        ...(idle.length ? { planejadas_sem_lancamento: idle.map((item) => item.label) } : {}),
         agrupado_por: groupBy,
         grupos: [
           ...first.map((row) => ({
@@ -191,6 +240,7 @@ export const financialSummaryTool = defineTool({
                 : groupBy === 'centro' || groupBy === 'imovel' ? refs.tag('center', row.key, row.label)
                   : groupBy === 'fornecedor' ? refs.tag('supplier', row.key, row.label) : row.label,
             ...values(row),
+            ...(single ? { ...shareFields(row[single]), ...planFields(row.key, row[single]) } : {}),
           })),
           ...(others.length ? [{
             grupo: 'Outros',
@@ -226,9 +276,94 @@ export const financialSummaryTool = defineTool({
           },
         ],
       },
+      charts: [summaryChart({
+        groupBy, types, sorted, totals, subtitle: periodTitle(args.de, args.ate),
+        plannedOf, idle, budget: usable && { cents: usable.cents, names: usable.names },
+      })],
     });
   },
 });
+
+const CHART_NAME = { INCOME: 'Receitas', EXPENSE: 'Despesas' } as const;
+const CHART_TONE = { INCOME: 'income', EXPENSE: 'expense' } as const;
+/** Meses demais não cabem no painel do chat; a tabela traz todos. */
+const MAX_CHART_MONTHS = 24;
+
+/** Um gráfico por resposta, o que melhor resume a consulta. Valores em centavos. */
+export function summaryChart(input: {
+  groupBy: keyof typeof GROUP_LABEL;
+  types: Type[];
+  sorted: { key: string; label: string; INCOME: number; EXPENSE: number }[];
+  totals: Record<Type, number>;
+  subtitle: string;
+  plannedOf(key: string): number | null;
+  idle: { label: string; cents: number }[];
+  budget: { cents: number; names: string[] } | null;
+}) {
+  const { groupBy, types, sorted, totals, subtitle } = input;
+  const reais = (cents: number) => cents / 100;
+  if (groupBy === 'mes') {
+    if (sorted.length > MAX_CHART_MONTHS) return null;
+    return barChart({
+      title: types.length === 2 ? 'Receitas e despesas por mês' : `${CHART_NAME[types[0]]} por mês`,
+      subtitle,
+      categories: sorted.map((row) => row.label),
+      series: types.map((type) => ({ name: CHART_NAME[type], tone: CHART_TONE[type], values: sorted.map((row) => reais(row[type])) })),
+    });
+  }
+  if (types.length === 2) {
+    if (groupBy === 'imovel' || groupBy === 'centro' || groupBy === 'fornecedor') {
+      const top = sorted.slice(0, MAX_BARS);
+      return barChart({
+        title: `Receitas e despesas por ${GROUP_LABEL[groupBy].toLowerCase()}`,
+        subtitle,
+        orientation: 'horizontal',
+        categories: top.map((row) => row.label),
+        series: types.map((type) => ({ name: CHART_NAME[type], tone: CHART_TONE[type], values: top.map((row) => reais(row[type])) })),
+      });
+    }
+    // Quanto da receita as despesas consumiram (o que sobra é o resultado).
+    if (totals.INCOME >= totals.EXPENSE) {
+      return donutChart({
+        title: 'Despesas no período',
+        subtitle,
+        slices: [
+          { name: 'Despesas', value: reais(totals.EXPENSE), tone: 'expense' },
+          { name: 'Disponível', value: reais(totals.INCOME - totals.EXPENSE), tone: 'income' },
+        ],
+        center: { value: reais(totals.EXPENSE), label: 'total gasto', format: 'currency' },
+      });
+    }
+    return barChart({
+      title: 'Receitas e despesas',
+      subtitle,
+      categories: ['Receitas', 'Despesas'],
+      series: [{ name: 'Valor', tone: 'income', values: [reais(totals.INCOME), reais(totals.EXPENSE)], tones: [null, 'alert'] }],
+    });
+  }
+  const [type] = types;
+  if (input.budget) {
+    return budgetGauge({
+      title: `Orçamento: ${input.budget.names.join(', ')}`,
+      subtitle,
+      used: reais(totals[type]),
+      planned: reais(input.budget.cents),
+      tone: CHART_TONE[type],
+    });
+  }
+  const items = [
+    ...sorted.map((row) => ({ label: row.label, value: reais(row[type]), planned: input.plannedOf(row.key) })),
+    ...input.idle.map((item) => ({ label: item.label, value: 0, planned: item.cents })),
+  ].map((item) => ({ ...item, planned: item.planned === null ? null : reais(item.planned) }));
+  const withPlan = items.some((item) => (item.planned ?? 0) > 0);
+  return rankingChart({
+    title: withPlan ? `${CHART_NAME[type]} vs planejado` : `${CHART_NAME[type]} por ${GROUP_LABEL[groupBy].toLowerCase()}`,
+    subtitle,
+    valueName: type === 'EXPENSE' ? 'Gasto' : 'Recebido',
+    tone: CHART_TONE[type],
+    items,
+  });
+}
 
 export const transactionListTool = defineTool({
   name: 'listar_lancamentos',

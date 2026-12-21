@@ -14,6 +14,7 @@ import type { LlmToolDefinition } from '@/core/ai/llm-client';
 import type { ToolOutcome, ToolRunner, WebSearchClient } from '@/core/ai/ports';
 import type { ExtendedPrisma } from '@/infra/database/prisma';
 import { getCurrentCompanyId, runWithTenant } from '@/infra/database/tenant-context';
+import { accountBalanceTool } from './tools/balances';
 import { calculatorTool } from './tools/calculator';
 import { cardInvoiceTool } from './tools/cards';
 import { comparePeriodsTool } from './tools/compare';
@@ -50,6 +51,7 @@ export const CHAT_TOOLS: readonly ChatTool[] = [
   incomeByPropertyTool,
   cardInvoiceTool,
   investmentSummaryTool,
+  accountBalanceTool,
   calculatorTool,
   webSearchTool,
 ];
@@ -66,6 +68,7 @@ const MODULE_LABELS: Record<string, string> = {
   'financial-suppliers': 'Fornecedores',
   'financial-cards': 'Cartões',
   investments: 'Investimentos',
+  'financial-institutions': 'Instituições financeiras',
 };
 
 export type ViewAccess = (resource: string) => boolean;

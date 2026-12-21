@@ -316,12 +316,14 @@ export async function sendChatMessage(
         const result: LlmMessage = { role: 'tool', tool_call_id: call.id, content: JSON.stringify(sanitizeDeep(outcome.llm)) };
         messages.push(result);
         turnRows.push({ seq: seq++, role: 'TOOL', payload: result, toolName: call.function.name.slice(0, 60), toolRowCount: outcome.rowCount });
-        [outcome.block, ...(outcome.extraBlocks ?? [])].forEach((item, index) => {
-          if (!item) return;
-          const block = { ...item, id: index === 0 ? call.id : `${call.id}-${index + 1}` };
+        const produced = [outcome.block, ...(outcome.extraBlocks ?? [])].flatMap((item, index) => (item
+          ? [{ ...item, id: index === 0 ? call.id : `${call.id}-${index + 1}` }]
+          : []));
+        // O gráfico resume o que a tabela detalha: vem antes dela.
+        for (const block of [...produced.filter((item) => item.kind === 'chart'), ...produced.filter((item) => item.kind !== 'chart')]) {
           blocks.push(block);
           emit({ type: 'data', block });
-        });
+        }
         if (outcome.source) sources.push(outcome.source);
       }
     }

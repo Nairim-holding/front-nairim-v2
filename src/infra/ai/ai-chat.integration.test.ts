@@ -150,6 +150,8 @@ async function seed(company: 'a' | 'b') {
       monthly_balances: { create: { year: today.getUTCFullYear(), month: today.getUTCMonth() + 1, balance: company === 'a' ? 10_900 : 61_000 } },
     },
   });
+  // Planejamento: R$ 400,00 por mês em Manutenção (a outra empresa tem outro valor).
+  await prisma.planning.create({ data: { id: id('planning'), company_id: company, category_id: id('expense'), type: 'FIXED', default_amount: company === 'a' ? 400 : 1333 } });
   await prisma.supplier.create({ data: { id: id('supplier'), company_id: company, legal_name: 'Hidraulica Silva Ltda', trade_name: 'Hidraulica Silva' } });
   await prisma.repair.create({
     data: {
@@ -239,6 +241,9 @@ const CALLS: [string, string][] = [
   ['buscar_cadastro', '{"tipo":"fornecedor","termo":"hidraulica"}'],
   ['listar_contratos', '{"indice_de_reajuste":"igpm"}'],
   ['faturas_cartao', '{}'],
+  ['saldo_contas', '{}'],
+  ['resumo_financeiro', `{${period},"tipo":"DESPESA","agrupar_por":"categoria","situacao":"REALIZADO"}`],
+  ['resumo_financeiro', `{${period},"tipo":"DESPESA","categoria":"manutencao"}`],
   ['resumo_investimentos', '{}'],
   ['receita_por_imovel', `{${period}}`],
   ['listar_imoveis', '{"ordenar_por":"area","com_garagem":true,"quartos_minimo":1}'],
@@ -279,8 +284,32 @@ describe('ferramentas sobre o banco', () => {
     const late = await runner('a').run('alugueis_em_atraso', '{}', refs);
     expect(late.llm).toMatchObject({ total: 1, dados: { total_em_atraso_formatado: 'R$ 2.600,00' } });
 
+    const balances = await runner('a').run('saldo_contas', '{}', new RefRegistry());
+    expect(balances.llm).toMatchObject({ dados: { saldo_total_formatado: 'R$ 2.450,00' } });
+    expect(balances.block).toMatchObject({ kind: 'table', rows: expect.arrayContaining([expect.objectContaining({ cells: expect.objectContaining({ conta: 'Banco', saldo: 2450 }) })]) });
+
     const portfolio = await runner('b').run('resumo_carteira', '{}', new RefRegistry());
     expect(portfolio.llm).toMatchObject({ dados: { imoveis_cadastrados: 2, imoveis_disponiveis: 1, aluguel_mensal_contratado_formatado: 'R$ 9.777,00' } });
+  });
+
+  it('compara as despesas com o planejado da categoria e monta o gráfico', async () => {
+    // Um mês só (o da despesa de R$ 150,00): planejado de R$ 400,00.
+    const month = iso(days(-5)).slice(0, 7);
+    const last = iso(new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)));
+    const args = `"de":"${month}-01","ate":"${last}","tipo":"DESPESA","situacao":"REALIZADO"`;
+
+    const ranking = await runner('a').run('resumo_financeiro', `{${args},"agrupar_por":"categoria"}`, new RefRegistry());
+    expect(ranking.llm).toMatchObject({
+      dados: { grupos: [expect.objectContaining({ grupo: 'Manutenção', planejado_formatado: 'R$ 400,00', percentual_do_planejado_formatado: '37,5%' })] },
+    });
+    expect(ranking.extraBlocks?.[0]).toMatchObject({
+      kind: 'chart', title: 'Despesas vs planejado',
+      chart: { type: 'bar', series: [{ name: 'Gasto', values: [150] }, { name: 'Planejado', values: [400] }] },
+    });
+
+    const gauge = await runner('a').run('resumo_financeiro', `{${args},"categoria":"manutencao"}`, new RefRegistry());
+    expect(gauge.llm).toMatchObject({ dados: { orcamento: { planejado_formatado: 'R$ 400,00', percentual_usado_formatado: '37,5%', restante_formatado: 'R$ 250,00' } } });
+    expect(gauge.extraBlocks?.[0]).toMatchObject({ kind: 'chart', chart: { type: 'gauge', percent: 37.5, detail: 'R$ 150,00 de R$ 400,00' } });
   });
 
   it('média mensal do período sai pronta do resumo financeiro', async () => {
@@ -873,6 +902,21 @@ describe('POST /api/ai/chat', () => {
     expect(await actions.deleteMyAiConversationsAction()).toMatchObject({ ok: true, data: { deleted: 0 } });
     expect(await prisma.aiMessage.count({ where: { user_id: 'user-a' } })).toBe(0);
     expect(await prisma.aiEntityRef.count({ where: { company_id: 'a' } })).toBe(0);
+  });
+
+  it('aplica o modelo escolhido no servidor em todas as chamadas do chat', async () => {
+    await prisma.aiSettings.updateMany({ where: { company_id: 'a' }, data: { daily_messages_per_user: 40 } });
+    const profile = await prisma.aiModelProfile.create({
+      data: { company_id: 'a', model: 'deepseek-v4-pro', label: 'Análise' },
+    });
+    const { chooseAiModelAction } = await import('@/server/actions/ai-models');
+    expect(await chooseAiModelAction(profile.id)).toMatchObject({ ok: true });
+    expect((await ask('Quais contratos vencem?', 'modelo-pessoal-0001')).status).toBe(200);
+    expect(sent.map(body => JSON.parse(body).model)).toEqual(['deepseek-v4-pro', 'deepseek-v4-pro']);
+    expect(await chooseAiModelAction('env')).toMatchObject({ ok: true });
+    sent.length = 0;
+    expect((await ask('Quais contratos vencem?', 'modelo-pessoal-0002')).status).toBe(200);
+    expect(sent.map(body => JSON.parse(body).model)).toEqual(['deepseek-flash', 'deepseek-flash']);
   });
 });
 

@@ -7,6 +7,7 @@
  * Camada: infra.
  */
 import { z } from 'zod';
+import { barChart, MAX_BARS } from '@/core/ai/charts';
 import { formatBRL, formatDateBR, formatPercentBR } from '@/core/ai/format';
 import { PrismaFinancialReportsRepository } from '@/infra/repositories/prisma-financial-reports-repository';
 import { parseLocalDate } from '@/shared/utils/date-utils';
@@ -196,6 +197,21 @@ export const comparePeriodsTool = defineTool({
           }),
         ],
       },
+      // Com detalhe, as categorias que mais mudaram; senão, receitas, despesas e resultado.
+      charts: [(() => {
+        const chartLines = shownCategories.length >= 2
+          ? shownCategories.slice(0, MAX_BARS).map((line) => ({ ...line, name: types.length === 2 ? `${line.name} (${TYPE_LABEL[line.type].toLowerCase()})` : line.name }))
+          : lines;
+        return barChart({
+          title: shownCategories.length >= 2 ? 'Categorias que mais mudaram' : 'Comparação de períodos',
+          orientation: shownCategories.length >= 2 ? 'horizontal' : 'vertical',
+          categories: chartLines.map((line) => line.name),
+          series: [
+            { name: periodA, tone: 'muted', values: chartLines.map((line) => line.from / 100) },
+            { name: periodB, tone: 'neutral', values: chartLines.map((line) => line.to / 100) },
+          ],
+        });
+      })()],
     });
   },
 });

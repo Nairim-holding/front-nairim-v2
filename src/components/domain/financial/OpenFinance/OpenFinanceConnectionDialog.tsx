@@ -27,7 +27,7 @@ const getWidget = () => (window as Window & { PluggyConnect?: new (options: Widg
 
 export default function OpenFinanceConnectionDialog({ onClose, canEdit }: { onClose: () => void; canEdit: boolean }) {
   const [view, setView] = useState<{ enabled: boolean; connection: OpenFinanceConnectionView | null }>();
-  const [profile, setProfile] = useState<OpenFinanceProfile>('PJ');
+  const [chosenProfile, setProfile] = useState<OpenFinanceProfile>();
   const [selected, setSelected] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -86,7 +86,7 @@ export default function OpenFinanceConnectionDialog({ onClose, canEdit }: { onCl
         setError('O conector bancário não carregou. Reabra o Open Finance para tentar novamente.');
         return;
       }
-      const result = await startOpenFinanceAction(view?.connection?.profile ?? profile);
+      const result = await startOpenFinanceAction(profile);
       if (!result.ok) { setError(describeActionError(result)); return; }
       await read();
       const handleSuccess = async (item: WidgetItem) => {
@@ -153,6 +153,8 @@ export default function OpenFinanceConnectionDialog({ onClose, canEdit }: { onCl
 
   const connection = view?.connection;
   const showConnect = !connection || connection.status === 'draft' || connection.status === 'pending' || connection.status === 'reauthorize';
+  const canChooseProfile = !connection || connection.status === 'draft';
+  const profile = canChooseProfile ? chosenProfile ?? connection?.profile ?? 'PJ' : connection.profile;
 
   return (
     <OpenFinanceDialog title="Open Finance" onClose={onClose}>
@@ -169,7 +171,15 @@ export default function OpenFinanceConnectionDialog({ onClose, canEdit }: { onCl
         {view && !view.enabled && <p className="text-content-muted">Open Finance ainda não foi configurado neste ambiente.</p>}
         {view?.enabled && (
           <>
-            {connection?.bankName && <p className="font-semibold">{connection.bankName} · {connection.profile}</p>}
+            {connection && !canChooseProfile && (
+              <p className="font-semibold">
+                {connection.bankName && `${connection.bankName} · `}
+                {connection.profile === 'PJ' ? 'Pessoa jurídica (PJ)' : 'Pessoa física (PF)'}
+              </p>
+            )}
+            {canEdit && !canChooseProfile && showConnect && (
+              <p className="text-content-muted">Para trocar entre PF e PJ, desconecte e conecte novamente.</p>
+            )}
             {connection?.status === 'connected' && connection.account && (
               <>
                 <p>{connection.account.name}{connection.account.suffix && ` · final ${connection.account.suffix}`}</p>
@@ -183,7 +193,7 @@ export default function OpenFinanceConnectionDialog({ onClose, canEdit }: { onCl
             {!canEdit && (connection?.status === 'select-account' || showConnect) && <p>Um usuário com permissão de edição precisa concluir a conexão.</p>}
             {canEdit && showConnect && (
               <div className="flex flex-wrap items-end gap-3">
-                {!connection && (
+                {canChooseProfile && (
                   <label className="grid gap-1">
                     Titular da conta
                     <select className={openFinanceInputClass} value={profile} onChange={(event) => setProfile(event.target.value === 'PF' ? 'PF' : 'PJ')}>
@@ -195,6 +205,9 @@ export default function OpenFinanceConnectionDialog({ onClose, canEdit }: { onCl
                 <button type="button" className={openFinanceButtonClass} disabled={busy || !widgetReady} onClick={() => void launch()}>
                   {connection?.status === 'reauthorize' ? 'Autorizar novamente' : connection?.status === 'pending' ? 'Retomar autorização' : 'Conectar banco'}
                 </button>
+                {profile === 'PJ' && (
+                  <p className="basis-full text-content-muted">O banco pede o CPF de quem representa a empresa, além do CNPJ.</p>
+                )}
               </div>
             )}
             {canEdit && connection?.status === 'select-account' && (

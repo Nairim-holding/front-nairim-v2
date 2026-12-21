@@ -68,16 +68,19 @@ fi
 
 cache_secret="$(env_value AI_CACHE_KEY_SECRET)"
 [[ -n "$cache_secret" ]] || cache_secret="$(random_hex 32)"
+# Trocar esta chave invalida as chaves de modelos ja salvas em Configuracoes.
+keys_secret="$(env_value AI_KEYS_ENCRYPTION_KEY)"
+[[ -n "$keys_secret" ]] || keys_secret="$(random_hex 32)"
 
 env_temp="$(mktemp .env.iholding.ai.XXXXXX)"
 trap 'rm -f -- "$env_temp"' EXIT
-awk '!/^(AI_CHAT_ENABLED|DEEPSEEK_API_KEY|AI_DATABASE_URL|AI_CACHE_KEY_SECRET)=/' .env.iholding > "$env_temp"
-printf '\nAI_CHAT_ENABLED=true\nDEEPSEEK_API_KEY=%s\nAI_DATABASE_URL=%s\nAI_CACHE_KEY_SECRET=%s\n' \
-  "$api_key" "$db_url" "$cache_secret" >> "$env_temp"
+awk '!/^(AI_CHAT_ENABLED|DEEPSEEK_API_KEY|AI_DATABASE_URL|AI_CACHE_KEY_SECRET|AI_KEYS_ENCRYPTION_KEY)=/' .env.iholding > "$env_temp"
+printf '\nAI_CHAT_ENABLED=true\nDEEPSEEK_API_KEY=%s\nAI_DATABASE_URL=%s\nAI_CACHE_KEY_SECRET=%s\nAI_KEYS_ENCRYPTION_KEY=%s\n' \
+  "$api_key" "$db_url" "$cache_secret" "$keys_secret" >> "$env_temp"
 chown --reference=.env.iholding "$env_temp" 2>/dev/null || true
 chmod 600 "$env_temp"
 mv -- "$env_temp" .env.iholding
-unset api_key password db_url cache_secret
+unset api_key password db_url cache_secret keys_secret
 printf 'Variaveis gravadas em .env.iholding.\n'
 
 "${dc[@]}" up -d --no-build --no-deps --wait --wait-timeout 300 iholding-front
@@ -85,7 +88,7 @@ printf 'Variaveis gravadas em .env.iholding.\n'
 # Confere de dentro do app: variaveis presentes e banco acessivel com o usuario somente leitura.
 "${dc[@]}" exec -T iholding-front node -e '
 const ok = process.env.AI_CHAT_ENABLED === "true"
-  && ["DEEPSEEK_API_KEY", "AI_DATABASE_URL", "AI_CACHE_KEY_SECRET"].every((name) => process.env[name]);
+  && ["DEEPSEEK_API_KEY", "AI_DATABASE_URL", "AI_CACHE_KEY_SECRET", "AI_KEYS_ENCRYPTION_KEY"].every((name) => process.env[name]);
 console.log("variaveis no app: " + (ok ? "ok" : "INCOMPLETAS"));
 process.exit(ok ? 0 : 1);
 ' </dev/null

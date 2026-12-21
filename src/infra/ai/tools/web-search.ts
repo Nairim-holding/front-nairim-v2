@@ -21,7 +21,7 @@ const MAX_QUERY = 128;
 const MAX_RESULTS = 6;
 /** US$ 0,75 por mil buscas com resultado (preço da DeepSeek em 13/12/2026). */
 const SEARCH_COST_MICROS = 750;
-const CODE = /\b(IMV|INQ|PRO|LOC|CEN|FOR|IMB|CAR)-\d+\b/i;
+const CODE = /\b(IMV|INQ|PRO|LOC|CEN|FOR|IMB|CAR|CTA)-\d+\b/i;
 const SCOPES = ['bairro', 'cidade'] as const;
 
 const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

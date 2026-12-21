@@ -208,6 +208,20 @@ export interface CreditCandidate {
   pending_transaction_ids: string[];
   /** `true` quando o líquido bate com o valor do crédito informado. */
   amount_matches: boolean;
+  /** Conta dos lançamentos agrupados. */
+  financial_institution_id?: string;
+  /** Aluguel que recebe o vínculo com o movimento do extrato. */
+  rent_transaction_id?: string;
+  /** Todos os lançamentos do grupo (pendentes e já concluídos). */
+  transaction_ids?: string[];
+}
+
+/** Ajustes usados pela conciliação do extrato (Open Finance). */
+export interface CreditSearchOptions {
+  /** Sem filtro de imobiliária: toda locação da empresa entra. */
+  allAgencies?: boolean;
+  /** Também agrupa lançamentos já concluídos que ainda não têm vínculo com o extrato. */
+  includeCompleted?: boolean;
 }
 
 export interface CreditReconciliationSearchInput {

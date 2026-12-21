@@ -75,6 +75,8 @@ export interface Transaction {
 
 /** Dados de criacao — obrigatorios como no TransactionValidator do backend. */
 export interface CreateTransactionData {
+  /** Apenas para a conciliação no servidor. Ausente no schema de cadastro manual. */
+  open_finance_movement_id?: string;
   event_date: string;
   effective_date: string;
   description?: string | null;

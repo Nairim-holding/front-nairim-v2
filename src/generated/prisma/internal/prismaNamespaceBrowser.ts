@@ -83,6 +83,7 @@ export const ModelName = {
   TenantAddress: 'TenantAddress',
   FinancialInstitution: 'FinancialInstitution',
   OpenFinanceConnection: 'OpenFinanceConnection',
+  OpenFinanceIgnoredMovement: 'OpenFinanceIgnoredMovement',
   Category: 'Category',
   Subcategory: 'Subcategory',
   IptuAuditSettings: 'IptuAuditSettings',
@@ -107,6 +108,8 @@ export const ModelName = {
   LeaseNotification: 'LeaseNotification',
   LeaseExpiryReminder: 'LeaseExpiryReminder',
   AiSettings: 'AiSettings',
+  AiModelProfile: 'AiModelProfile',
+  AiModelPreference: 'AiModelPreference',
   AiConversation: 'AiConversation',
   AiMessage: 'AiMessage',
   AiEntityRef: 'AiEntityRef',
@@ -751,6 +754,16 @@ export const OpenFinanceConnectionScalarFieldEnum = {
 export type OpenFinanceConnectionScalarFieldEnum = (typeof OpenFinanceConnectionScalarFieldEnum)[keyof typeof OpenFinanceConnectionScalarFieldEnum]
 
 
+export const OpenFinanceIgnoredMovementScalarFieldEnum = {
+  id: 'id',
+  company_id: 'company_id',
+  movement_id: 'movement_id',
+  created_at: 'created_at'
+} as const
+
+export type OpenFinanceIgnoredMovementScalarFieldEnum = (typeof OpenFinanceIgnoredMovementScalarFieldEnum)[keyof typeof OpenFinanceIgnoredMovementScalarFieldEnum]
+
+
 export const CategoryScalarFieldEnum = {
   id: 'id',
   company_id: 'company_id',
@@ -907,7 +920,8 @@ export const TransactionScalarFieldEnum = {
   is_transfer: 'is_transfer',
   is_cancellation_charge: 'is_cancellation_charge',
   canceled_at: 'canceled_at',
-  statement_order: 'statement_order'
+  statement_order: 'statement_order',
+  open_finance_movement_id: 'open_finance_movement_id'
 } as const
 
 export type TransactionScalarFieldEnum = (typeof TransactionScalarFieldEnum)[keyof typeof TransactionScalarFieldEnum]
@@ -1162,6 +1176,33 @@ export const AiSettingsScalarFieldEnum = {
 } as const
 
 export type AiSettingsScalarFieldEnum = (typeof AiSettingsScalarFieldEnum)[keyof typeof AiSettingsScalarFieldEnum]
+
+
+export const AiModelProfileScalarFieldEnum = {
+  id: 'id',
+  company_id: 'company_id',
+  label: 'label',
+  model: 'model',
+  provider: 'provider',
+  base_url: 'base_url',
+  input_price_micros: 'input_price_micros',
+  output_price_micros: 'output_price_micros',
+  encrypted_api_key: 'encrypted_api_key',
+  created_at: 'created_at'
+} as const
+
+export type AiModelProfileScalarFieldEnum = (typeof AiModelProfileScalarFieldEnum)[keyof typeof AiModelProfileScalarFieldEnum]
+
+
+export const AiModelPreferenceScalarFieldEnum = {
+  id: 'id',
+  company_id: 'company_id',
+  user_id: 'user_id',
+  profile_id: 'profile_id',
+  updated_at: 'updated_at'
+} as const
+
+export type AiModelPreferenceScalarFieldEnum = (typeof AiModelPreferenceScalarFieldEnum)[keyof typeof AiModelPreferenceScalarFieldEnum]
 
 
 export const AiConversationScalarFieldEnum = {

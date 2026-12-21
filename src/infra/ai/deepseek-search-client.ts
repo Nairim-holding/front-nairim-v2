@@ -2,7 +2,7 @@
  * Adaptador da Search API da DeepSeek para a porta {@link WebSearchClient}: mesma
  * chave do modelo, cobrada por busca com resultado. Nunca registra a consulta.
  *
- * Camada: infra. A chave só chega aqui, vinda de `env` (servidor).
+ * Camada: infra. A credencial do modelo é resolvida no servidor.
  */
 import 'server-only';
 import type { WebResult, WebSearchClient } from '@/core/ai/ports';
@@ -22,6 +22,7 @@ export class DeepSeekSearchClient implements WebSearchClient {
   async search(query: string): Promise<WebResult[]> {
     const response = await fetch(`${this.config.baseUrl}/v1/tools/search`, {
       method: 'POST',
+      redirect: 'error',
       headers: { authorization: `Bearer ${this.config.apiKey}`, 'content-type': 'application/json' },
       body: JSON.stringify({ query, count: 8 }),
       signal: AbortSignal.timeout(this.config.timeoutMs ?? 10_000),
