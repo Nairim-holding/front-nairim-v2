@@ -8,7 +8,7 @@ Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 
 **Razão** O extrato ficou parado em 17/12: sem o Auto-sync da Pluggy (só em Produção), nada pedia novos dados ao banco.
 
-**Impacto** O botão pede a atualização à Pluggy, acompanha por até dois minutos e recarrega o extrato. Há um intervalo mínimo de 10 minutos entre atualizações, porque o Open Finance limita as buscas por mês. O extrato avisa quando está há mais de um dia sem atualizar. Não cria nem altera lançamentos.
+**Impacto** O botão pede a atualização à Pluggy, acompanha por até dois minutos e recarrega o extrato. A Pluggy aceita uma atualização por hora (`CLIENT_IS_UPDATING_BEFORE_ALLOWED_FREQUENCY`); antes disso, o extrato informa o horário da próxima. O extrato avisa quando está há mais de um dia sem atualizar. Não cria nem altera lançamentos.
 
 ### 2026-12-21 — Líquido da locação usa o IRRF lançado
 

@@ -1,9 +1,7 @@
 import type { OpenFinanceConnection, OpenFinanceConnectionView, OpenFinanceItem, OpenFinancePeriod, OpenFinanceProfile, OpenFinanceRefresh } from '@/core/entities/open-finance';
+import { OPEN_FINANCE_REFRESH_INTERVAL_MS } from '@/core/entities/open-finance';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/core/errors/domain-errors';
 import type { OpenFinanceProvider, OpenFinanceRepository } from '@/core/repositories/open-finance-repository';
-
-/** O Open Finance limita as buscas por mês em cada banco; evita gastá-las com cliques seguidos. */
-const REFRESH_INTERVAL_MS = 10 * 60_000;
 
 function verifyItem(connection: OpenFinanceConnection, item: OpenFinanceItem) {
   if (item.clientUserId !== connection.id || item.connector.profile !== connection.profile) {
@@ -145,7 +143,7 @@ export class OpenFinanceUseCases {
     const lastUpdatedAt = item?.lastUpdatedAt ?? null;
     if (!item || getItemState(item) === 'reauthorize') return { status: 'reauthorize', lastUpdatedAt };
     if (item.status === 'UPDATING') return { status: 'updating', lastUpdatedAt };
-    if (lastUpdatedAt && Date.now() - Date.parse(lastUpdatedAt) < REFRESH_INTERVAL_MS) return { status: 'recent', lastUpdatedAt };
+    if (lastUpdatedAt && Date.now() - Date.parse(lastUpdatedAt) < OPEN_FINANCE_REFRESH_INTERVAL_MS) return { status: 'recent', lastUpdatedAt };
     await this.provider.updateItem(itemId);
     return { status: 'updating', lastUpdatedAt };
   }

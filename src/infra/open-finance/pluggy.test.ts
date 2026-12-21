@@ -150,11 +150,11 @@ describe('Extrato de uma conta por Open Finance', () => {
     await expect(cases.refresh('empresa')).rejects.toMatchObject({ statusCode: 409 });
     await cases.selectAccount('empresa', accountId);
 
-    vi.useFakeTimers({ now: new Date('2026-11-30T12:05:00.000Z'), toFake: ['Date'] });
+    vi.useFakeTimers({ now: new Date('2026-11-30T12:59:00.000Z'), toFake: ['Date'] });
     try {
       await expect(cases.refresh('empresa')).resolves.toMatchObject({ status: 'recent' });
       expect(updates()).toHaveLength(0);
-      vi.setSystemTime(new Date('2026-11-30T12:11:00.000Z'));
+      vi.setSystemTime(new Date('2026-11-30T13:01:00.000Z'));
       await expect(cases.refresh('empresa')).resolves.toMatchObject({ status: 'updating' });
       await expect(cases.refresh('empresa')).resolves.toMatchObject({ status: 'updating' });
       expect(updates()).toHaveLength(1);

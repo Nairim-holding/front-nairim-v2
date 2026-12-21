@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { canReconcile, currentMonthPeriod, guessInstitution, type StatementRow } from '@/core/entities/open-finance-reconciliation';
+import { OPEN_FINANCE_REFRESH_INTERVAL_MS } from '@/core/entities/open-finance';
 import MovementReview from '@/components/domain/financial/OpenFinance/MovementReview';
 import { usePermissions } from '@/contexts/PermissionsContext';
 import {
@@ -127,11 +128,15 @@ export default function OpenFinanceStatementDialog({ onClose, canViewSettings, o
       }
       if (!open.current) return;
       if (!result.ok) { setError(describeActionError(result)); return; }
-      const { status } = result.data;
+      const { status, lastUpdatedAt } = result.data;
       if (status === 'updating') setMessage('O banco ainda está respondendo. Aguarde alguns minutos e clique em Consultar.');
       else if (status === 'failed') setError('O banco não concluiu a atualização. Tente novamente mais tarde.');
       else if (await load(appliedPeriod) && status !== 'reauthorize') {
-        setMessage(status === 'recent' ? 'O extrato já foi atualizado há menos de 10 minutos.' : 'Extrato atualizado com o banco.');
+        const nextAt = lastUpdatedAt && new Date(Date.parse(lastUpdatedAt) + OPEN_FINANCE_REFRESH_INTERVAL_MS)
+          .toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        setMessage(status === 'recent'
+          ? `O extrato já foi atualizado na última hora. A próxima atualização fica liberada às ${nextAt}.`
+          : 'Extrato atualizado com o banco.');
       }
     } catch {
       if (open.current) setError('Não foi possível atualizar o extrato. Tente novamente.');

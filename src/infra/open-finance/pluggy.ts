@@ -111,6 +111,7 @@ export class PluggyOpenFinanceProvider implements OpenFinanceProvider {
 
   async updateItem(itemId: string) {
     const response = await this.request(`/items/${encodeURIComponent(itemId)}`, { method: 'PATCH', body: '{}' });
+    if (response.status === 409) throw new PluggyError('A Pluggy ainda não liberou uma nova atualização. Tente novamente mais tarde.');
     if (!response.ok) throw new PluggyError('A Pluggy recusou a atualização. Tente mais tarde e, se continuar, confira o plano da conta na Pluggy.');
   }
 
