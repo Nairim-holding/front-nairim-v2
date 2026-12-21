@@ -124,3 +124,35 @@ it('agrupa o repasse do extrato por conta, inclusive com lançamentos já conclu
   });
   expect(result.find(c => c.financial_institution_id === 'itau')?.transaction_ids).toEqual(['other-bank']);
 });
+
+it('desconta o IRRF lançado no contrato antigo do imóvel, mesmo sem a marcação de IRRF', async () => {
+  vi.resetAllMocks();
+  const current = { ...lease(), id: 'current', contract_number: '65/2026', end_date: new Date('2027-06-30') };
+  const previous = { ...lease(), id: 'previous', contract_number: '65/2014', end_date: new Date('2026-08-30') };
+  mocks.leases.mockResolvedValue([previous, current]);
+  mocks.holidays.mockResolvedValue([]);
+  const rows = [
+    { ...transaction('rent', 'Aluguel do imóvel 4/10 - Contrato 65/2026', 22249.89, '2026-12-10'), lease_id: 'current' },
+    { ...transaction('commission', 'Comissão 4/10 - Contrato 65/2026', 1112.49, '2026-12-10'), lease_id: 'current' },
+    { ...transaction('irrf', 'IRRF retido Aluguel  - Contrato 65/2014 - Parcela 12/12', 2102.61, '2026-12-10'), lease_id: 'previous' },
+  ];
+  mocks.transactions.mockResolvedValue(rows);
+  const search = { ...input, credit_date: '2026-12-10', credited_amount: 19034.79 };
+  const repo = new PrismaLeaseCreditReconciliationRepository();
+  const result = await repo.search('company', search);
+  expect(result).toHaveLength(1);
+  expect(result[0]).toMatchObject({
+    lease_id: 'current', income_tax_withheld: 2102.61, net_amount: 19034.79, amount_matches: true,
+    transaction_ids: ['rent', 'commission', 'irrf'],
+  });
+
+  // Com a marcação ligada, o valor lançado substitui o cálculo: não desconta duas vezes.
+  current.property.income_tax_withholding = true;
+  mocks.transactions.mockResolvedValue([rows[0], rows[1], { ...rows[2], amount: 2000 }]);
+  expect((await repo.search('company', search))[0]).toMatchObject({ income_tax_withheld: 2000 });
+
+  // IRRF de aplicação financeira não é retenção de aluguel.
+  current.property.income_tax_withholding = false;
+  mocks.transactions.mockResolvedValue([rows[0], rows[1], { ...rows[2], description: 'IRRF resgate CDB', lease_id: null }]);
+  expect((await repo.search('company', search))[0]).toMatchObject({ income_tax_withheld: 0 });
+});
