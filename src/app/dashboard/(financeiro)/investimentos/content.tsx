@@ -23,7 +23,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { styleReportPDFCell, numberReportPDFPages } from '@/lib/reports/reportPresentation';
 import Section from '@/components/layout/PageSection';
-import CalendarPicker from '@/components/ui/CalendarPicker';
+import CalendarButton from '@/components/ui/CalendarPicker/CalendarButton';
 import DynamicFilterModal from '@/components/filters/DynamicFilterModal';
 import { useDynamicFilters, type DynamicFiltersResponse } from '@/hooks/useDynamicFilters';
 import { useAuth, useMessageContext, usePopupContext } from '@/contexts';
@@ -84,7 +84,6 @@ export default function InvestmentsPageContent() {
   const defaults = useMemo(() => getDefaultDateRange(), []);
 
   const [dateRange, setDateRange] = useState(defaults);
-  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [data, setData] = useState<InvestmentDashboardResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -205,19 +204,6 @@ export default function InvestmentsPageContent() {
     return () => { active = false; invalidateDashboard(); };
   }, [fetchDashboard, invalidateDashboard]);
 
-  useEffect(() => {
-    if (!isCalendarOpen) return;
-    // O bloco de período é renderizado duas vezes (mobile e desktop), então a
-    // detecção é pelo atributo e não por ref — uma ref só apontaria para uma
-    // das instâncias e o popover não fecharia na outra.
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (!target?.closest('[data-investment-period]')) setIsCalendarOpen(false);
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [isCalendarOpen]);
-
   // `?? []` direto criaria um array novo a cada render e invalidaria os memos abaixo.
   const investments = useMemo(() => data?.investments ?? [], [data]);
   const selectedInvestment = useMemo(
@@ -236,13 +222,6 @@ export default function InvestmentsPageContent() {
     setModal({ kind: 'none' });
     fetchDashboard();
   }, [fetchDashboard]);
-
-  const handleDateRangeChange = useCallback((range: { from: string; to: string }) => {
-    // from === to é válido: período de um único dia (mesma regra de Planejamento).
-    if (!range.from || !range.to) return;
-    setDateRange(range);
-    setIsCalendarOpen(false);
-  }, []);
 
   const handleEditSelected = useCallback(() => {
     if (!selectedInvestment) {
@@ -443,22 +422,17 @@ export default function InvestmentsPageContent() {
   // Mesmo filtro de período de Planejamento e Controle: botão com o intervalo
   // e o CalendarPicker em popover.
   const periodControls = (
-    <div className="relative flex items-center gap-1.5" data-investment-period>
-      <button
-        type="button"
-        onClick={() => setIsCalendarOpen(!isCalendarOpen)}
+    <div className="relative flex items-center gap-1.5">
+      <CalendarButton
+        dateRange={dateRange}
+        onChange={setDateRange}
         className="flex items-center gap-2 border border-ui-border rounded-lg px-3 py-1.5 text-xs text-content bg-surface hover:bg-surface-subtle focus:outline-none focus:border-brand transition-colors"
       >
         <Calendar size={14} className="text-content-secondary" />
         <span className="font-medium whitespace-nowrap">
           {formatDateBR(dateRange.from)} — {formatDateBR(dateRange.to)}
         </span>
-      </button>
-      {isCalendarOpen && (
-        <div className="absolute top-full left-0 mt-2 bg-surface border border-ui-border-soft rounded-lg shadow-lg z-[200] p-4">
-          <CalendarPicker dateRange={dateRange} onChange={handleDateRangeChange} />
-        </div>
-      )}
+      </CalendarButton>
       <button
         type="button"
         onClick={fetchDashboard}

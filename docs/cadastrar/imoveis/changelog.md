@@ -2,6 +2,11 @@
 
 Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 
+### 2026-12-21 — Disponibilidade e destaque de vendidos (correções 59)
+- **Arquivos** — `src/components/table/DataTable`, `src/components/filters/DynamicFilterModal` e `src/infra/repositories/prisma-properties-repository.ts`.
+- **Razão** — consultar disponíveis e ocupados juntos e reconhecer vendidos na grade.
+- **Impacto** — o status mais recente determina o filtro antes da paginação e a cor da linha. Vendidos têm fundo vermelho suave nos dois temas. As outras listas do filtro também aceitam múltiplas escolhas.
+
 ### 2026-12-02 — Colunas financeiras na lista de imóveis
 - **Arquivos** — página de imóveis, `DataTable` e `prisma-properties-repository.ts`.
 - **Razão** — consultar os vínculos financeiros diretamente na lista.

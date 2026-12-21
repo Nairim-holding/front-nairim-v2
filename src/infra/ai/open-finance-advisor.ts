@@ -8,7 +8,7 @@ import { isAiChatConfigured } from '@/infra/config/env';
 import { aiTenantKey } from '@/infra/factories/ai-chat-factory';
 import { aiModels } from '@/infra/factories/ai-model-factory';
 import { findAiSettings, PrismaAiChatStore, readAiUsage } from '@/infra/repositories/prisma-ai-chat-repository';
-import { AI_TERMS_VERSION } from '@/shared/data/ai-chat-terms';
+import { isAiEnabled } from '@/shared/data/ai-chat-terms';
 import { occupancyDate } from '@/shared/utils/property-occupancy';
 
 const index = z.number().int().nonnegative().nullable();
@@ -27,7 +27,7 @@ export function openFinanceAdvisor(companyId: string, userId: string, permitted:
     if (!permitted || !isAiChatConfigured() || (!signals.candidatos.length && !signals.categorias.length)) return null;
     try {
       const settings = await findAiSettings(companyId);
-      if (!settings?.enabled || settings.terms_version !== AI_TERMS_VERSION) return null;
+      if (!isAiEnabled(settings)) return null;
 
       const slot = acquireChatSlot(companyId + ':' + userId);
       if ('error' in slot) return null;

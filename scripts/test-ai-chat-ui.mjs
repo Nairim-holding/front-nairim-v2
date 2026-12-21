@@ -218,6 +218,15 @@ try {
   await page.waitForFunction(() => document.activeElement?.id === 'ai-chat-input');
   await shot(page, '02-vazio');
 
+  // Consultar os termos preserva o rascunho e dispensa novo aceite.
+  const terms = dialog.getByText('Ver termos de uso', { exact: true });
+  await input.fill('rascunho');
+  await terms.click();
+  await dialog.getByRole('region', { name: 'Termos do assistente' }).waitFor();
+  assert.equal(await dialog.getByRole('checkbox').count(), 0);
+  await terms.click();
+  assert.equal(await input.inputValue(), 'rascunho');
+
   // Teclado
   await input.fill('primeira linha');
   await input.press('Shift+Enter');
@@ -234,6 +243,8 @@ try {
   await dialog.getByRole('cell', { name: '31/12/2026' }).waitFor();
   await dialog.getByText(/Fonte: Locações/).waitFor();
   assert.equal(await dialog.locator('img').count(), 0, 'Imagem do modelo não pode ser renderizada');
+  // A fonte chega antes do último fragmento de texto da resposta.
+  await dialog.getByRole('button', { name: 'Enviar pergunta' }).waitFor();
   const hrefs = await dialog.locator('a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
   assert.ok(hrefs.length >= 3 && hrefs.every((href) => href.startsWith('/dashboard')), 'Só links internos: ' + hrefs);
   assert.equal(await dialog.locator('caption').count(), 1);

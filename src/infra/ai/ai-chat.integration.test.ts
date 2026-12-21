@@ -823,6 +823,9 @@ describe('POST /api/ai/chat', () => {
     expect(await actions.acceptAiTermsAction('versao-antiga')).toMatchObject({ ok: false, status: 400 });
     expect(await actions.acceptAiTermsAction(AI_TERMS_VERSION)).toMatchObject({ ok: true });
     expect(await actions.getAiChatBootstrapAction()).toMatchObject({ ok: true, data: { enabled: true, companyName: 'Empresa A' } });
+    // Uma atualização do texto mantém o aceite já registrado, inclusive na rota do próximo teste.
+    await prisma.aiSettings.update({ where: { company_id: 'a' }, data: { terms_version: '2026-12-12' } });
+    expect(await actions.getAiChatBootstrapAction()).toMatchObject({ ok: true, data: { enabled: true } });
     expect(sent).toHaveLength(0);
   });
 

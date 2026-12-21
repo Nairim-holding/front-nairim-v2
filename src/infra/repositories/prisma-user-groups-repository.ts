@@ -1,3 +1,4 @@
+import { textCondition } from '@/infra/repositories/table-conditions';
 import prisma from '@/infra/database/prisma';
 import type { UserGroupsRepository } from '@/core/repositories/user-groups-repository';
 import type {
@@ -141,7 +142,7 @@ export class PrismaUserGroupsRepository implements UserGroupsRepository {
       if (value === undefined || value === null || value === '') return;
 
       if (key === 'description') {
-        conditions[key] = { contains: String(value), mode: 'insensitive' };
+        conditions[key] = textCondition(value);
       } else if (key === 'created_at' || key === 'updated_at') {
         conditions[key] = buildDateTimeCondition(value);
       }

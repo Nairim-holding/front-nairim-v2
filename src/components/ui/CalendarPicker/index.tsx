@@ -1,270 +1,149 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-
-type ViewMode = "days" | "months" | "years";
+import { useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { inclusiveDays, localISO, maskDate, parseDateInput, presetRange, presets, type DateRange, type Preset } from './periods';
 
 export interface CalendarPickerProps {
-  dateRange: { from: string; to: string };
-  onChange: (range: { from: string; to: string }) => void;
+  dateRange: DateRange;
+  onChange: (range: DateRange) => void;
+  onCancel: () => void;
 }
 
-function parseDateString(dateStr: string): Date {
-  const [year, month, day] = dateStr.split("-").map(Number);
-  return new Date(year, month - 1, day);
-}
+const months = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+const weekdays = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const display = (iso: string) => iso.split('-').reverse().join('/');
+const monthOf = (iso: string) => new Date(iso.slice(0, 7) + '-01T12:00:00');
 
-function formatISO(year: number, month: number, day: number): string {
-  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-}
+export default function CalendarPicker({ dateRange, onChange, onCancel }: CalendarPickerProps) {
+  const today = localISO(new Date());
+  const [month, setMonth] = useState(() => monthOf(dateRange.to || dateRange.from || today));
+  const [draft, setDraft] = useState({ from: display(dateRange.from), to: display(dateRange.to) });
+  const [active, setActive] = useState<Preset | 'Personalizado'>('Personalizado');
+  const firstInput = useRef<HTMLInputElement>(null);
+  const from = parseDateInput(draft.from);
+  const to = parseDateInput(draft.to);
+  const count = inclusiveDays({ from, to });
+  const invalid = (draft.from.length === 10 && !from) || (draft.to.length === 10 && !to);
+  const error = invalid ? 'Data inválida' : from && to && from > to ? 'Período invertido' : '';
+  const year = month.getFullYear();
+  const index = month.getMonth();
+  const firstYear = Math.max(1000, year - 100);
+  const lastYear = Math.min(9999, year + 50);
+  const days = new Date(year, index + 1, 0).getDate();
 
-const MONTH_NAMES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
-const MONTH_NAMES_FULL = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
-const WEEK_DAYS = ["D", "S", "T", "Q", "Q", "S", "S"];
-const YEARS_PER_PAGE = 12;
-
-export default function CalendarPicker({ dateRange, onChange }: CalendarPickerProps) {
-  const [currentMonth, setCurrentMonth] = useState(() => {
-    // Abre no mês da data final do filtro atual (não no mês de hoje).
-    const ref = dateRange.to || dateRange.from;
-    if (ref) {
-      const d = parseDateString(ref);
-      if (!isNaN(d.getTime())) return new Date(d.getFullYear(), d.getMonth(), 1);
+  function choosePreset(preset: Preset | 'Personalizado') {
+    setActive(preset);
+    if (preset === 'Personalizado') {
+      firstInput.current?.select();
+      return;
     }
-    const today = new Date();
-    return new Date(today.getFullYear(), today.getMonth(), 1);
-  });
-  const [selecting, setSelecting] = useState<"from" | "to">("from");
-  const [pendingFrom, setPendingFrom] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<ViewMode>("days");
-  const [yearPageStart, setYearPageStart] = useState(() => {
-    const ref = dateRange.to || dateRange.from;
-    const y = ref && !isNaN(parseDateString(ref).getTime())
-      ? parseDateString(ref).getFullYear()
-      : new Date().getFullYear();
-    return Math.floor(y / YEARS_PER_PAGE) * YEARS_PER_PAGE;
-  });
+    const range = presetRange(preset);
+    setDraft({ from: display(range.from), to: display(range.to) });
+    setMonth(monthOf(range.from));
+  }
 
-  const getDaysInMonth = (date: Date) => {
-    const year = date.getFullYear();
-    const month = date.getMonth();
-    const firstDay = new Date(year, month, 1).getDay();
-    const lastDate = new Date(year, month + 1, 0).getDate();
-    const days: Array<number | null> = [];
-    for (let i = 0; i < firstDay; i++) days.push(null);
-    for (let i = 1; i <= lastDate; i++) days.push(i);
-    return days;
-  };
-
-  const effectiveFrom = pendingFrom ?? dateRange.from;
-
-  const isInRange = (day: number) => {
-    const str = formatISO(currentMonth.getFullYear(), currentMonth.getMonth() + 1, day);
-    const from = pendingFrom ?? dateRange.from;
-    const to = pendingFrom ? null : dateRange.to;
-    if (!from || !to) return false;
-    return str > from && str < to;
-  };
-
-  const isSelected = (day: number, type: "from" | "to") => {
-    const str = formatISO(currentMonth.getFullYear(), currentMonth.getMonth() + 1, day);
-    if (type === "from") return str === (pendingFrom ?? dateRange.from);
-    return !pendingFrom && str === dateRange.to;
-  };
-
-  const isToday = (day: number) => {
-    const today = new Date();
-    return day === today.getDate() &&
-      currentMonth.getMonth() === today.getMonth() &&
-      currentMonth.getFullYear() === today.getFullYear();
-  };
-
-  const handleDayClick = (day: number) => {
-    const dateStr = formatISO(currentMonth.getFullYear(), currentMonth.getMonth() + 1, day);
-    if (selecting === "from") {
-      setPendingFrom(dateStr);
-      setSelecting("to");
-    } else {
-      const from = pendingFrom ?? dateRange.from;
-      if (dateStr <= from) {
-        onChange({ from: dateStr, to: from });
-      } else {
-        onChange({ from, to: dateStr });
-      }
-      setPendingFrom(null);
-      setSelecting("from");
-    }
-  };
-
-  const handleMonthSelect = (monthIndex: number) => {
-    setCurrentMonth(new Date(currentMonth.getFullYear(), monthIndex, 1));
-    setViewMode("days");
-  };
-
-  const handleYearSelect = (year: number) => {
-    setCurrentMonth(new Date(year, currentMonth.getMonth(), 1));
-    setViewMode("months");
-  };
-
-  const years = Array.from({ length: YEARS_PER_PAGE }, (_, i) => yearPageStart + i);
-
-  const displayFrom = pendingFrom ?? dateRange.from;
-  const displayTo = pendingFrom ? null : dateRange.to;
+  function chooseDay(iso: string) {
+    setActive('Personalizado');
+    if (!from || draft.to) setDraft({ from: display(iso), to: '' });
+    else if (iso < from) setDraft({ from: display(iso), to: display(from) });
+    else setDraft({ from: display(from), to: display(iso) });
+  }
 
   return (
-    <div className="w-[224px]">
-      {/* Instruction */}
-      <div className="mb-2 text-[11px] text-content-secondary bg-surface-subtle rounded-md p-1.5 flex items-center gap-1">
-        <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse shrink-0" />
-        {selecting === "from"
-          ? <span>Clique na <strong>data inicial</strong></span>
-          : <span>Clique na <strong>data final</strong></span>}
-      </div>
-
-      {/* Header */}
-      <div className="flex items-center justify-between mb-2 px-1">
-        <button
-          type="button"
-          onClick={() => {
-            if (viewMode === "days") setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1));
-            else if (viewMode === "months") setCurrentMonth(new Date(currentMonth.getFullYear() - 1, currentMonth.getMonth(), 1));
-            else setYearPageStart(y => y - YEARS_PER_PAGE);
-          }}
-          className="p-1 hover:bg-surface-subtle rounded transition-colors"
-        >
-          <ChevronLeft size={16} className="text-content-secondary" />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            if (viewMode === "days") setViewMode("months");
-            else if (viewMode === "months") setViewMode("years");
-            else setViewMode("days");
-          }}
-          className="text-xs font-semibold text-content hover:text-brand transition-colors px-1 py-0.5 rounded hover:bg-surface-subtle"
-        >
-          {viewMode === "days" && (
-            <>{MONTH_NAMES_FULL[currentMonth.getMonth()]} <span className="text-content-muted font-normal">{currentMonth.getFullYear()}</span></>
-          )}
-          {viewMode === "months" && (
-            <span>{currentMonth.getFullYear()}</span>
-          )}
-          {viewMode === "years" && (
-            <span>{yearPageStart} – {yearPageStart + YEARS_PER_PAGE - 1}</span>
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            if (viewMode === "days") setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1));
-            else if (viewMode === "months") setCurrentMonth(new Date(currentMonth.getFullYear() + 1, currentMonth.getMonth(), 1));
-            else setYearPageStart(y => y + YEARS_PER_PAGE);
-          }}
-          className="p-1 hover:bg-surface-subtle rounded transition-colors"
-        >
-          <ChevronRight size={16} className="text-content-secondary" />
-        </button>
-      </div>
-
-      {/* Day view */}
-      {viewMode === "days" && (
-        <>
-          <div className="grid grid-cols-7 gap-0.5 mb-1">
-            {WEEK_DAYS.map((d, i) => (
-              <div key={i} className="text-center text-[10px] font-semibold text-content-muted py-0.5">{d}</div>
-            ))}
+    <div className="text-content">
+      <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
+        <div className="grid grid-cols-3 gap-1 sm:flex sm:w-32 sm:flex-col sm:border-r sm:border-ui-border-soft sm:pr-3">
+          {[...presets, 'Personalizado' as const].map(preset => (
+            <button
+              type="button"
+              key={preset}
+              aria-pressed={active === preset}
+              onClick={() => choosePreset(preset)}
+              className={'rounded-md px-1 py-2 text-[11px] font-medium sm:px-2 sm:text-left sm:text-xs ' +
+                (active === preset ? 'bg-brand/10 text-brand' : 'text-content-secondary hover:bg-surface-subtle')}
+            >
+              {preset}
+            </button>
+          ))}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="mb-2 flex items-center justify-between text-sm font-semibold">
+            <button type="button" aria-label="Mês anterior" disabled={year === 1000 && index === 0} className="rounded-md p-2 hover:bg-surface-subtle" onClick={() => setMonth(new Date(year, index - 1, 1))}>
+              <ChevronLeft size={16} />
+            </button>
+            <select aria-label="Mês" className="cursor-pointer bg-surface py-1" value={index} onChange={e => setMonth(new Date(year, Number(e.target.value), 1))}>
+              {months.map((name, i) => <option key={name} value={i}>{name}</option>)}
+            </select>
+            <select aria-label="Ano" className="cursor-pointer bg-surface py-1" value={year} onChange={e => setMonth(new Date(Number(e.target.value), index, 1))}>
+              {Array.from({ length: lastYear - firstYear + 1 }, (_, i) => <option key={i}>{firstYear + i}</option>)}
+            </select>
+            <button type="button" aria-label="Mês seguinte" disabled={year === 9999 && index === 11} className="rounded-md p-2 hover:bg-surface-subtle" onClick={() => setMonth(new Date(year, index + 1, 1))}>
+              <ChevronRight size={16} />
+            </button>
           </div>
           <div className="grid grid-cols-7 gap-0.5">
-            {getDaysInMonth(currentMonth).map((day, i) => (
-              <div key={i} className="aspect-square">
-                {day ? (
-                  <button
-                    type="button"
-                    onClick={() => handleDayClick(day)}
-                    className={`w-full h-full rounded-md text-xs font-medium transition-all relative ${
-                      isSelected(day, "from") && isSelected(day, "to")
-                        ? "bg-brand text-content-inverse shadow-sm"
-                        : isSelected(day, "from")
-                        ? "bg-brand text-content-inverse shadow-sm ring-2 ring-brand/30"
-                        : isSelected(day, "to")
-                        ? "bg-brand text-content-inverse shadow-sm ring-2 ring-brand/30"
-                        : isInRange(day)
-                        ? "bg-brand/15 text-brand hover:bg-brand/25"
-                        : isToday(day)
-                        ? "ring-1 ring-brand text-brand hover:bg-surface-subtle"
-                        : "hover:bg-surface-subtle text-content-secondary"
-                    }`}
-                  >
-                    <span className="relative z-10">{day}</span>
-                    {isSelected(day, "from") && !isSelected(day, "to") && (
-                      <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 text-[7px] font-normal text-brand">De</span>
-                    )}
-                    {isSelected(day, "to") && !isSelected(day, "from") && (
-                      <span className="absolute -bottom-0.5 left-1/2 -translate-x-1/2 text-[7px] font-normal text-brand">Até</span>
-                    )}
-                  </button>
-                ) : (
-                  <div className="w-full h-full" />
-                )}
-              </div>
-            ))}
+            {weekdays.map(day => <span key={day} className="py-1 text-center text-xs text-content-muted">{day}</span>)}
+            {Array.from({ length: days }, (_, i) => {
+              const iso = localISO(new Date(year, index, i + 1));
+              const selected = iso === from || iso === to;
+              const within = !!from && iso > from && iso < to;
+              return (
+                <button
+                  key={iso}
+                  type="button"
+                  style={i === 0 ? { gridColumnStart: month.getDay() + 1 } : undefined}
+                  aria-label={display(iso)}
+                  aria-pressed={selected || within}
+                  aria-current={iso === today ? 'date' : undefined}
+                  onClick={() => chooseDay(iso)}
+                  className={'h-8 rounded-md text-xs font-medium transition-colors sm:h-9 ' +
+                    (selected ? 'bg-brand text-content-inverse shadow-sm'
+                      : within ? 'bg-brand/15 text-brand hover:bg-brand/25'
+                      : iso === today ? 'ring-1 ring-inset ring-brand text-brand hover:bg-surface-subtle'
+                      : 'hover:bg-surface-subtle text-content-secondary')}
+                >
+                  {i + 1}
+                </button>
+              );
+            })}
           </div>
-        </>
-      )}
-
-      {/* Month view */}
-      {viewMode === "months" && (
-        <div className="grid grid-cols-3 gap-1 mt-1">
-          {MONTH_NAMES.map((name, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => handleMonthSelect(i)}
-              className={`py-2 rounded-md text-xs font-medium transition-colors ${
-                i === currentMonth.getMonth()
-                  ? "bg-brand text-content-inverse"
-                  : "hover:bg-surface-subtle text-content-secondary"
-              }`}
-            >
-              {name}
-            </button>
+          <p className="mt-2 text-center text-xs text-content-muted">
+            {from && !draft.to ? 'Selecione a data final' : !count ? 'Selecione a data inicial' : null}
+          </p>
+        </div>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-ui-border-soft pt-3">
+        <div className="flex items-center gap-1">
+          {(['from', 'to'] as const).map(field => (
+            <label key={field} className="flex items-center gap-1">
+              {field === 'to' && <span aria-hidden="true" className="text-content-muted">–</span>}
+              <input
+                ref={field === 'from' ? firstInput : undefined}
+                type="text"
+                aria-label={field === 'from' ? 'Data inicial' : 'Data final'}
+                placeholder="DD/MM/AAAA"
+                inputMode="numeric"
+                className="h-9 w-[92px] rounded-md border border-ui-border bg-surface px-1 text-center text-xs tabular-nums focus:border-brand focus:outline-none"
+                value={draft[field]}
+                onFocus={e => e.target.select()}
+                onChange={e => {
+                  const text = maskDate(e.target.value);
+                  setDraft({ ...draft, [field]: text });
+                  setActive('Personalizado');
+                  const iso = parseDateInput(text);
+                  if (iso) setMonth(monthOf(iso));
+                }}
+              />
+            </label>
           ))}
         </div>
-      )}
-
-      {/* Year view */}
-      {viewMode === "years" && (
-        <div className="grid grid-cols-3 gap-1 mt-1">
-          {years.map(year => (
-            <button
-              key={year}
-              type="button"
-              onClick={() => handleYearSelect(year)}
-              className={`py-2 rounded-md text-xs font-medium transition-colors ${
-                year === currentMonth.getFullYear()
-                  ? "bg-brand text-content-inverse"
-                  : "hover:bg-surface-subtle text-content-secondary"
-              }`}
-            >
-              {year}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* Summary */}
-      <div className="mt-2 text-center">
-        <div className="inline-flex items-center gap-1.5 bg-surface-subtle rounded-md px-2 py-1">
-          <span className="text-xs font-medium text-content">
-            {displayFrom ? parseDateString(displayFrom).toLocaleDateString("pt-BR") : "--/--/----"}
-          </span>
-          <span className="text-content-muted text-xs">→</span>
-          <span className="text-xs font-medium text-content">
-            {displayTo ? parseDateString(displayTo).toLocaleDateString("pt-BR") : "--/--/----"}
-          </span>
+        <span aria-live="polite" className={error ? 'text-xs text-state-error' : 'text-xs font-medium text-brand'}>
+          {error || (count ? count + (count === 1 ? ' dia' : ' dias') : '')}
+        </span>
+        <div className="ml-auto flex gap-2 text-xs font-semibold">
+          <button type="button" className="h-9 rounded-lg border border-ui-border px-3 text-brand hover:bg-surface-subtle" onClick={onCancel}>Cancelar</button>
+          <button type="button" className="h-9 rounded-lg bg-brand px-3 text-content-inverse hover:bg-brand-hover disabled:opacity-50" disabled={!count} onClick={() => onChange({ from, to })}>Aplicar</button>
         </div>
       </div>
     </div>

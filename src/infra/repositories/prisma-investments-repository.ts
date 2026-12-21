@@ -115,7 +115,9 @@ function buildDashboardWhere(filters: Record<string, string[]> | undefined): Rec
         break;
       case 'is_liquidated':
         // Único filtro booleano da tela: "Investimento liquidado".
-        where.liquidated_at = values[0] === 'true' ? { not: null } : null;
+        if (values.includes('true') !== values.includes('false')) {
+          where.liquidated_at = values.includes('true') ? { not: null } : null;
+        }
         break;
       case 'maturity_date': {
         // O DynamicFilterModal manda intervalo como JSON {from,to}.

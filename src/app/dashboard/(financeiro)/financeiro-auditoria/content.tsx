@@ -1,9 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Calendar, Settings, RefreshCw } from 'lucide-react';
 import Section from '@/components/layout/PageSection';
-import CalendarPicker from '@/components/ui/CalendarPicker';
+import CalendarButton from '@/components/ui/CalendarPicker/CalendarButton';
 import { getIptuAuditAction } from '@/server/actions/iptu-audit';
 import { useMessageContext } from '@/contexts/MessageContext';
 import IptuAuditSettingsModal from './_components/IptuAuditSettingsModal';
@@ -30,12 +30,10 @@ const YEAR_OPTIONS = (() => {
 
 export default function AuditoriaIptuContent() {
   const { showMessage } = useMessageContext();
-  const popoverRef = useRef<HTMLDivElement>(null);
   const currentYear = useMemo(() => new Date().getFullYear(), []);
 
   const [selectedYear, setSelectedYear] = useState<number | null>(currentYear);
   const [dateRange, setDateRange] = useState(() => yearRange(new Date().getFullYear()));
-  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [hasSettings, setHasSettings] = useState<boolean | null>(null);
   const [selectedProperties, setSelectedProperties] = useState<string[]>([]);
@@ -46,16 +44,6 @@ export default function AuditoriaIptuContent() {
   const [yearly, setYearly] = useState<IptuAuditPeriodPoint[]>([]);
   const [availableProperties, setAvailableProperties] = useState<PropertyOption[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (popoverRef.current && !popoverRef.current.contains(event.target as Node)) setIsCalendarOpen(false);
-    };
-    if (isCalendarOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
-    }
-  }, [isCalendarOpen]);
 
   const fetchAudit = useCallback(async () => {
     setIsLoading(true);
@@ -130,28 +118,17 @@ export default function AuditoriaIptuContent() {
             <option value="">Personalizado</option>
           </select>
 
-          <div className="relative" ref={popoverRef}>
-            <button
-              onClick={() => setIsCalendarOpen((o) => !o)}
+          <div className="relative">
+            <CalendarButton
+              dateRange={dateRange}
+              onChange={range => { setDateRange(range); setSelectedYear(null); }}
               className="flex items-center gap-2 border border-ui-border rounded-lg px-3 py-2 text-sm text-content bg-surface hover:bg-surface-subtle focus:outline-none focus:border-brand transition-colors"
             >
               <Calendar size={16} className="text-content-secondary" />
               <span className="font-medium whitespace-nowrap">
                 {formatDateDisplay(dateRange.from)} — {formatDateDisplay(dateRange.to)}
               </span>
-            </button>
-            {isCalendarOpen && (
-              <div className="absolute top-full left-0 mt-2 bg-surface border border-ui-border-soft rounded-lg shadow-lg z-[200] p-4">
-                <CalendarPicker
-                  dateRange={dateRange}
-                  onChange={(range) => {
-                    setDateRange(range);
-                    setSelectedYear(null);
-                    setIsCalendarOpen(false);
-                  }}
-                />
-              </div>
-            )}
+            </CalendarButton>
           </div>
 
           <IptuAuditPropertyFilter

@@ -1,5 +1,10 @@
 # Histórico
 
+### 2026-12-21 — Aceite permanente e receitas de locações (correções 59)
+- **Arquivos** — `src/shared/data/ai-chat-terms.ts`, `src/components/chat/`, `src/server/actions/ai-chat.ts`, `src/app/api/ai/chat/route.ts`, `src/infra/ai/open-finance-advisor.ts`, `src/core/ai/pseudonymizer.ts` e `src/core/ai/system-prompt.ts`.
+- **Razão** — evitar a repetição do aceite e a associação de “locações” a um inquilino.
+- **Impacto** — o aceite da empresa habilitada continua válido nas atualizações. Os termos estão disponíveis abaixo da mensagem. O prompt orienta a consultar o total recebido nos contratos, sem restringir a um inquilino por uma palavra genérica.
+
 ### 2026-12-19 — Gráficos nas respostas e planejado nos gastos
 **Arquivos** `src/core/ai/charts.ts` (novo), `src/components/chat/ChartBlockView.tsx` (novo), `src/components/chat/DataBlockView.tsx`, `src/core/ai/types.ts`, `src/infra/ai/tools/` (`balances.ts` e `planning.ts` novos; `financial.ts`, `portfolio.ts`, `income-by-property.ts`, `portfolio-groups.ts`, `leases.ts`, `investments.ts`, `compare.ts`), `src/core/ai/system-prompt.ts`, `src/core/ai/pseudonymizer.ts`, `src/core/utils/planned-amount.ts` (movido do repositório de planejamento), `scripts/ai-readonly-grants.sql`.
 

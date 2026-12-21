@@ -1,5 +1,10 @@
 # Meus investimentos — Histórico
 
+### 2026-12-21 — Filtros e períodos (correções 59)
+- **Arquivos** — `src/app/dashboard/(financeiro)/investimentos/content.tsx`, `src/infra/repositories/prisma-investments-repository.ts` e `src/components/ui/CalendarPicker`.
+- **Razão** — combinar opções no mesmo campo e escolher datas rapidamente.
+- **Impacto** — Sim e Não juntos incluem liquidados e não liquidados. Os atalhos e a digitação de datas mantêm a grade mensal.
+
 ### 2026-11-04 — Base inicial com meses legados zerados (#54)
 
 **Arquivos:** `src/core/use-cases/investment/dashboard-math.ts`, `src/components/investimentos/InvestmentsTable.tsx` e testes de cálculo/repositório.

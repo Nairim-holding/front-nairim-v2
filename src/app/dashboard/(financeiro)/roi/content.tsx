@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Calendar, FileSpreadsheet, FileText, RefreshCw, Settings } from 'lucide-react';
 import Section from '@/components/layout/PageSection';
-import CalendarPicker from '@/components/ui/CalendarPicker';
+import CalendarButton from '@/components/ui/CalendarPicker/CalendarButton';
 import PropertyMultiSelect, { type PropertyOption } from '@/components/filters/PropertyMultiSelect';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMessageContext } from '@/contexts/MessageContext';
@@ -40,13 +40,11 @@ export default function RoiContent() {
   const { showMessage } = useMessageContext();
   const { user } = useAuth();
   const { can } = usePermissions();
-  const popoverRef = useRef<HTMLDivElement>(null);
   const tableRef = useRef<HTMLTableElement>(null);
   const reportRequest = useRef(0);
 
   const [periodChoice, setPeriodChoice] = useState<string>('last12');
   const [dateRange, setDateRange] = useState(lastTwelveMonths);
-  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [selectedProperties, setSelectedProperties] = useState<string[]>([]);
   const [availableProperties, setAvailableProperties] = useState<PropertyOption[]>([]);
@@ -54,15 +52,6 @@ export default function RoiContent() {
   const [isLoading, setIsLoading] = useState(true);
   const [inspection, setInspection] = useState<{ propertyIds: string[]; metric: RoiMetricKey | null } | null>(null);
   const [tab, setTab] = useState<Tab>('roi');
-
-  useEffect(() => {
-    if (!isCalendarOpen) return;
-    const handleClickOutside = (event: MouseEvent) => {
-      if (popoverRef.current && !popoverRef.current.contains(event.target as Node)) setIsCalendarOpen(false);
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [isCalendarOpen]);
 
   const fetchReport = useCallback(async () => {
     const request = ++reportRequest.current;
@@ -135,27 +124,15 @@ export default function RoiContent() {
             <option value="custom">Personalizado</option>
           </select>
 
-          <div className="relative" ref={popoverRef}>
-            <button
-              type="button"
-              onClick={() => setIsCalendarOpen((open) => !open)}
+          <div className="relative">
+            <CalendarButton
+              dateRange={dateRange}
+              onChange={range => { setDateRange(range); setPeriodChoice('custom'); }}
               className="flex items-center gap-2 border border-ui-border rounded-lg px-3 py-2 text-sm text-content bg-surface hover:bg-surface-subtle focus:outline-none focus:border-brand transition-colors"
             >
               <Calendar size={16} className="text-content-secondary" />
               <span className="font-medium whitespace-nowrap">{formatIsoDate(dateRange.from)} — {formatIsoDate(dateRange.to)}</span>
-            </button>
-            {isCalendarOpen && (
-              <div className="absolute top-full left-0 mt-2 bg-surface border border-ui-border-soft rounded-lg shadow-lg z-[200] p-4">
-                <CalendarPicker
-                  dateRange={dateRange}
-                  onChange={(range) => {
-                    setDateRange(range);
-                    setPeriodChoice('custom');
-                    setIsCalendarOpen(false);
-                  }}
-                />
-              </div>
-            )}
+            </CalendarButton>
           </div>
 
           <PropertyMultiSelect options={availableProperties} selected={selectedProperties} onChange={setSelectedProperties} />

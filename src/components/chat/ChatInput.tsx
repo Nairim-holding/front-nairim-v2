@@ -6,6 +6,7 @@ import TextArea from '@/components/ui/TextArea';
 import { AI_CHAT_MAX_INPUT } from '@/core/ai/types';
 import { useSpeechInput } from '@/hooks/useSpeechInput';
 import { appendSpoken } from '@/shared/utils/speech-recognition';
+import { TermsContent } from './TermsGate';
 import { FOCUS_RING, SECONDARY_BUTTON } from './styles';
 
 interface Props {
@@ -170,6 +171,14 @@ export default function ChatInput({ streaming, disabled, inputRef, onSubmit, onS
       {speechError && (
         <p role="alert" className="mt-1.5 text-xs text-red-700 dark:text-red-300">{speechError}</p>
       )}
+      <details className="mt-1.5">
+        <summary className={`w-fit cursor-pointer rounded text-xs font-medium text-brand hover:underline ${FOCUS_RING}`}>
+          Ver termos de uso
+        </summary>
+        <div tabIndex={0} role="region" aria-label="Termos do assistente" className="mt-2 max-h-[30dvh] space-y-3 overflow-y-auto overscroll-contain rounded-lg bg-surface-subtle p-3">
+          <TermsContent />
+        </div>
+      </details>
       <p className="mt-1.5 text-[11px] text-content-muted">
         Enter envia · Shift+Enter quebra linha
         {value.length > AI_CHAT_MAX_INPUT * 0.8 && ` · ${value.length}/${AI_CHAT_MAX_INPUT}`}

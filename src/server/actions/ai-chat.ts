@@ -22,7 +22,7 @@ import {
   readUserConversation,
 } from '@/infra/repositories/prisma-ai-chat-repository';
 import { type ActionResult, runAction } from '@/shared/actions/action-result';
-import { AI_TERMS_VERSION } from '@/shared/data/ai-chat-terms';
+import { AI_TERMS_VERSION, isAiEnabled } from '@/shared/data/ai-chat-terms';
 import { occupancyDate } from '@/shared/utils/property-occupancy';
 import type { ChatError, ConversationSummary, HistoryMessage } from '@/core/ai/types';
 
@@ -43,16 +43,13 @@ export interface AiChatBootstrap {
 
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
-const isEnabled = (settings: { enabled: boolean; terms_version: string | null } | null) =>
-  !!settings?.enabled && settings.terms_version === AI_TERMS_VERSION;
-
 export async function getAiChatStatusAction(): Promise<ActionResult<AiChatStatus>> {
   return runAction(async () => {
     if (!isAiChatConfigured()) return { visible: false };
     return withTenant(async (session) => {
       if (!(await resolveViewAccess(session))('ai-assistant')) return { visible: false };
       if (!env.DEEPSEEK_API_KEY && !(await aiModels.current(session.company_id, session.id)).currentId) return { visible: false };
-      return { visible: isAdminRole(session.role) || isEnabled(await findAiSettings(session.company_id)) };
+      return { visible: isAdminRole(session.role) || isAiEnabled(await findAiSettings(session.company_id)) };
     });
   });
 }
@@ -89,7 +86,7 @@ export async function getAiChatBootstrapAction(): Promise<ActionResult<AiChatBoo
       findAiSettings(session.company_id),
       prisma.company.findUnique({ where: { id: session.company_id }, select: { name: true } }),
     ]);
-    const enabled = isEnabled(settings);
+    const enabled = isAiEnabled(settings);
     const today = occupancyDate();
     return {
       enabled,

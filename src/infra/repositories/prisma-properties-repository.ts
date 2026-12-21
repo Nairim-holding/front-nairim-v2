@@ -1,3 +1,4 @@
+import { numericCondition, textCondition } from '@/infra/repositories/table-conditions';
 import { releaseExpiredProperties } from './property-occupancy';
 import prisma from '@/infra/database/prisma';
 import { getCurrentCompanyId } from '@/infra/database/tenant-context';
@@ -155,20 +156,17 @@ function buildFilterConditions(filters: Record<string, unknown>): Record<string,
     if (value === undefined || value === null || value === '') return;
 
     if (['owner_id', 'type_id', 'agency_id', 'center_id'].includes(key)) {
-      conditions[key] = value;
+      conditions[key] = Array.isArray(value) ? { in: value.map(String) } : String(value);
     } else if (key === 'furnished' || key === 'income_tax_withholding') {
-      conditions[key] = typeof value === 'string' ? value.toLowerCase() === 'true' : Boolean(value);
-    } else if (['bedrooms', 'bathrooms', 'half_bathrooms', 'garage_spaces', 'floor_number'].includes(key)) {
-      const n = parseInt(String(value));
-      if (!isNaN(n)) conditions[key] = n;
-    } else if (['area_total', 'area_built', 'frontage'].includes(key)) {
-      const n = parseFloat(String(value));
-      if (!isNaN(n)) conditions[key] = n;
+      const choices = (Array.isArray(value) ? value : [value]).map(String);
+      if (choices.includes('true') !== choices.includes('false')) conditions[key] = choices.includes('true');
+    } else if (['bedrooms', 'bathrooms', 'half_bathrooms', 'garage_spaces', 'floor_number', 'area_total', 'area_built', 'frontage'].includes(key)) {
+      conditions[key] = numericCondition(value);
     } else if (['title', 'tax_registration', 'notes'].includes(key)) {
-      conditions[key] = { contains: String(value), mode: 'insensitive' };
+      conditions[key] = textCondition(value);
     } else if (['city', 'state', 'district', 'street', 'zip_code'].includes(key)) {
       if (!conditions.addresses) conditions.addresses = { some: { address: {} } };
-      conditions.addresses.some.address[key] = { contains: String(value), mode: 'insensitive' };
+      conditions.addresses.some.address[key] = textCondition(value);
     } else if (key === 'created_at') {
       conditions.created_at = buildDateTimeCondition(value);
     }
@@ -307,7 +305,8 @@ export class PrismaPropertiesRepository implements PropertiesRepository {
     const take = Math.max(1, Math.min(params.limit, 100));
     const skip = (Math.max(1, params.page) - 1) * take;
 
-    const statusFilter = params.filters?.status ? String(params.filters.status) : '';
+    const status = params.filters?.status;
+    const statuses = new Set((Array.isArray(status) ? status : [status]).filter(Boolean).map(String));
     const restFilters = { ...params.filters };
     delete restFilters.status;
     const where = buildWhere(restFilters, params.includeInactive);
@@ -332,12 +331,12 @@ export class PrismaPropertiesRepository implements PropertiesRepository {
     let properties: any[] = [];
     let total = 0;
 
-    if (params.search?.trim() || statusFilter || (sortField && !sortFieldIsDirect && RELATION_FIELD_MAP[sortField])) {
+    if (params.search?.trim() || statuses.size || (sortField && !sortFieldIsDirect && RELATION_FIELD_MAP[sortField])) {
       const all = await prisma.property.findMany({ where: where as never, include });
       let filtered = params.search?.trim() ? filterBySearch(all, params.search) : all;
 
-      if (statusFilter) {
-        filtered = filtered.filter((p) => (p.values?.[0]?.status ?? 'AVAILABLE') === statusFilter);
+      if (statuses.size) {
+        filtered = filtered.filter((p) => statuses.has(p.values?.[0]?.status ?? 'AVAILABLE'));
       }
       total = filtered.length;
 
@@ -394,7 +393,7 @@ export class PrismaPropertiesRepository implements PropertiesRepository {
         { field: 'bedrooms', type: 'number', label: 'Quartos', description: 'Número de quartos', values: uniqNum(properties.map((p) => p.bedrooms)), searchable: true },
         { field: 'bathrooms', type: 'number', label: 'Banheiros', description: 'Número de banheiros', values: uniqNum(properties.map((p) => p.bathrooms)), searchable: true },
         { field: 'garage_spaces', type: 'number', label: 'Vagas na Garagem', description: 'Número de vagas na garagem', values: uniqNum(properties.map((p) => p.garage_spaces)), searchable: true },
-        { field: 'status', type: 'select', label: 'Disponibilidade', description: 'Status de ocupação do imóvel', options: [{ value: 'AVAILABLE', label: 'Disponível' }, { value: 'OCCUPIED', label: 'Ocupado' }, { value: 'SOLD', label: 'Vendido' }], searchable: false },
+        { field: 'status', type: 'select', multiple: true, label: 'Disponibilidade', description: 'Status de ocupação do imóvel', options: [{ value: 'AVAILABLE', label: 'Disponível' }, { value: 'OCCUPIED', label: 'Ocupado' }, { value: 'SOLD', label: 'Vendido' }], searchable: false },
         // Rótulos em PT-BR: o seletor exibia "true"/"false" cru (Tarefa 1.4).
         { field: 'furnished', type: 'select', label: 'Mobiliado', description: 'Propriedade mobiliada', options: [{ value: 'true', label: 'Sim' }, { value: 'false', label: 'Não' }], searchable: false },
         { field: 'income_tax_withholding', type: 'select', label: 'IRRF', description: 'Imóvel com Imposto de Renda Retido na Fonte', options: [{ value: 'true', label: 'Sim' }, { value: 'false', label: 'Não' }], searchable: false },

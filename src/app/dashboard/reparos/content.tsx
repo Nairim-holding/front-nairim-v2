@@ -5,8 +5,9 @@ import { AlertCircle, Eye, Filter, Loader2, Pencil, Plus, RotateCcw, Trash2, Wre
 import Section from '@/components/layout/PageSection';
 import SearchInput from '@/components/filters/SearchInput';
 import Pagination from '@/components/filters/Pagination';
-import Select from '@/components/ui/Select';
+import PropertyMultiSelect from '@/components/filters/PropertyMultiSelect';
 import Input from '@/components/ui/Input';
+import CalendarButton from '@/components/ui/CalendarPicker/CalendarButton';
 import { usePermissions } from '@/contexts/PermissionsContext';
 import { useMessageContext } from '@/contexts/MessageContext';
 import { usePopupContext } from '@/contexts/PopupContext';
@@ -17,7 +18,7 @@ import { listRepairsAction, getRepairPropertiesAction, deleteRepairAction } from
 import { listSuppliersAction } from '@/server/actions/financial-supplier';
 import RepairForm, { repairOptions, type PropertyOption, type ResponsibleOption } from './_components/RepairForm';
 
-const emptyFilters = { search: '', property_id: '', status: '', from: '', to: '', page: 1 };
+const emptyFilters = { search: '', property_id: [] as string[], status: [] as string[], from: '', to: '', page: 1 };
 const statusColors = {
   PLANNED: 'bg-surface-muted text-content-secondary', IN_PROGRESS: 'bg-state-warning/10 text-state-warning',
   COMPLETED: 'bg-state-success/10 text-state-success', CANCELLED: 'bg-state-error/10 text-state-error',
@@ -79,7 +80,7 @@ export default function RepairsPage() {
     setLoading(true);
     const timer = setTimeout(async () => {
       try {
-        const result = await listRepairsAction(Object.fromEntries(Object.entries(filters).filter(([,v]) => v !== '')));
+        const result = await listRepairsAction(Object.fromEntries(Object.entries(filters).filter(([,v]) => Array.isArray(v) ? v.length : v !== '')));
         if (cancelled) return;
         if (!result.ok) { setError(describeActionError(result)); setRows([]); setCount(0); setPages(0); }
         else { setRows(result.data.data); setCount(result.data.count); setPages(result.data.totalPages); setError(''); }
@@ -88,7 +89,7 @@ export default function RepairsPage() {
     }, 200);
     return () => { cancelled = true; clearTimeout(timer); };
   }, [filters, revision]);
-  const filter = (name: keyof typeof filters, value: string) => setFilters(v => ({ ...v, [name]: value, page: 1 }));
+  const filter = <K extends keyof typeof filters>(name: K, value: typeof filters[K]) => setFilters(v => ({ ...v, [name]: value, page: 1 }));
   const openEditor = (repair: Repair | null, readOnly: boolean) => {
     if (formBusy) return;
     setEditor({ repair, readOnly });
@@ -106,7 +107,7 @@ export default function RepairsPage() {
       finally { setDeleting(false); }
     });
   };
-  const activeFilters = Boolean(filters.property_id || filters.status || filters.from || filters.to);
+  const activeFilters = Boolean(filters.property_id.length || filters.status.length || filters.from || filters.to);
 
   return <Section title="Reparos">
     <div className="w-full rounded-xl border border-ui-border bg-surface p-3 shadow-sm sm:p-6">
@@ -122,8 +123,26 @@ export default function RepairsPage() {
             </div>
             <SearchInput initialValue={filters.search} onSearch={value => filter('search', value)} placeholder="Buscar imóvel, problema ou profissional..." />
             {filtersVisible && <div className="space-y-4 border-t border-ui-border-soft pt-3">
-              <Select id="repair-filter-property" label="Imóvel" options={[{ value: '', label: 'Todos os imóveis' }, ...properties.map(p => ({ value: p.id, label: p.title }))]} value={filters.property_id} onChange={v => filter('property_id', String(v))} placeholder="Todos os imóveis" searchable full />
-              <Select id="repair-filter-status" label="Situação" options={[{ value: '', label: 'Todas as situações' }, ...repairOptions(REPAIR_STATUS_LABELS)]} value={filters.status} onChange={v => filter('status', String(v))} placeholder="Todas as situações" full />
+              <PropertyMultiSelect options={properties} selected={filters.property_id} onChange={ids => filter('property_id', ids)} />
+              <fieldset>
+                <legend className="mb-2 text-sm font-medium text-content">Situação</legend>
+                <div className="flex flex-wrap gap-x-4 gap-y-2">
+                  {repairOptions(REPAIR_STATUS_LABELS).map(({ value, label }) => (
+                    <label key={value} className="flex items-center gap-2 text-sm text-content-secondary">
+                      <input type="checkbox" className="accent-brand" checked={filters.status.includes(value)}
+                        onChange={e => filter('status', e.target.checked ? [...filters.status, value] : filters.status.filter(s => s !== value))} />
+                      {label}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <CalendarButton
+                dateRange={{ from: filters.from, to: filters.to }}
+                onChange={range => setFilters(current => ({ ...current, ...range, page: 1 }))}
+                className="text-sm font-medium text-brand hover:underline"
+              >
+                Selecionar período do evento
+              </CalendarButton>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
                 <Input id="repair-filter-from" label="Evento de" type="date" value={filters.from} onChange={e => filter('from', e.target.value)} full />
                 <Input id="repair-filter-to" label="Evento até" type="date" value={filters.to} onChange={e => filter('to', e.target.value)} full />

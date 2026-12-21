@@ -10,7 +10,7 @@ import autoTable from 'jspdf-autotable';
 import { styleReportPDFCell, numberReportPDFPages } from '@/lib/reports/reportPresentation';
 import { useSearchParams } from 'next/navigation';
 import Section from '@/components/layout/PageSection';
-import CalendarPicker from '@/components/ui/CalendarPicker';
+import CalendarButton from '@/components/ui/CalendarPicker/CalendarButton';
 import DynamicFilterModal from '@/components/filters/DynamicFilterModal';
 import { useDynamicFilters } from '@/hooks/useDynamicFilters';
 import { useMessageContext } from '@/contexts';
@@ -70,18 +70,15 @@ function getDefaultDates(): { from: string; to: string } {
   return { from: formatDateISO(from), to: formatDateISO(to) };
 }
 
-
 export default function PlanningPageContent() {
   const { showMessage } = useMessageContext();
   const searchParams = useSearchParams();
-  const popoverRef = useRef<HTMLDivElement>(null);
   const defaults = useMemo(() => getDefaultDates(), []);
 
   const [dateRange, setDateRange] = useState(() => ({
     from: searchParams.get('from') || defaults.from,
     to: searchParams.get('to') || defaults.to,
   }));
-  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   // Limita a exibição aos últimos N meses DENTRO do período do calendário.
   // null = mostra todos os meses do período filtrado.
   const [viewMonths, setViewMonths] = useState<number | null>(null);
@@ -422,26 +419,6 @@ export default function PlanningPageContent() {
     fetchDashboard();
   }, [fetchDashboard]);
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (popoverRef.current && !popoverRef.current.contains(event.target as Node)) {
-        setIsCalendarOpen(false);
-      }
-    };
-    if (isCalendarOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
-    }
-  }, [isCalendarOpen]);
-
-  const handleDateRangeChange = useCallback((range: { from: string; to: string }) => {
-    // from === to é válido: período de um único dia
-    if (range.from && range.to) {
-      setDateRange(range);
-      setIsCalendarOpen(false);
-    }
-  }, []);
-
   // O dropdown só limita a quantidade de meses exibidos dentro do período
   // do calendário — NÃO altera as datas De–Até do filtro selecionado.
   const handleShortcutChange = useCallback((months: number | null) => {
@@ -518,21 +495,17 @@ export default function PlanningPageContent() {
       <div className="flex flex-col gap-4 relative">
         {/* Mobile: todos os controles acima da tabela */}
         <div className="flex md:hidden gap-3 items-center flex-wrap">
-          <div className="relative" ref={popoverRef}>
-            <button
-              onClick={() => setIsCalendarOpen(!isCalendarOpen)}
+          <div className="relative">
+            <CalendarButton
+              dateRange={dateRange}
+              onChange={setDateRange}
               className="flex items-center gap-2 border border-ui-border rounded-lg px-3 py-2 text-sm text-content bg-surface hover:bg-surface-subtle focus:outline-none focus:border-brand transition-colors"
             >
               <Calendar size={16} className="text-content-secondary" />
               <span className="font-medium whitespace-nowrap">
                 {formatDateDisplay(dateRange.from)} — {formatDateDisplay(dateRange.to)}
               </span>
-            </button>
-            {isCalendarOpen && (
-              <div className="absolute top-full left-0 mt-2 bg-surface border border-ui-border-soft rounded-lg shadow-lg z-50 p-4">
-                <CalendarPicker dateRange={dateRange} onChange={handleDateRangeChange} />
-              </div>
-            )}
+            </CalendarButton>
           </div>
           <select
             value={getSelectedShortcut() ?? ''}
@@ -583,21 +556,17 @@ export default function PlanningPageContent() {
         </div>
 
         {/* Desktop: calendário + refresh flutuam sobre o lado esquerdo da tabela */}
-        <div className="hidden md:flex gap-3 items-center absolute top-3 z-[100]" ref={popoverRef}>
-          <button
-            onClick={() => setIsCalendarOpen(!isCalendarOpen)}
+        <div className="hidden md:flex gap-3 items-center absolute top-3 z-[100]">
+          <CalendarButton
+            dateRange={dateRange}
+            onChange={setDateRange}
             className="flex items-center gap-2 border border-ui-border rounded-lg px-3 py-2 text-sm text-content bg-surface hover:bg-surface-subtle focus:outline-none focus:border-brand transition-colors"
           >
             <Calendar size={16} className="text-content-secondary" />
             <span className="font-medium whitespace-nowrap">
               {formatDateDisplay(dateRange.from)} — {formatDateDisplay(dateRange.to)}
             </span>
-          </button>
-          {isCalendarOpen && (
-            <div className="absolute top-full left-0 mt-2 bg-surface border border-ui-border-soft rounded-lg shadow-lg z-[200] p-4">
-              <CalendarPicker dateRange={dateRange} onChange={handleDateRangeChange} />
-            </div>
-          )}
+          </CalendarButton>
           <button
             onClick={() => fetchDashboard()}
             disabled={isLoading}

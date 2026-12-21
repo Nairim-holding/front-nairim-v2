@@ -16,7 +16,7 @@ import { runWithTenant } from '@/infra/database/tenant-context';
 import { aiTenantKey, buildAiChatDeps } from '@/infra/factories/ai-chat-factory';
 import { aiModels } from '@/infra/factories/ai-model-factory';
 import { findAiSettings, readAiUsage } from '@/infra/repositories/prisma-ai-chat-repository';
-import { AI_TERMS_VERSION } from '@/shared/data/ai-chat-terms';
+import { isAiEnabled } from '@/shared/data/ai-chat-terms';
 import { occupancyDate } from '@/shared/utils/property-occupancy';
 import { aiChatRequestSchema, type AiChatRequest } from '@/shared/validators/ai-chat';
 
@@ -69,7 +69,7 @@ export async function POST(request: Request): Promise<Response> {
         return reject(403, { code: 'FORBIDDEN', message: 'Seu grupo de usuário não tem acesso ao assistente.', retryable: false });
       }
       const settings = await findAiSettings(session.company_id);
-      if (!settings?.enabled || settings.terms_version !== AI_TERMS_VERSION) return notEnabled(403);
+      if (!isAiEnabled(settings)) return notEnabled(403);
 
       const slot = acquireChatSlot(`${session.company_id}:${session.id}`);
       if ('error' in slot) return reject(slot.error.code === 'BUSY' ? 409 : 429, slot.error);
