@@ -2,6 +2,14 @@
 
 Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 
+### 2026-12-21 — Líquido da locação usa o IRRF lançado
+
+**Arquivos** `src/infra/repositories/prisma-lease-credit-reconciliation-repository.ts`.
+
+**Razão** O crédito de 19.034,79 da Rafael Paes de Barros, 55 seguia como "Não lançado": o imóvel não tem a marcação de IRRF e o lançamento "IRRF retido Aluguel", que está no contrato antigo, era ignorado.
+
+**Impacto** Vale para o extrato e para "Identificar crédito". O IRRF lançado na mesma data entra na conta no lugar do percentual, mesmo sem a marcação no imóvel e mesmo ligado a outro contrato do mesmo imóvel (só quando há um único aluguel naquela data). Ao confirmar, um IRRF pendente do grupo também é concluído.
+
 ### 2026-12-19 — Extrato: mês atual, vínculos classificados, busca nos campos e "Ignorar"
 
 **Arquivos** `src/components/domain/financial/OpenFinance/` (`OpenFinanceStatementDialog.tsx`, `MovementReview.tsx`), `src/core/entities/open-finance-reconciliation.ts`, `src/core/use-cases/open-finance/reconciliation.ts`, `src/infra/repositories/prisma-open-finance-reconciliation-repository.ts`, `src/server/actions/open-finance.ts`, `src/components/table/TableTransferActions/index.tsx` e migration `20261219000000_open_finance_ignored_movements`.

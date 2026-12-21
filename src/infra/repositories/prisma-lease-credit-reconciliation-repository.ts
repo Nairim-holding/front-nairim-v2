@@ -17,7 +17,7 @@ import { WITHHOLDING_TOTAL_RATE } from '@/core/entities/lease-report';
 import { createDateLocal } from '@/shared/utils/date-utils';
 import { matchReportLease } from '@/core/entities/lease-report-matching';
 
-type Kind = 'rent' | 'commission' | 'iptu' | 'condominium' | 'other';
+type Kind = 'rent' | 'commission' | 'iptu' | 'condominium' | 'withholding' | 'other';
 
 const COMBINING_MARKS = /[̀-ͯ]/g;
 
@@ -31,6 +31,8 @@ function kindOf(description: string): Kind {
   if (first === 'aluguel') return 'rent';
   if (first === 'comissao') return 'commission';
   if (first === 'restituicao') return 'iptu';
+  // Mesma convenção do Relatório de Locações ("IRRF retido Aluguel - Contrato…").
+  if (first === 'irrf' && normalize(description).includes('aluguel')) return 'withholding';
   return 'other';
 }
 
@@ -165,15 +167,22 @@ export class PrismaLeaseCreditReconciliationRepository implements LeaseCreditRec
         if (kindOf(transaction.description) === 'other') return false;
         const scheduledDate = fromDatabaseDate(transaction.effective_date);
         if (dateKey(nextBusinessDay(scheduledDate, holidays)) !== dateKey(creditDate)) return false;
-        if (transaction.lease_id) return transaction.lease_id === lease.id;
+        const rentLeaseIds = rentLeaseIdsByProperty.get(lease.property_id);
+        const onlyRent = rentLeaseIds?.size === 1 && rentLeaseIds.has(lease.id);
+        if (transaction.lease_id) {
+          if (transaction.lease_id === lease.id) return true;
+          // As parcelas do IRRF continuam no contrato antigo depois da renovação:
+          // valem para o aluguel do mesmo imóvel quando só há um nesta data.
+          return onlyRent && kindOf(transaction.description) === 'withholding'
+            && leasesById.get(transaction.lease_id)?.property_id === lease.property_id;
+        }
 
         // Lançamentos digitados diretamente na conta podem não ter lease_id.
         // O contrato na descrição identifica o imóvel; se só uma locação dele
         // tem aluguel nesta data, somamos o lançamento a essa locação.
         const linkedByDescription = matchReportLease(transaction.description, transaction.effective_date, leases);
         if (!linkedByDescription || linkedByDescription.property_id !== lease.property_id) return false;
-        const rentLeaseIds = rentLeaseIdsByProperty.get(lease.property_id);
-        return rentLeaseIds?.size === 1 && rentLeaseIds.has(lease.id);
+        return onlyRent;
       });
       const rentTransactions = transactions.filter((transaction) => kindOf(transaction.description) === 'rent');
       if (rentTransactions.length === 0) return [];
@@ -190,7 +199,9 @@ export class PrismaLeaseCreditReconciliationRepository implements LeaseCreditRec
       const configuredCommission = Number(lease.commission_amount ?? 0)
         || round2(gross * Number(lease.agency_commission ?? 0) / 100);
       const commission = commissionFromTransactions || configuredCommission;
-      const withholding = lease.property.income_tax_withholding ? round2(gross * WITHHOLDING_TOTAL_RATE) : 0;
+      // O IRRF lançado vale mais que o percentual, e vale mesmo sem a marcação no imóvel.
+      const withholding = sum('withholding')
+        || (lease.property.income_tax_withholding ? round2(gross * WITHHOLDING_TOTAL_RATE) : 0);
       const net = computeLeaseNetAmount({
         gross_amount: gross,
         property_tax_refund: iptu,
