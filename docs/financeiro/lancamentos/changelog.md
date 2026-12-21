@@ -2,6 +2,14 @@
 
 Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 
+### 2026-12-21 — Botão "Extrato bancário" passa a se chamar "Open Finance"
+
+**Arquivos** `src/app/dashboard/(financeiro)/lancamentos/page.tsx`.
+
+**Razão** Pedido do cliente.
+
+**Impacto** Só o nome do botão muda; a janela aberta continua com o título "Extrato bancário".
+
 ### 2026-12-21 — Extrato: botão "Atualizar agora"
 
 **Arquivos** `OpenFinanceStatementDialog.tsx`, `src/core/use-cases/open-finance/connection.ts`, `src/infra/open-finance/pluggy.ts`, `src/server/actions/open-finance.ts`.
