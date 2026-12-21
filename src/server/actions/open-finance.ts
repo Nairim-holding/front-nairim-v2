@@ -41,6 +41,17 @@ export async function getOpenFinanceStatementAction(input: unknown) {
     reconciliation.statement(session.company_id, periodSchema.parse(input), await resolveViewAccess(session))));
 }
 
+/** Busca os movimentos novos no banco. Não grava lançamento, por isso basta poder ver o extrato. */
+export async function refreshOpenFinanceStatementAction() {
+  return runAction(() => withPermission('financial-transactions', 'view', ({ company_id }) =>
+    openFinanceUseCases.refresh(company_id)));
+}
+
+export async function getOpenFinanceRefreshAction() {
+  return runAction(() => withPermission('financial-transactions', 'view', ({ company_id }) =>
+    openFinanceUseCases.getRefresh(company_id)));
+}
+
 const id = z.string().min(1).max(200);
 const reference = z.object({
   period: periodSchema, movementId: uuid, institutionId: id, amount: z.number().finite(), date,

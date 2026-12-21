@@ -33,6 +33,7 @@ function mockApi() {
   let lastUpdatedAt = '2026-11-30T12:00:00.000Z';
   let connector = business;
   let removed = false;
+  let status = 'UPDATED';
   const requests = vi.fn(async (url: string, init?: RequestInit) => {
     const { pathname, searchParams } = new URL(url);
     if (pathname === '/auth') return Response.json({ apiKey: 'fake-api-key' });
@@ -40,8 +41,9 @@ function mockApi() {
     if (pathname === '/connect_token') return Response.json({ accessToken: 'short-lived-token' });
     if (pathname === `/items/${itemId}`) {
       if (init?.method === 'DELETE') { removed = true; return new Response(null, { status: 204 }); }
+      if (init?.method === 'PATCH') status = 'UPDATING';
       if (removed) return new Response(null, { status: 404 });
-      return Response.json({ id: itemId, connector, clientUserId: owner, status: 'UPDATED', executionStatus, lastUpdatedAt });
+      return Response.json({ id: itemId, connector, clientUserId: owner, status, executionStatus, lastUpdatedAt });
     }
     if (pathname === '/accounts') return Response.json({ results: [
       { id: accountId, itemId, type: 'BANK', name: 'Conta corrente', number: '1234567' },
@@ -60,6 +62,7 @@ function mockApi() {
   return {
     requests,
     revoke: () => { executionStatus = 'USER_AUTHORIZATION_REVOKED'; },
+    finish: (next: string) => { status = next; },
     synchronize: () => { lastUpdatedAt = '2026-11-30T13:00:00.000Z'; },
     personalAccount: () => { connector = personal; },
     otherOwner: () => { owner = 'other-connection'; },
@@ -136,5 +139,38 @@ describe('Extrato de uma conta por Open Finance', () => {
     expect(movementsRequests()).toHaveLength(3);
     await cases.disconnect('empresa');
     expect(removed()).toBe(true);
+  });
+
+  it('atualiza o banco a pedido, sem repetir pedido em andamento ou recente', async () => {
+    const { cases, requests, finish, revoke, otherOwner } = setup();
+    const updates = () => requests.mock.calls.filter(([, init]) => init?.method === 'PATCH');
+    await expect(cases.refresh('empresa')).rejects.toMatchObject({ statusCode: 404 });
+    await cases.start('empresa', 'PJ');
+    await cases.attach('empresa', itemId);
+    await expect(cases.refresh('empresa')).rejects.toMatchObject({ statusCode: 409 });
+    await cases.selectAccount('empresa', accountId);
+
+    vi.useFakeTimers({ now: new Date('2026-11-30T12:05:00.000Z'), toFake: ['Date'] });
+    try {
+      await expect(cases.refresh('empresa')).resolves.toMatchObject({ status: 'recent' });
+      expect(updates()).toHaveLength(0);
+      vi.setSystemTime(new Date('2026-11-30T12:11:00.000Z'));
+      await expect(cases.refresh('empresa')).resolves.toMatchObject({ status: 'updating' });
+      await expect(cases.refresh('empresa')).resolves.toMatchObject({ status: 'updating' });
+      expect(updates()).toHaveLength(1);
+      expect(updates()[0][1]?.body).toBe('{}');
+      await expect(cases.getRefresh('empresa')).resolves.toMatchObject({ status: 'updating' });
+      finish('UPDATED');
+      await expect(cases.getRefresh('empresa')).resolves.toMatchObject({ status: 'updated' });
+      finish('OUTDATED');
+      await expect(cases.getRefresh('empresa')).resolves.toMatchObject({ status: 'failed' });
+      revoke();
+      await expect(cases.refresh('empresa')).resolves.toMatchObject({ status: 'reauthorize' });
+      expect(updates()).toHaveLength(1);
+      otherOwner();
+      await expect(cases.refresh('empresa')).rejects.toMatchObject({ statusCode: 403 });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

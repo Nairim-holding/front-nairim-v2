@@ -18,6 +18,11 @@ export interface OpenFinanceItem {
   consentExpiresAt: string | null;
 }
 
+export type OpenFinanceRefresh = {
+  status: 'updating' | 'updated' | 'recent' | 'failed' | 'reauthorize';
+  lastUpdatedAt: string | null;
+};
+
 export interface OpenFinanceAccount {
   id: string;
   name: string;
