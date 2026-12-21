@@ -28,7 +28,8 @@ import { maskMoney, formatCurrencyRealtime } from "@/utils/masks";
 import { useOptimizedTableData } from "@/hooks/useOptimizedTableData";
 import { useDynamicFilters } from "@/hooks/useDynamicFilters";
 import { ColumnDef, Option } from "@/types/types";
-import CalendarPicker from "@/components/ui/CalendarPicker";
+import CalendarButton from "@/components/ui/CalendarPicker/CalendarButton";
+import { localISO } from "@/components/ui/CalendarPicker/periods";
 import QuickCreateAutocomplete, { isQuickCreateSentinel, extractQuickCreateName } from "@/components/ui/QuickCreateAutocomplete";
 import SummaryPanel from "@/components/domain/financial/SummaryPanel";
 
@@ -657,9 +658,8 @@ export default function InlineEditableTable({
 }: InlineEditableTableProps) {
   const [filterVisible, setFilterVisible] = useState(false);
   const [selectedCheckboxes, setSelectedCheckboxes] = useState<string[]>([]);
-  const [appliedFilters, setAppliedFilters] = useState<Record<string, any>>({});
   const [editingRows, setEditingRows] = useState<EditingRow[]>([]);
-  const [columnWidths, setColumnWidths] = useState<Record<string, number>>({});
+  const [resizedWidths, setResizedWidths] = useState<Record<string, number>>({});
   const [maxRowHeight, setMaxRowHeight] = useState<number | undefined>(undefined);
   const tableBodyRef = useRef<HTMLTableSectionElement>(null);
   const tableContainerRef = useRef<HTMLDivElement>(null);
@@ -673,25 +673,20 @@ export default function InlineEditableTable({
   const [isEventDate, setIsEventDate] = useState(false);
   const [dateRange, setDateRange] = useState<{ from: string; to: string }>(() => {
     const today = new Date();
-    const threeMonthsAgo = new Date();
-    threeMonthsAgo.setMonth(today.getMonth() - 3);
-    return {
-      from: threeMonthsAgo.toISOString().split('T')[0],
-      to: today.toISOString().split('T')[0]
-    };
+    const threeMonthsAgo = new Date(today.getFullYear(), today.getMonth() - 2, 0);
+    threeMonthsAgo.setDate(Math.min(today.getDate(), threeMonthsAgo.getDate()));
+    return { from: localISO(threeMonthsAgo), to: localISO(today) };
   });
-  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [appliedFilters, setAppliedFilters] = useState<Record<string, any>>(() => ({ effective_date: dateRange }));
+  const [draftEventDate, setDraftEventDate] = useState(false);
   const [hasDateFilter, setHasDateFilter] = useState(true);
   const [isColumnModalOpen, setIsColumnModalOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
-  const [visibleColumnsState, setVisibleColumnsState] = useState<Set<string>>(new Set(visibleColumns || columns.map(c => c.field)));
-
-  // Sincronizar estado com prop visibleColumns quando mudar
-  useEffect(() => {
-    if (visibleColumns && visibleColumns.length > 0) {
-      setVisibleColumnsState(new Set(visibleColumns));
-    }
-  }, [visibleColumns]);
+  const [localVisibleFields, setLocalVisibleFields] = useState<string[]>();
+  const visibleColumnsState = useMemo(
+    () => new Set(visibleColumns ?? localVisibleFields ?? columns.map(c => c.field)),
+    [visibleColumns, localVisibleFields, columns],
+  );
 
   const { showMessage } = useMessageContext();
   const { showPopup } = usePopupContext();
@@ -719,7 +714,7 @@ export default function InlineEditableTable({
     refreshData,
     patchRow
   } = useOptimizedTableData(resource, {
-    page: 1, limit: defaultLimit, search: "", sort: defaultSort, filters: {}
+    page: 1, limit: defaultLimit, search: "", sort: defaultSort, filters: appliedFilters
   }, tabDataFetcher);
 
   useImperativeHandle(ref, () => ({
@@ -737,21 +732,11 @@ export default function InlineEditableTable({
   const dataColumns = useMemo(() => columns.filter(col => col.field !== "actions" && col.type !== "custom"), [columns]);
 
   const handleVisibilityChange = useCallback((visibleFields: string[]) => {
-    const newVisible = new Set(visibleFields);
-    setVisibleColumnsState(newVisible);
-    // Chamar callback para persistência no servidor (via página pai)
+    if (!visibleColumns) setLocalVisibleFields(visibleFields);
     onVisibilityChange?.(visibleFields);
-  }, [onVisibilityChange]);
+  }, [visibleColumns, onVisibilityChange]);
 
-  // Sincronizar visibilidade de colunas com props
-  useEffect(() => {
-    if (visibleColumns && visibleColumns.length > 0) {
-      setVisibleColumnsState(new Set(visibleColumns));
-    }
-  }, [visibleColumns]);
-
-  // Inicializar widths na montagem
-  useEffect(() => {
+  const columnWidths = useMemo(() => {
     const initialWidths: Record<string, number> = {};
     dataColumns.forEach((col: ColumnDef) => {
       const field = col.field.toLowerCase();
@@ -761,87 +746,18 @@ export default function InlineEditableTable({
             (field.includes('status')) ? 90 :
               (field.includes('category') || field.includes('subcategory')) ? 130 : 120;
     });
-    setColumnWidths(initialWidths);
-  }, []);
+    return { ...initialWidths, ...savedColumnWidths, ...resizedWidths };
+  }, [dataColumns, savedColumnWidths, resizedWidths]);
 
-  // Sincronizar quando preferências são carregadas do servidor
-  useEffect(() => {
-    if (savedColumnWidths && Object.keys(savedColumnWidths).length > 0) {
-      console.log('[InlineEditableTable] Sincronizando widths do servidor:', savedColumnWidths);
-      setColumnWidths(prevWidths => ({
-        ...prevWidths,
-        ...savedColumnWidths
-      }));
-    }
-  }, [savedColumnWidths]);
-
-  // Apply default date filter on mount
-  useEffect(() => {
-    const today = new Date();
-    const threeMonthsAgo = new Date();
-    threeMonthsAgo.setMonth(today.getMonth() - 3);
-    const defaultDateRange = {
-      from: threeMonthsAgo.toISOString().split('T')[0],
-      to: today.toISOString().split('T')[0]
-    };
-    
-    setDateRange(defaultDateRange);
-    
-    // Apply to filters - padrão é Data de efetivação (isEventDate = false)
-    const filters: Record<string, any> = {
-      ...appliedFilters,
-      effective_date: { from: defaultDateRange.from, to: defaultDateRange.to }
-    };
+  const handleApplyFilters = useCallback((fields: Record<string, unknown>) => {
+    const dateField = isEventDate ? 'event_date' : 'effective_date';
+    const filters = dateRange.from && dateRange.to ? { ...fields, [dateField]: dateRange } : fields;
     setAppliedFilters(filters);
     updateState({ filters, page: 1 });
-  }, []);
-
-  // Atualizar filtro quando o tipo de data mudar (event_date <-> effective_date)
-  useEffect(() => {
-    if (hasDateFilter && dateRange.from && dateRange.to) {
-      const newDateField = isEventDate ? 'event_date' : 'effective_date';
-      const oldDateField = isEventDate ? 'effective_date' : 'event_date';
-      
-      // Remover o filtro antigo e adicionar o novo
-      const { [oldDateField]: removed, ...otherFilters } = appliedFilters;
-      void removed; // evitar warning de unused
-      const newFilters = {
-        ...otherFilters,
-        [newDateField]: { from: dateRange.from, to: dateRange.to }
-      };
-      
-      setAppliedFilters(newFilters);
-      updateState({ filters: newFilters, page: 1 });
-    }
-  }, [isEventDate]);
-
-  const handleApplyFilters = useCallback((f: Record<string, any>) => {
-    const df = isEventDate ? 'event_date' : 'effective_date';
-    setAppliedFilters({ ...dateRange.from && dateRange.to ? { [df]: { from: dateRange.from, to: dateRange.to } } : {}, ...f });
-    updateState({ filters: { ...dateRange.from && dateRange.to ? { [df]: { from: dateRange.from, to: dateRange.to } } : {}, ...f }, page: 1 });
     setFilterVisible(false);
   }, [isEventDate, dateRange, updateState]);
 
-  const handleClearFilters = useCallback(() => {
-    const df = isEventDate ? 'event_date' : 'effective_date';
-    setAppliedFilters(dateRange.from && dateRange.to ? { [df]: { from: dateRange.from, to: dateRange.to } } : {});
-    updateState({ filters: dateRange.from && dateRange.to ? { [df]: { from: dateRange.from, to: dateRange.to } } : {}, page: 1 });
-    setFilterVisible(false);
-  }, [isEventDate, dateRange, updateState]);
-
-  // Close date picker when clicking outside
-  const datePickerRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (datePickerRef.current && !datePickerRef.current.contains(event.target as Node)) {
-        setShowDatePicker(false);
-      }
-    };
-    if (showDatePicker) {
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
-    }
-  }, [showDatePicker]);
+  const handleClearFilters = useCallback(() => handleApplyFilters({}), [handleApplyFilters]);
 
   const isResizingRef = useRef<{field: string, startX: number, startWidth: number} | null>(null);
   const columnWidthsRef = useRef<Record<string, number>>(columnWidths);
@@ -922,10 +838,10 @@ export default function InlineEditableTable({
     const { field, startX, startWidth } = isResizingRef.current;
     const newWidth = Math.max(60, startWidth + (e.pageX - startX));
     console.log(`[InlineEditableTable] Resizing ${field}: ${newWidth}px`);
-    setColumnWidths(prev => ({ ...prev, [field]: newWidth }));
+    setResizedWidths(prev => ({ ...prev, [field]: newWidth }));
   }, []);
 
-  const handleMouseUp = useCallback(() => {
+  const handleMouseUp = useCallback(function finishResize() {
     if (isResizingRef.current) {
       // Usar ref para capturar valor atual de columnWidths
       const currentWidths = { ...columnWidthsRef.current };
@@ -935,8 +851,8 @@ export default function InlineEditableTable({
     }
     isResizingRef.current = null;
     document.removeEventListener('mousemove', handleMouseMove);
-    document.removeEventListener('mouseup', handleMouseUp);
-  }, [onColumnWidthsChange]);
+    document.removeEventListener('mouseup', finishResize);
+  }, [onColumnWidthsChange, handleMouseMove]);
 
   const handleMouseDownResize = useCallback((e: React.MouseEvent, field: string) => {
     e.preventDefault(); e.stopPropagation();
@@ -954,6 +870,7 @@ export default function InlineEditableTable({
   }, [columns, onColumnsChange]);
 
   const handleResetColumns = useCallback(() => {
+    setResizedWidths({});
     onColumnWidthsChange?.({});
   }, [onColumnWidthsChange]);
 
@@ -1759,9 +1676,28 @@ export default function InlineEditableTable({
             );
           })()}
 
-          <div className="relative" ref={datePickerRef}>
-            <button
-              onClick={() => setShowDatePicker(!showDatePicker)}
+          <div className="relative">
+            <CalendarButton
+              dateRange={dateRange}
+              onOpen={() => setDraftEventDate(isEventDate)}
+              header={(
+                <Toggle
+                  checked={draftEventDate}
+                  onChange={setDraftEventDate}
+                  label={draftEventDate ? 'Data do evento' : 'Data de efetivação'}
+                />
+              )}
+              onChange={range => {
+                setIsEventDate(draftEventDate);
+                setDateRange(range);
+                setHasDateFilter(true);
+                const filters = { ...appliedFilters };
+                delete filters.event_date;
+                delete filters.effective_date;
+                filters[draftEventDate ? 'event_date' : 'effective_date'] = range;
+                setAppliedFilters(filters);
+                updateState({ filters, page: 1 });
+              }}
               className="flex items-center gap-1.5 px-2.5 py-1.5 bg-surface border border-ui-border rounded-lg hover:border-brand transition-colors text-xs whitespace-nowrap"
               title={hasDateFilter && dateRange.from && dateRange.to ? `${dateRange.from} até ${dateRange.to}` : 'Selecionar período'}
             >
@@ -1778,36 +1714,7 @@ export default function InlineEditableTable({
                   : 'Período'
                 }
               </span>
-            </button>
-            
-            {showDatePicker && (
-              <div className="absolute top-full left-0 mt-2 bg-surface rounded-xl shadow-2xl border border-ui-border-soft p-3 z-50 w-[320px] max-w-[calc(100vw-1rem)] max-h-[85vh] overflow-y-auto">
-                <div className="flex items-center justify-between mb-4 pb-3 border-b border-ui-border-soft">
-                  <Toggle
-                    checked={isEventDate}
-                    onChange={setIsEventDate}
-                    label={isEventDate ? 'Data do evento' : 'Data de efetivação'}
-                  />
-                  <button onClick={() => setShowDatePicker(false)} className="p-1 hover:bg-surface-subtle rounded transition-colors"><X size={18} className="text-content-muted" /></button>
-                </div>
-                <CalendarPicker
-                  dateRange={dateRange}
-                  onChange={(range) => {
-                    setDateRange(range);
-                    setHasDateFilter(true);
-                    // from === to é válido: período de um único dia (backend trata o intervalo como inclusivo)
-                    if (range.from && range.to) {
-                      const dateFieldName = isEventDate ? 'event_date' : 'effective_date';
-                      const filters: Record<string, any> = { ...appliedFilters };
-                      filters[dateFieldName] = { from: range.from, to: range.to };
-                      setAppliedFilters(filters);
-                      updateState({ filters, page: 1 });
-                      setShowDatePicker(false);
-                    }
-                  }}
-                />
-              </div>
-            )}
+            </CalendarButton>
           </div>
 
           <button

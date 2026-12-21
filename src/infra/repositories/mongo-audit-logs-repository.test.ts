@@ -25,6 +25,12 @@ it('scopes detail lookup even with a known foreign UUID', async () => {
   await runWithTenant('company-a', () => repo.findById('foreign-id'));
   expect(mocks.findOne).toHaveBeenCalledWith({ company_id: 'company-a', id: 'foreign-id' });
 });
+it('aplica as opções por campo mantendo a empresa da sessão', async () => {
+  await runWithTenant('a', () => repo.list({ filters: { action: ['create', 'UPDATE'], table_name: ['Property', 'Lease'] } }));
+  expect(mocks.find).toHaveBeenCalledWith({
+    company_id: 'a', action: { $in: ['CREATE', 'UPDATE'] }, table_name: { $in: ['Property', 'Lease'] },
+  });
+});
 it('escapes regular expressions and ignores injected tenant filters', async () => {
   await runWithTenant('a', () => repo.list({ search: '.*', filters: { company_id: 'b' }, sortOptions: { created_at: 'desc' } }));
   expect(mocks.find).toHaveBeenCalledWith({ company_id: 'a', $or: [

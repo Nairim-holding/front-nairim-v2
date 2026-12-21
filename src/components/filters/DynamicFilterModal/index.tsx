@@ -5,9 +5,10 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { X, Check, Calendar } from "lucide-react";
-import CalendarPicker from "@/components/ui/CalendarPicker";
+import CalendarButton from '@/components/ui/CalendarPicker/CalendarButton';
 import { parseCurrencyFromPTBR } from "@/utils/formatters";
 import { formatCurrencyRealtime } from "@/utils/masks";
+import { useIsMobile } from '@/hooks/useIsMobile';
 import { normalizeSearchText } from "@/utils/normalizeSearchText";
 
 // Definição do tipo corrigido
@@ -79,7 +80,7 @@ const isPhoneField = (fieldName: string): boolean => {
 
 const isCurrencyField = (fieldName: string, type?: string): boolean => {
   if (type === 'currency') return true;
-  if (fieldName.toLowerCase().includes('due_day')) return false;
+  if (type === 'string' || type === 'select' || fieldName.endsWith('_count') || fieldName.toLowerCase().includes('due_day')) return false;
   const currencyFields = [
     'value', 'price', 'amount', 'total', 'tax', 'fee', 'valor', 'preco', 'custo', 'pagamento',
     'cota', 'parcela', 'iptu', 'condo_fee', 'property_tax', 'purchase_value', 'rental_value', 'sale_value', 'market_value'
@@ -93,7 +94,11 @@ const updateDropdownPosition = (field: string, inputRefs: React.MutableRefObject
 
   if (inputEl && dropdownEl) {
     const rect = inputEl.getBoundingClientRect();
-    dropdownEl.style.top = (rect.bottom + 4) + 'px';
+    const below = window.innerHeight - rect.bottom - 12;
+    const above = rect.top - 12;
+    const flip = below < Math.min(240, dropdownEl.scrollHeight) && above > below;
+    dropdownEl.style.maxHeight = Math.min(240, flip ? above : below) + 'px';
+    dropdownEl.style.top = (flip ? rect.top - dropdownEl.offsetHeight - 4 : rect.bottom + 4) + 'px';
     dropdownEl.style.left = rect.left + 'px';
     // Auto-largura: pelo menos a largura do campo, cresce até caber a opção mais
     // longa, sem estourar a viewport à direita (teto absoluto de 480px).
@@ -113,84 +118,6 @@ interface DateRangeFilterProps {
 }
 
 export function DateRangeFilter({ filterValue, onChange, onClear }: DateRangeFilterProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
-
-  // Calcular posição do dropdown
-  const calculatePosition = useCallback(() => {
-    if (!buttonRef.current) return;
-    
-    const rect = buttonRef.current.getBoundingClientRect();
-    const dropdownWidth = 320;
-    const dropdownHeight = 380; // altura aproximada do calendário
-    const margin = 8;
-    
-    // Calcular espaço disponível
-    const spaceBelow = window.innerHeight - rect.bottom - margin;
-    const spaceAbove = rect.top - margin;
-    const viewportWidth = window.innerWidth;
-    
-    // Decidir se mostra acima ou abaixo
-    let top: number;
-    const showAbove = spaceBelow < dropdownHeight && spaceAbove > dropdownHeight;
-    
-    if (showAbove) {
-      top = Math.max(margin, rect.top - dropdownHeight - margin);
-    } else {
-      top = Math.min(rect.bottom + margin, window.innerHeight - dropdownHeight - margin);
-    }
-    
-    // Calcular left alinhado com o botão, mas garantindo que não saia da tela
-    let left = rect.left;
-    
-    // Se ultrapassar a borda direita, alinhar pela direita do botão
-    if (left + dropdownWidth > viewportWidth - margin) {
-      left = Math.max(margin, rect.right - dropdownWidth);
-    }
-    
-    // Se ainda ultrapassar, colocar no máximo possível
-    if (left < margin) {
-      left = margin;
-    }
-    
-    // Garantir que não saia pela direita
-    if (left + dropdownWidth > viewportWidth - margin) {
-      left = viewportWidth - dropdownWidth - margin;
-    }
-    
-    setDropdownPosition({ top, left });
-  }, []);
-
-  // Atualizar posição ao abrir e ao redimensionar
-  useEffect(() => {
-    if (isOpen) {
-      calculatePosition();
-      window.addEventListener('resize', calculatePosition);
-      window.addEventListener('scroll', calculatePosition, true);
-      return () => {
-        window.removeEventListener('resize', calculatePosition);
-        window.removeEventListener('scroll', calculatePosition, true);
-      };
-    }
-  }, [isOpen, calculatePosition]);
-
-  // Fechar ao clicar fora
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleClickOutside = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (buttonRef.current && !buttonRef.current.contains(target)) {
-        const dropdownEl = document.querySelector('[data-date-range-dropdown]');
-        if (!dropdownEl || !dropdownEl.contains(target)) {
-          setIsOpen(false);
-        }
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [isOpen]);
-
   // Helper para converter string de data para Date local (sem timezone issues)
   const parseDateString = (dateStr: string): Date => {
     const [year, month, day] = dateStr.split('-').map(Number);
@@ -204,17 +131,16 @@ export function DateRangeFilter({ filterValue, onChange, onClear }: DateRangeFil
 
   return (
     <div className="relative">
-      <button
-        type="button"
-        ref={buttonRef}
-        onClick={() => setIsOpen(!isOpen)}
+      <CalendarButton
+        dateRange={{ from: filterValue.value || '', to: filterValue.value2 || '' }}
+        onChange={range => onChange(range.from, range.to)}
         className={`w-full flex items-center gap-2 px-3 h-10 bg-surface border border-ui-border rounded-lg hover:border-brand transition-colors text-sm ${hasValue ? 'pr-8' : ''}`}
       >
         <Calendar size={16} className="text-content-muted flex-shrink-0" />
         <span className={`truncate ${hasValue ? 'text-content' : 'text-content-muted'}`}>
           {displayText}
         </span>
-      </button>
+      </CalendarButton>
 
       {hasValue && (
         <button
@@ -226,46 +152,6 @@ export function DateRangeFilter({ filterValue, onChange, onClear }: DateRangeFil
           <X size={14} className="text-content-muted" />
         </button>
       )}
-
-      {isOpen && createPortal(
-        <div
-          data-date-range-dropdown
-          className="bg-surface rounded-xl shadow-2xl border border-ui-border-soft p-3 overflow-y-auto"
-          style={{
-            position: 'fixed',
-            top: `${dropdownPosition.top}px`,
-            left: `${dropdownPosition.left}px`,
-            width: '320px',
-            minWidth: '280px',
-            maxWidth: 'calc(100vw - 32px)',
-            maxHeight: 'min(85vh, 500px)',
-            zIndex: 9999,
-          }}
-          onMouseDown={(e) => e.preventDefault()}
-        >
-          <div className="flex items-center justify-between mb-3 pb-2 border-b border-ui-border-soft">
-            <span className="text-sm font-medium text-content">Selecione o período</span>
-            <button
-              type="button"
-              onClick={() => setIsOpen(false)}
-              className="p-1 hover:bg-surface-subtle rounded transition-colors"
-            >
-              <X size={18} className="text-content-muted" />
-            </button>
-          </div>
-          <CalendarPicker
-            dateRange={{ from: filterValue.value || '', to: filterValue.value2 || '' }}
-            onChange={(range) => {
-              onChange(range.from, range.to);
-              // from === to é válido: período de um único dia
-              if (range.from && range.to) {
-                setIsOpen(false);
-              }
-            }}
-          />
-        </div>,
-        document.body
-      )}
     </div>
   );
 }
@@ -276,6 +162,7 @@ export default function DynamicFilterModal({
   const [localFilters, setLocalFilters] = useState<Record<string, FilterValue>>({});
   const [searchTerms, setSearchTerms] = useState<Record<string, string>>({});
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const inlineOptions = useIsMobile(639);
   const modalRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   // Âncora de posicionamento do dropdown: no multi-seleção aponta para o
@@ -285,7 +172,10 @@ export default function DynamicFilterModal({
   const dropdownRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  const visibleFilters = useMemo(() => filters, [filters]);
+  const visibleFilters = useMemo(() => filters.map(filter => ({
+    ...filter,
+    multiple: filter.multiple ?? Boolean(filter.options || filter.values),
+  })), [filters]);
 
   // Função para pegar o Label a partir de um Value (ID) na inicialização
   const getLabelForValue = useCallback((filter: DynamicFilter, val: any): string => {
@@ -293,6 +183,9 @@ export default function DynamicFilterModal({
       const options = filter.options || filter.values || [];
       const match = options.find((opt: any) => typeof opt === 'object' && opt !== null && String(opt.value) === String(val));
       if (match) return match.label;
+    }
+    if (isCurrencyField(filter.field, filter.type) && Number.isFinite(Number(val))) {
+      return formatCurrencyRealtime((Number(val) * 100).toFixed(0));
     }
     return String(val);
   }, []);
@@ -329,7 +222,10 @@ export default function DynamicFilterModal({
           newSearchTerms[filter.field] = '';
         } else {
           if (initialValue !== undefined && initialValue !== null && initialValue !== '') {
-            if (Array.isArray(initialValue)) {
+            if (filter.multiple && (filter.type === 'select' || filter.type === 'enum') && typeof initialValue !== 'object') {
+              newFilters[filter.field] = { value: '', values: [initialValue] };
+              newSearchTerms[filter.field] = '';
+            } else if (Array.isArray(initialValue)) {
               // Filtro multi-seleção aplicado anteriormente: vem como array puro (sem wrapper {value,values}).
               newFilters[filter.field] = { value: '', values: initialValue, showDropdown: false };
               newSearchTerms[filter.field] = '';
@@ -387,12 +283,14 @@ export default function DynamicFilterModal({
       clickedInsideDropdown = true;
     }
 
-    if (!clickedInsideDropdown && activeDropdown) {
+    // No celular, o blur fecha a lista depois do clique. Recolhê-la no
+    // mousedown deslocaria o controle tocado antes de receber o click.
+    if (!inlineOptions && !clickedInsideDropdown && activeDropdown) {
       setLocalFilters(prev => ({ ...prev, [activeDropdown]: { ...prev[activeDropdown], showDropdown: false } }));
       setActiveDropdown(null);
     }
     if (modalRef.current && !modalRef.current.contains(target) && !clickedInsideDropdown) setVisible(false);
-  }, [activeDropdown, setVisible]);
+  }, [activeDropdown, setVisible, inlineOptions]);
 
   useEffect(() => {
     if (visible) document.addEventListener('mousedown', handleClickOutside);
@@ -414,7 +312,7 @@ export default function DynamicFilterModal({
   }, [activeDropdown]);
 
   useEffect(() => {
-    if (!activeDropdown) return;
+    if (!activeDropdown || inlineOptions) return;
 
     const updateAllDropdownPositions = () => {
       updateDropdownPosition(activeDropdown, inputRefs, dropdownRefs);
@@ -423,23 +321,29 @@ export default function DynamicFilterModal({
     const scrollHandler = () => updateAllDropdownPositions();
     const resizeHandler = () => updateAllDropdownPositions();
 
-    contentRef.current?.addEventListener('scroll', scrollHandler, true);
+    const content = contentRef.current;
+    content?.addEventListener('scroll', scrollHandler, true);
     window.addEventListener('resize', resizeHandler);
-
-    setTimeout(updateAllDropdownPositions, 0);
+    const frame = requestAnimationFrame(updateAllDropdownPositions);
+    const observer = new ResizeObserver(updateAllDropdownPositions);
+    const input = inputRefs.current[activeDropdown];
+    if (input) observer.observe(input);
 
     return () => {
-      contentRef.current?.removeEventListener('scroll', scrollHandler, true);
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      content?.removeEventListener('scroll', scrollHandler, true);
       window.removeEventListener('resize', resizeHandler);
     };
-  }, [activeDropdown]);
+  }, [activeDropdown, inlineOptions]);
 
-  // Ao sair de um campo multi-seleção, descarta o texto digitado: ele só filtra
-  // a lista e, se ficasse no campo, pareceria um filtro aplicado.
+  // Em listas fechadas, o texto digitado serve apenas para localizar opções.
   useEffect(() => {
     if (!activeDropdown || !innerInputRefs.current[activeDropdown]) return;
+    const config = visibleFilters.find(f => f.field === activeDropdown);
+    if (config?.type === 'string' || config?.type === 'number') return;
     return () => setSearchTerms(prev => ({ ...prev, [activeDropdown]: '' }));
-  }, [activeDropdown]);
+  }, [activeDropdown, visibleFilters]);
 
   // Limpa (in-place, no draft) os campos que dependem de `changedField` — evita
   // filtros inconsistentes quando o campo "pai" (ex: Categoria) muda ou é limpo.
@@ -495,14 +399,12 @@ export default function DynamicFilterModal({
       const newValues = exists
         ? existingValues.filter(v => String(v) !== String(value))
         : [...existingValues, value];
-      const next = { ...prev, [field]: { ...current, values: newValues, showDropdown: true } };
+      const next = { ...prev, [field]: { ...current, value: '', values: newValues, showDropdown: true } };
       clearDependentFields(field, next);
       return next;
     });
     clearDependentSearchTerms(field);
-    // Mantém o termo (e a lista filtrada) para marcar vários resultados da mesma
-    // busca; o texto fica selecionado para que digitar de novo o substitua.
-    innerInputRefs.current[field]?.select();
+    setSearchTerms(prev => ({ ...prev, [field]: '' }));
   }, [clearDependentFields, clearDependentSearchTerms]);
 
   const handleRemoveChipValue = useCallback((field: string, value: any) => {
@@ -639,7 +541,11 @@ export default function DynamicFilterModal({
       return objectSource;
     }
 
-    if (searchTerm) return source.filter((item: any) => normalizeSearchText(item).includes(searchTerm));
+    if (searchTerm) return source.filter((item: unknown) => {
+      if (isPhoneField(field)) return removePhoneMask(String(item)).includes(removePhoneMask(searchTerm));
+      if (isCurrencyField(field, filter.type)) return Number(item) === parseCurrencyFromPTBR(searchTerms[field]);
+      return normalizeSearchText(String(item)).includes(searchTerm);
+    });
     return source;
   };
 
@@ -659,22 +565,14 @@ export default function DynamicFilterModal({
 
       setSearchTerms(prev => ({ ...prev, [filter.field]: newSearchTerm }));
 
-      const hasOpts = Boolean(filter.autocomplete || filter.options || filter.values);
-      const multiple = Boolean(filter.multiple) && hasOpts;
-
-      if (multiple) {
-        setLocalFilters(prev => ({
-          ...prev,
-          [filter.field]: { ...(prev[filter.field] || {}), showDropdown: true }
-        }));
-      } else {
-        setLocalFilters(prev => ({
-          ...prev,
-          [filter.field]: { ...(prev[filter.field] || {}), value: cleanedValue, showDropdown: Boolean(newSearchTerm.length > 0 && hasOpts) }
-        }));
-      }
-
-      if (newSearchTerm.length > 0 && hasOpts) handleInputFocus(filter.field);
+      // Sem opções marcadas, texto e número ainda aceitam um valor digitado.
+      const freeInput = filter.type === 'string' || filter.type === 'number';
+      setLocalFilters(prev => {
+        const current = prev[filter.field];
+        const value = freeInput && !current?.values?.length && newSearchTerm ? cleanedValue : '';
+        return { ...prev, [filter.field]: { ...current, value, showDropdown: true } };
+      });
+      handleInputFocus(filter.field);
     };
   };
 
@@ -691,80 +589,47 @@ export default function DynamicFilterModal({
     const isMultiple = Boolean(filter.multiple) && Boolean(hasOptions);
     const selectedValues: any[] = filterValue.values || [];
     const fieldHasValue = isMultiple
-      ? selectedValues.length > 0
+      ? selectedValues.length > 0 || (filterValue.value !== '' && filterValue.value != null)
       : (filterValue.value !== undefined && filterValue.value !== null && filterValue.value !== '');
-    const showChevron = Boolean(hasOptions) && !isPhone;
+    const showChevron = Boolean(hasOptions);
 
-    // Dropdown de opções (portal fixo ancorado no campo), compartilhado pelos
-    // modos multi e single. Opções já marcadas ganham destaque + check.
-    const dropdownElement = (isDropdownOpen && hasOptions) ? createPortal(
+    // Em uma coluna, a lista ocupa espaço no formulário sem cobrir o campo seguinte.
+    const optionsList = (isDropdownOpen && hasOptions) ? (
       <div
         ref={(el) => {
-          if (el) dropdownRefs.current[filter.field] = el;
+          dropdownRefs.current[filter.field] = el;
         }}
         className="bg-surface border border-ui-border rounded-lg shadow-lg max-h-60 overflow-y-auto"
-        style={{
-          position: 'fixed',
-          zIndex: 9999,
-        }}
+        style={inlineOptions ? undefined : { position: 'fixed', zIndex: 9999 }}
         onMouseDown={(e) => e.preventDefault()}
       >
         {hasSuggestions ? (
           suggestions.map((suggestion, index) => {
-            if (filter.type === 'select' && suggestion && typeof suggestion === 'object') {
-              const { label, value } = suggestion as { value: any; label: string };
-              const isSelected = isMultiple && selectedValues.some((v) => String(v) === String(value));
-              return (
-                <div
-                  key={index}
-                  className={`px-3 py-2 hover:bg-surface-subtle cursor-pointer text-sm flex items-center justify-between gap-2 ${isSelected ? 'bg-brand/5' : ''}`}
-                  onMouseDown={(e) => {
-                    e.preventDefault(); e.stopPropagation();
-                    if (isMultiple) handleMultiOptionToggle(filter.field, value);
-                    else handleOptionClick(filter.field, value, label);
-                  }}
-                  onClick={(e) => {
-                    e.preventDefault(); e.stopPropagation();
-                    if (!isMultiple) handleOptionClick(filter.field, value, label);
-                  }}
-                >
-                  <span className="whitespace-normal break-words">{label}</span>
-                  {isSelected && <Check size={14} className="text-brand flex-shrink-0" />}
-                </div>
-              );
-            }
-
-            let formattedLabel = String(suggestion);
-            if (isCurrency && !isNaN(Number(suggestion))) {
-              formattedLabel = formatCurrencyRealtime((Number(suggestion) * 100).toFixed(0));
-            }
-            const isSelected = isMultiple && selectedValues.some((v) => String(v) === String(suggestion));
-
+            const option = filter.type === 'select' && suggestion && typeof suggestion === 'object';
+            const value = option ? suggestion.value : suggestion;
+            const label = option ? suggestion.label : getLabelForValue(filter, value);
+            const selected = isMultiple && selectedValues.some(v => String(v) === String(value));
             return (
               <div
                 key={index}
-                className={`px-3 py-2 hover:bg-surface-subtle cursor-pointer text-sm flex items-center justify-between gap-2 ${isSelected ? 'bg-brand/5' : ''}`}
-                onMouseDown={(e) => {
-                  e.preventDefault(); e.stopPropagation();
-                  if (isMultiple) handleMultiOptionToggle(filter.field, suggestion);
-                  else handleOptionClick(filter.field, suggestion, formattedLabel);
-                }}
-                onClick={(e) => {
-                  e.preventDefault(); e.stopPropagation();
-                  if (!isMultiple) handleOptionClick(filter.field, suggestion, formattedLabel);
+                className={`px-3 py-2 hover:bg-surface-subtle cursor-pointer text-sm flex items-center justify-between gap-2 ${selected ? 'bg-brand/5' : ''}`}
+                onClick={e => {
+                  e.stopPropagation();
+                  if (isMultiple) handleMultiOptionToggle(filter.field, value);
+                  else handleOptionClick(filter.field, value, label);
                 }}
               >
-                <span className="whitespace-normal break-words">{formattedLabel}</span>
-                {isSelected && <Check size={14} className="text-brand flex-shrink-0" />}
+                <span className="whitespace-normal break-words">{label}</span>
+                {selected && <Check size={14} className="text-brand flex-shrink-0" />}
               </div>
             );
           })
         ) : (
           <div className="px-3 py-2 text-sm text-content-muted">Nenhuma opção disponível</div>
         )}
-      </div>,
-      document.body
+      </div>
     ) : null;
+    const dropdownElement = optionsList && !inlineOptions ? createPortal(optionsList, document.body) : optionsList;
 
     return (
       <div className="relative flex flex-col gap-1" key={filter.field}>
@@ -832,6 +697,7 @@ export default function DynamicFilterModal({
               <input
                 ref={(el) => { if (el) innerInputRefs.current[filter.field] = el; }}
                 type={filter.inputType || 'text'}
+                aria-label={filter.label}
                 className="flex-1 min-w-[80px] bg-transparent text-sm focus:outline-none h-7"
                 value={searchTerm}
                 onChange={buildSearchChangeHandler(filter)}

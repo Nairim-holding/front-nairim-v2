@@ -2,6 +2,11 @@
 
 Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 
+### 2026-12-21 — Status no filtro (correções 59)
+- **Arquivos** — `src/shared/validators/company.ts` e `src/components/filters/DynamicFilterModal`.
+- **Razão** — aceitar as duas opções de status.
+- **Impacto** — marcar Ativo e Inativo inclui as empresas inativas. A listagem continua exclusiva do superadministrador.
+
 ### 2026-10-09 — Tema
 - Botão Desfazer por cor, nos dois modos; alteração só vale ao salvar a empresa.
 

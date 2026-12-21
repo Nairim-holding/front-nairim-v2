@@ -1,3 +1,4 @@
+import { numericCondition, textCondition } from '@/infra/repositories/table-conditions';
 import { occupancyDate, syncPropertyOccupancy } from './property-occupancy';
 import { Prisma } from '@/generated/prisma/client';
 import prisma from '@/infra/database/prisma';
@@ -182,28 +183,27 @@ function buildFilterConditions(filters: Record<string, unknown>): Record<string,
 
     if (key === 'status' || key === 'payment_condition') {
       conditions[key] = { in: values.map(String) };
-    } else if (['contract_number', 'rent_due_day', 'tax_due_day', 'condo_due_day'].includes(key)) {
-      conditions[key] = { contains: String(value), mode: 'insensitive' };
-    } else if (['rent_amount', 'condo_fee', 'property_tax', 'property_tax_cash', 'property_tax_first_installment', 'property_tax_second_installment', 'extra_charges', 'discount_amount', 'commission_amount'].includes(key)) {
-      const n = parseFloat(String(value));
-      if (!isNaN(n)) conditions[key] = n;
+    } else if (key === 'contract_number') {
+      conditions[key] = textCondition(value);
+    } else if (['rent_due_day', 'tax_due_day', 'condo_due_day', 'rent_amount', 'condo_fee', 'property_tax', 'property_tax_cash', 'property_tax_first_installment', 'property_tax_second_installment', 'extra_charges', 'discount_amount', 'commission_amount'].includes(key)) {
+      conditions[key] = numericCondition(value);
     } else if (key === 'start_date' || key === 'end_date') {
       conditions[key] = buildDateOnlyCondition(value);
     } else if (key === 'canceled_at' || key === 'created_at') {
       conditions[key] = buildDateTimeCondition(value);
     } else if (key === 'property_title') {
       if (!conditions.property) conditions.property = {};
-      conditions.property.title = { contains: String(value), mode: 'insensitive' };
+      conditions.property.title = textCondition(value);
     } else if (key === 'owner_name') {
       if (!conditions.owner) conditions.owner = {};
-      conditions.owner.name = { contains: String(value), mode: 'insensitive' };
+      conditions.owner.name = textCondition(value);
     } else if (key === 'tenant_name') {
       if (!conditions.tenant) conditions.tenant = {};
-      conditions.tenant.name = { contains: String(value), mode: 'insensitive' };
+      conditions.tenant.name = textCondition(value);
     } else if (key === 'type_description') {
       if (!conditions.property) conditions.property = { type: {} };
       else if (!conditions.property.type) conditions.property.type = {};
-      conditions.property.type.description = { contains: String(value), mode: 'insensitive' };
+      conditions.property.type.description = textCondition(value);
     }
   });
   return conditions;

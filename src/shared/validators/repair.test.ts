@@ -4,6 +4,12 @@ const valid = { property_id: '00000000-0000-4000-8000-000000000001', event_date:
   problem_type: 'STRUCTURAL', description: 'Trincas na parede', supplier_id: '00000000-0000-4000-8000-000000000002', service_amount: '1200.50', materials_amount: 500,
   payment_method: 'Pix', payment_conditions: 'À vista', status: 'PLANNED', start_date: '', completion_date: '' };
 describe('Cadastro de reparos', () => {
+  it('aceita vários imóveis e situações na lista e valida cada valor', () => {
+    const options = { property_id: [valid.property_id, '00000000-0000-4000-8000-000000000003'], status: ['PLANNED', 'IN_PROGRESS'] };
+    expect(repairListSchema.parse(options)).toMatchObject(options);
+    expect(repairListSchema.safeParse({ ...options, status: ['PLANNED', 'OTHER'] }).success).toBe(false);
+    expect(repairListSchema.safeParse({ ...options, property_id: [valid.property_id, 'inválido'] }).success).toBe(false);
+  });
   it('aceita o cadastro e converte os custos em números e as datas vazias em null', () => {
     expect(repairSchema.parse(valid)).toMatchObject({ service_amount: 1200.5, materials_amount: 500, start_date: null, completion_date: null });
   });

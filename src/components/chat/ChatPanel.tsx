@@ -35,7 +35,7 @@ import { ICON_BUTTON } from './styles';
 
 const PANEL_ID = 'ai-chat-panel';
 const MOBILE = '(max-width: 639px)';
-const FOCUSABLE = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), [tabindex="0"]';
+const FOCUSABLE = 'a[href], summary, button:not([disabled]), textarea:not([disabled]), input:not([disabled]), [tabindex="0"]';
 
 function useIsMobile(): boolean {
   return useSyncExternalStore(
@@ -153,7 +153,8 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose():
       return;
     }
     if (!mobile || event.key !== 'Tab') return;
-    const items = [...(panel.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])];
+    const items = [...(panel.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])]
+      .filter(item => item.tagName === 'SUMMARY' || !item.closest('details:not([open])'));
     if (!items.length) return;
     const first = items[0];
     const last = items[items.length - 1];

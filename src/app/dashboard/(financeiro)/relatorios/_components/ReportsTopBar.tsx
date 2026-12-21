@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Calendar, Filter, Printer, FileSpreadsheet, FileText, X } from 'lucide-react';
-import CalendarPicker from '@/components/ui/CalendarPicker';
+import CalendarButton from '@/components/ui/CalendarPicker/CalendarButton';
 import FiltersPanel from './FiltersPanel';
 import { buildDateShortcuts, formatDateDisplay, getClearedDateRange } from '../_lib/dateShortcuts';
 import { countActiveFilters } from '../_lib/buildReportQuery';
@@ -41,22 +41,10 @@ export default function ReportsTopBar({
   onExportPDF,
   canExport,
 }: ReportsTopBarProps) {
-  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
-  const calendarRef = useRef<HTMLDivElement>(null);
 
   const shortcuts = useMemo(() => buildDateShortcuts(), []);
   const activeFilterCount = useMemo(() => countActiveFilters(filters), [filters]);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (calendarRef.current && !calendarRef.current.contains(event.target as Node)) setIsCalendarOpen(false);
-    };
-    if (isCalendarOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
-    }
-  }, [isCalendarOpen]);
 
   // FiltersPanel agora é um modal centralizado com overlay próprio (mesma casca
   // do DynamicFilterModal) — o overlay já fecha ao clicar fora, sem precisar de
@@ -102,28 +90,17 @@ export default function ReportsTopBar({
           </button>
         </div>
 
-        <div className="relative" ref={calendarRef}>
-          <button
-            type="button"
-            onClick={() => setIsCalendarOpen((o) => !o)}
+        <div className="relative">
+          <CalendarButton
+            dateRange={dateRange}
+            onChange={onDateRangeChange}
             className="flex items-center gap-2 border border-ui-border rounded-lg px-3 py-1.5 text-xs text-content bg-surface hover:bg-surface-subtle focus:outline-none focus:border-brand transition-colors"
           >
             <Calendar size={14} className="text-content-secondary" />
             <span className={`font-medium whitespace-nowrap ${isCleared ? 'text-content-muted' : ''}`}>
               {isCleared ? 'Período' : `${formatDateDisplay(dateRange.from)} — ${formatDateDisplay(dateRange.to)}`}
             </span>
-          </button>
-          {isCalendarOpen && (
-            <div className="absolute top-full left-0 mt-2 bg-surface border border-ui-border-soft rounded-lg shadow-lg z-[200] p-4">
-              <CalendarPicker
-                dateRange={dateRange}
-                onChange={(range) => {
-                  onDateRangeChange(range);
-                  setIsCalendarOpen(false);
-                }}
-              />
-            </div>
-          )}
+          </CalendarButton>
         </div>
 
         <div className="relative ml-auto">

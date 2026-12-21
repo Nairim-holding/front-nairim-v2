@@ -2,6 +2,11 @@
 
 Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 
+### 2026-12-21 — Períodos predefinidos e personalizados (correções 59)
+- **Arquivos** — `src/components/table/InlineEditableTable` e `src/components/ui/CalendarPicker`.
+- **Razão** — agilizar a escolha de datas.
+- **Impacto** — Aplicar confirma o intervalo e a data de referência juntos. Cancelar descarta ambos e os outros filtros permanecem intactos. A primeira consulta já usa os três meses anteriores até hoje no horário local. A grade combina as dimensões padrão com as preferências de colunas e os ajustes manuais.
+
 ### 2026-12-21 — Botão "Extrato bancário" passa a se chamar "Open Finance"
 
 **Arquivos** `src/app/dashboard/(financeiro)/lancamentos/page.tsx`.

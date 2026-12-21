@@ -2,6 +2,11 @@
 
 Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 
+### 2026-12-21 — Filtros de imóvel e situação (correções 59)
+- **Arquivos** — `src/app/dashboard/reparos/content.tsx`, `src/shared/validators/repair.ts` e `src/infra/repositories/prisma-repairs-repository.ts`.
+- **Razão** — acompanhar vários imóveis ou situações de uma vez.
+- **Impacto** — listas e valores individuais são aceitos. O calendário preenche as duas datas do evento. Os campos separados ainda permitem filtrar só pelo início ou fim.
+
 ### 2026-10-06 — Itens e profissionais
 - Migration `20261006000000_repair_items_and_professionals` (múltiplos problemas, profissionais e itens); mantém campos antigos e preenche vínculos dos reparos existentes.
 

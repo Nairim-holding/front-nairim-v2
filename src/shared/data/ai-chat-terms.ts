@@ -2,11 +2,18 @@
  * Termos que o administrador aceita para ligar o assistente na empresa.
  *
  * ⚠️ MINUTA: precisa de revisão jurídica/do encarregado antes de produção.
- * Ao mudar o texto, mude a versão: cada empresa terá de aceitar de novo.
+ * A versão identifica o texto aceito na ativação. Atualizações preservam o aceite original.
  *
  * Camada: shared (texto estático).
  */
 export const AI_TERMS_VERSION = '2026-12-18';
+
+/** A versão atual é exigida apenas para um novo aceite. Desativação sempre prevalece. */
+export function isAiEnabled<T extends { enabled: boolean; terms_version: string | null }>(
+  settings: T | null,
+): settings is T & { enabled: true; terms_version: string } {
+  return !!settings?.enabled && !!settings.terms_version?.trim();
+}
 
 export const AI_TERMS: { title: string; text: string }[] = [
   {

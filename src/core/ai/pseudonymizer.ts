@@ -223,6 +223,7 @@ const GENERIC_WORDS = new Set([
   'comercial', 'sala', 'salas', 'terreno', 'loja', 'galpao', 'administradora', 'servicos', 'comercio', 'construcoes',
   'holding', 'grupo', 'participacoes', 'empreendimentos', 'condominio', 'sobrado', 'cobertura', 'chacara', 'fazenda',
   'sitio', 'predio', 'conjunto', 'bloco', 'torre', 'centro', 'santa', 'santo', 'sao', 'dona', 'junior', 'filho', 'neto',
+  'locacao', 'locacoes', 'aluguel', 'alugueis', 'arrendamento', 'arrendamentos', 'alugueres',
   'sociedade', 'associacao', 'investimentos', 'negocios', 'incorporadora', 'corretora', 'gestao', 'patrimonial',
 ]);
 
@@ -267,6 +268,7 @@ export function pseudonymizeNames(text: string, entries: NameEntry[], refs: RefR
     const words = wordsOf(fold(entry.label).folded).map((item) => item.word);
     if (!words.length) continue;
     const key = words.join(' ');
+    if (words.length === 1 && GENERIC_WORDS.has(key)) continue;
     if (!phrases.has(key)) phrases.set(key, entry);
     longest = Math.max(longest, words.length);
     for (const word of new Set(words)) {

@@ -2,6 +2,11 @@
 
 Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 
+### 2026-12-21 — Filtros de contratos (correções 59)
+- **Arquivos** — `src/infra/repositories/prisma-leases-repository.ts` e `src/components/filters/DynamicFilterModal`.
+- **Razão** — combinar contratos, imóveis, pessoas e valores.
+- **Impacto** — opções do mesmo campo usam OU. Dias de vencimento e valores são comparados como números.
+
 ### 2026-12-04 — Colunas e totais da grade
 
 **Arquivos**  Página de Locações, `DataTable`, `TableHeader` e `PrismaLeasesRepository`.

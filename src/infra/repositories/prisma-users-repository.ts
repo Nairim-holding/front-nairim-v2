@@ -1,3 +1,4 @@
+import { textCondition } from '@/infra/repositories/table-conditions';
 import prisma from '@/infra/database/prisma';
 import { getCurrentCompanyId } from '@/infra/database/tenant-context';
 import type { UsersRepository } from '@/core/repositories/users-repository';
@@ -148,9 +149,9 @@ function buildFilterConditions(filters: Record<string, unknown>): Record<string,
     if (value === undefined || value === null || value === '') return;
 
     if (['name', 'email'].includes(key)) {
-      conditions[key] = { contains: String(value), mode: 'insensitive' };
+      conditions[key] = textCondition(value);
     } else if (['gender', 'role'].includes(key)) {
-      conditions[key] = { equals: String(value).toUpperCase() };
+      conditions[key] = { in: (Array.isArray(value) ? value : [value]).map(v => String(v).toUpperCase()) };
     } else if (key === 'birth_date') {
       conditions[key] = buildDateOnlyCondition(value);
     } else if (key === 'created_at' || key === 'updated_at') {
@@ -270,9 +271,9 @@ export class PrismaUsersRepository implements UsersRepository {
     Object.entries(filters ?? {}).forEach(([key, value]) => {
       if (!value || value === '') return;
       if (key === 'name' || key === 'email') {
-        where[key] = { contains: String(value), mode: 'insensitive' };
+        where[key] = textCondition(value);
       } else if (key === 'gender' || key === 'role') {
-        where[key] = value;
+        where[key] = Array.isArray(value) ? { in: value.map(String) } : String(value);
       } else if (['birth_date', 'created_at', 'updated_at'].includes(key)) {
         const condition = key === 'birth_date' ? buildDateOnlyCondition(value) : buildDateTimeCondition(value);
         if (Object.keys(condition).length > 0) where[key] = condition;

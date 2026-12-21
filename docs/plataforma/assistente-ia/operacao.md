@@ -1,7 +1,7 @@
 # Operação e ativação
 
 ## Antes de ligar em um ambiente
-1. **Jurídico/encarregado:** o texto em `src/shared/data/ai-chat-terms.ts` é uma minuta. O provedor trata os dados na China: revise a base legal, o contrato com os clientes e a necessidade de relatório de impacto. A minuta (versão 2026-12-12) já cita o ditado por voz e a troca de nomes cadastrados por código; qualquer mudança futura no texto exige mudar a versão, o que pede novo aceite de cada empresa.
+1. **Jurídico/encarregado:** o texto em `src/shared/data/ai-chat-terms.ts` é uma minuta. O provedor trata os dados na China: revise a base legal, o contrato com os clientes e a necessidade de relatório de impacto. A versão identifica o texto da ativação. Atualizações preservam o aceite registrado por empresa e não reativam o assistente desabilitado. Um novo aceite exige a versão atual.
 2. Confirme que a porta do PostgreSQL não está exposta na internet e que a senha do banco é forte. Um usuário novo de banco aumenta o que há para proteger. (Em 12/12/2026 as portas estavam abertas, com a senha padrão e sob tentativas de força bruta: hoje o compose publica só em `127.0.0.1` e as senhas foram trocadas. Reteste de fora com `Test-NetConnection <ip-da-vps> -Port 5432`; deve falhar.)
 
 ## Antes do push em `main`

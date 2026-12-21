@@ -2,6 +2,7 @@
 
 - **Botão** (`ChatLauncher`): canto inferior direito, montado no `DashboardShell`. Com ele visível, o conteúdo ganha folga no rodapé; com o Resumo de Lançamentos aberto, o botão se desloca (`globals.css`, bloco "Assistente de IA").
 - **Painel** (`ChatPanel`): balão não modal no computador; abaixo de 640 px, tela cheia com foco preso e campo fixo embaixo. Esc fecha e devolve o foco ao botão. A conversa sobrevive a fechar o painel, não a recarregar a página.
+- **Ver termos de uso** abre o texto vigente abaixo do campo de mensagem sem apagar o rascunho nem pedir novo aceite.
 - **Sem opt-in:** o administrador vê os termos (`TermsGate`); os demais não veem o botão.
 - **Cabeçalho:** conversas anteriores, nova conversa, apagar minhas conversas, desativar (admin), fechar.
 - **Histórico** (`HistoryList`): o ícone de relógio troca a conversa pela lista das últimas 30 conversas do usuário (título e data). Clicar reabre a conversa, com tabelas e fontes, e a próxima pergunta continua nela; a lixeira de cada linha apaga só aquela, com confirmação. Só aparece o que o próprio usuário perguntou: nada do que foi trocado com o modelo.

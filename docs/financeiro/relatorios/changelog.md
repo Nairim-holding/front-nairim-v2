@@ -1,5 +1,10 @@
 # Relatórios financeiros — Histórico
 
+### 2026-12-21 — Seleção de período (correções 59)
+- **Arquivos** — `src/app/dashboard/(financeiro)/relatorios/_components/ReportsTopBar.tsx` e `src/components/ui/CalendarPicker`.
+- **Razão** — facilitar a escolha de períodos comuns e personalizados.
+- **Impacto** — o calendário oferece oito atalhos e duas datas digitáveis. O período só muda ao aplicar.
+
 ### 2026-11-03 — Percentuais de receita no Demonstrativo
 - **Arquivos:** `src/app/dashboard/(financeiro)/relatorios/_components/DemonstrativoView.tsx`.
 - **Razão:** atender ao item 1 do documento 54.

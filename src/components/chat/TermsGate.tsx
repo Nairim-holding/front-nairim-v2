@@ -6,6 +6,15 @@ import { Loader2 } from 'lucide-react';
 import { AI_TERMS } from '@/shared/data/ai-chat-terms';
 import { FOCUS_RING, PRIMARY_BUTTON } from './styles';
 
+export function TermsContent() {
+  return AI_TERMS.map((term) => (
+    <section key={term.title}>
+      <h3 className="text-sm font-semibold text-content">{term.title}</h3>
+      <p className="mt-0.5 text-sm text-content-secondary">{term.text}</p>
+    </section>
+  ));
+}
+
 export default function TermsGate({ isAdmin, busy, onAccept }: { isAdmin: boolean; busy: boolean; onAccept(): void }) {
   const [accepted, setAccepted] = useState(false);
 
@@ -24,12 +33,7 @@ export default function TermsGate({ isAdmin, busy, onAccept }: { isAdmin: boolea
         <p className="text-sm text-content-secondary">
           Para usar o assistente nesta empresa, leia e aceite os termos abaixo.
         </p>
-        {AI_TERMS.map((term) => (
-          <section key={term.title}>
-            <h3 className="text-sm font-semibold text-content">{term.title}</h3>
-            <p className="mt-0.5 text-sm text-content-secondary">{term.text}</p>
-          </section>
-        ))}
+        <TermsContent />
       </div>
       <div className="shrink-0 space-y-3 border-t border-ui-border-soft bg-surface-subtle p-4">
         <label className="flex items-start gap-2 text-sm text-content">

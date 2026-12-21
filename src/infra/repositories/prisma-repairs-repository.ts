@@ -25,7 +25,10 @@ async function getRow(id: string) {
 }
 export class PrismaRepairsRepository {
   async list(query: z.infer<typeof repairListSchema>) {
-    const where = { deleted_at: null, property_id: query.property_id, status: query.status,
+    const where = {
+      deleted_at: null,
+      property_id: Array.isArray(query.property_id) ? { in: query.property_id } : query.property_id,
+      status: Array.isArray(query.status) ? { in: query.status } : query.status,
       ...(query.from || query.to ? { event_date: { gte: query.from ? new Date(query.from) : undefined, lte: query.to ? new Date(query.to) : undefined } } : {}),
       ...(query.search ? { OR: [ { description: { contains: query.search, mode: 'insensitive' as const } },
         { professional: { contains: query.search, mode: 'insensitive' as const } },

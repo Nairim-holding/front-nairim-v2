@@ -100,6 +100,19 @@ describe('nomes cadastrados digitados na pergunta', () => {
     expect(run('Fale do Jacarandá').out).toBe('Fale do [IMV-1]');
   });
 
+  it('preserva a pergunta sobre locações sem perder a proteção do nome completo', () => {
+    const entries: NameEntry[] = [
+      { entityType: 'tenant', entityId: '1', label: 'Exemplo Serviços e Locações Ltda' },
+      { entityType: 'property', entityId: '2', label: 'Aluguéis' },
+    ];
+    const refs = new RefRegistry();
+    const question = 'Me mostre o quanto já recebi de locações deste mês';
+    expect(pseudonymizeNames(question, entries, refs)).toBe(question);
+    expect(pseudonymizeNames('aluguéis e locacoes', entries, refs)).toBe('aluguéis e locacoes');
+    expect(refs.newRefs).toHaveLength(0);
+    expect(pseudonymizeNames('Exemplo Serviços e Locações Ltda', entries, refs)).toBe('[INQ-1]');
+  });
+
   it('não troca palavra que serve a mais de um cadastro nem palavra genérica', () => {
     expect(run('Quanto a Souza deve? E a casa, quanto rende?').out).toBe('Quanto a Souza deve? E a casa, quanto rende?');
   });

@@ -2,6 +2,11 @@
 
 Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 
+### 2026-12-21 — Seleção múltipla nos logs (correções 59)
+- **Arquivos** — `src/infra/repositories/mongo-audit-logs-repository.ts` e `src/components/filters/DynamicFilterModal`.
+- **Razão** — consultar vários autores, ações e tabelas.
+- **Impacto** — cada lista usa `$in` e preserva o escopo da empresa da sessão.
+
 ### 2026-12-18 — Modelos de IA
 
 **Arquivos** `src/shared/utils/audit-models.ts` e migration `20261218010000_ai_model_profiles`.

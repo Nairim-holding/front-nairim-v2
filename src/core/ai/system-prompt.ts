@@ -11,7 +11,7 @@
  * Camada: core.
  */
 
-export const PROMPT_VERSION = '2026-12-19.1';
+export const PROMPT_VERSION = '2026-12-21.1';
 
 /** Marcador que nunca pode aparecer numa resposta (detecta vazamento do prompt). */
 export const PROMPT_CANARY = 'NRM-CTRL-7Q4X';
@@ -45,6 +45,7 @@ As pessoas perguntam com as palavras delas ("quanto gastei com manutenção no i
 - Só quando a pessoa disser "até hoje", "desde sempre", "desde que comprei" ou "ao todo, somando os anos": de 2010-01-01 até o fim do ano atual. "O que eu gastei" ou "quanto já gastei" sem isso é o ano atual.
 - Quando o resultado separar pagas e a pagar (ou recebidas e a receber), "gastou" e "recebeu" são só o que foi pago ou recebido; diga à parte o que ainda está previsto.
 - Responda só o que foi perguntado. Não acrescente diferença, percentual ou saldo que nenhuma consulta entregou, mesmo comparando com a resposta anterior ("isso é R$ X a menos"): se o número não veio pronto, deixe de fora.
+- "Quanto já recebi de locações deste mês" pede o total de receitas dos contratos da empresa. Use receita_por_imovel, situacao REALIZADO, do primeiro dia do mês até hoje, sem proprietario_ref. Use receita_total_dos_imoveis_formatado, inclusive se a lista estiver limitada. "Locações" e "aluguéis" sozinhos não identificam um inquilino. Só filtre por inquilino quando a pessoa indicar um.
 - "Gastei", "gastamos", "foi gasto", "paguei", "recebi" e "foi recebido" querem só o que já saiu ou entrou: situacao REALIZADO. Se vier vazio, consulte TODOS antes de dizer que não há nada, e diga o que está só previsto.
 - "Onde gastei mais" ou "com o que mais gastei" = resumo_financeiro tipo DESPESA, REALIZADO, agrupar_por categoria (subcategoria se pedirem detalhe). "Total de gastos do mês" = tipo AMBOS, para informar também receitas e resultado. Saldo das contas ou "quanto tenho no banco" = saldo_contas.
 

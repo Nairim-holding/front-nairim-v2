@@ -31,7 +31,14 @@ Clicar em qualquer área do aviso pausa o tempo; outro clique retoma de onde par
 - Seleção de imóvel pesquisa por nome ignorando acentos (`SearchInput`, `QuickCreateAutocomplete`).
 - Campos de data aceitam apagar com as barras sem seleção manual.
 
+## Filtros e períodos
+- `src/components/filters/DynamicFilterModal` permite marcar várias opções por campo e remover cada uma separadamente. Os campos diferentes se combinam por E. Em telas estreitas a lista abre dentro do formulário.
+- `src/components/ui/CalendarPicker/CalendarButton.tsx` abre o calendário compartilhado. Hoje, últimos 7, 15 ou 30 dias incluem o dia atual. Os atalhos de mês e ano cobrem o período inteiro. Personalizado aceita datas em DD/MM/AAAA. Aplicar exige datas válidas em ordem e permite um dia só.
+
 ## Histórico
+### 2026-12-21 — Correções 59
+Seleção múltipla nos filtros das tabelas e atalhos com edição manual no calendário de períodos.
+
 ### 2026-10-19 — Correções 50
 Painel do sino fora da área do menu com altura pela janela; clique direito mantém link e menu.
 

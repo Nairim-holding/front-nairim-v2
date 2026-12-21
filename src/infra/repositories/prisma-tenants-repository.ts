@@ -1,3 +1,4 @@
+import { textCondition } from '@/infra/repositories/table-conditions';
 import prisma from '@/infra/database/prisma';
 import { getCurrentCompanyId } from '@/infra/database/tenant-context';
 import type { TenantsRepository } from '@/core/repositories/tenants-repository';
@@ -43,16 +44,16 @@ function buildFilterConditions(filters: Record<string, unknown>): Record<string,
   Object.entries(filters).forEach(([key, value]) => {
     if (value === undefined || value === null || value === '') return;
     if (DIRECT_FIELDS.includes(key)) {
-      conditions[key] = { contains: String(value), mode: 'insensitive' };
+      conditions[key] = textCondition(value);
     } else if (ADDRESS_FIELDS.includes(key)) {
       if (!conditions.addresses) conditions.addresses = { some: { address: {} } };
-      conditions.addresses.some.address[key] = { contains: String(value), mode: 'insensitive' };
+      conditions.addresses.some.address[key] = textCondition(value);
     } else if (key === 'contact_name') {
       if (!conditions.contacts) conditions.contacts = { some: {} };
-      conditions.contacts.some.contact = { contains: String(value), mode: 'insensitive' };
+      conditions.contacts.some.contact = textCondition(value);
     } else if (['phone', 'cellphone', 'email'].includes(key)) {
       if (!conditions.contacts) conditions.contacts = { some: {} };
-      conditions.contacts.some[key] = { contains: String(value), mode: 'insensitive' };
+      conditions.contacts.some[key] = textCondition(value);
     } else if (key === 'created_at') {
       conditions.created_at = buildDateTimeCondition(value);
     }

@@ -1,3 +1,4 @@
+import { textCondition } from '@/infra/repositories/table-conditions';
 import prisma from '@/infra/database/prisma';
 import type { PropertyTypesRepository } from '@/core/repositories/property-types-repository';
 import type {
@@ -32,7 +33,7 @@ function buildWhere(filters: Record<string, unknown>, includeInactive: boolean):
   const conditions: Record<string, unknown> = {};
   Object.entries(filters).forEach(([key, value]) => {
     if (value === undefined || value === null || value === '') return;
-    if (key === 'description') conditions[key] = { contains: String(value), mode: 'insensitive' };
+    if (key === 'description') conditions[key] = textCondition(value);
     else if (key === 'created_at') conditions[key] = buildDateTimeCondition(value);
   });
   if (Object.keys(conditions).length > 0) where.AND = [conditions];

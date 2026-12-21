@@ -32,6 +32,9 @@ export const switchCompanySchema = z.object({
   slug: z.string().trim().min(1, '"slug" é obrigatório'),
 });
 
+const activeOption = z.union([z.boolean(), z.enum(['true', 'false'])])
+  .transform(value => value === true || value === 'true');
+
 /** Parâmetros de listagem de empresas. */
 export const listCompaniesQuerySchema = z.object({
   page: z.coerce.number().int().positive().default(1),
@@ -39,14 +42,21 @@ export const listCompaniesQuerySchema = z.object({
   search: z.string().optional().default(''),
   name: z.string().trim().optional(),
   slug: z.string().trim().optional(),
-  is_active: z
-    .union([z.boolean(), z.enum(['true', 'false'])])
-    .optional()
-    .transform((value) => value === undefined ? undefined : value === true || value === 'true'),
+  is_active: z.preprocess(value => {
+    if (typeof value !== 'string' || !value.startsWith('[')) return value;
+    try { return JSON.parse(value); } catch { return value; }
+  }, z.union([activeOption, z.array(activeOption)]).optional()),
   // Aceita boolean real ou a string 'true' (compat com query string).
   includeInactive: z
     .union([z.boolean(), z.string()])
     .optional()
     .transform((v) => v === true || v === 'true'),
+}).transform(({ is_active, includeInactive, ...rest }) => {
+  const choices = Array.isArray(is_active) ? [...new Set(is_active)] : [is_active];
+  return {
+    ...rest,
+    is_active: choices.length === 1 ? choices[0] : undefined,
+    includeInactive: includeInactive || choices.length > 1,
+  };
 });
 export type ListCompaniesQuery = z.infer<typeof listCompaniesQuerySchema>;

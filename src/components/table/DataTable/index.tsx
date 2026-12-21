@@ -275,11 +275,15 @@ export default function DynamicTableManager({
   // mapeado; o fetcher da página (dataFetcher) tem prioridade sobre o registro.
   const resourceSource = TABLE_DATA_SOURCES[resource];
 
+  // Não restrinja a lista de opções às próprias escolhas ao reabrir o filtro.
+  const optionFilters = useMemo(() => Object.fromEntries(
+    Object.entries(appliedFilters).filter(([, value]) => !Array.isArray(value)),
+  ), [appliedFilters]);
   const {
     filters: dynamicFilters,
     searchFields,
     isLoading: isLoadingFilters
-  } = useDynamicFilters(`/${resource}/filters`, appliedFilters, filtersFetcher ?? resourceSource?.filters);
+  } = useDynamicFilters(`/${resource}/filters`, optionFilters, filtersFetcher ?? resourceSource?.filters);
   const { 
     state = { page: 1, limit: defaultLimit, search: "", sort: defaultSort, filters: defaultFilters },
     data = null,
@@ -1224,7 +1228,11 @@ export default function DynamicTableManager({
           {items.map((item: any) => (
             <tr
               key={item.id}
-              className="bg-surface hover:bg-surface-subtle border-b border-ui-border-soft text-content-secondary cursor-pointer min-h-[26px] h-fit"
+              className={`border-b border-ui-border-soft text-content-secondary cursor-pointer min-h-[26px] h-fit ${
+                resource === 'properties' && item.values?.[0]?.status === 'SOLD'
+                  ? 'bg-[color-mix(in_srgb,#ffa5a3_32%,var(--color-bg-surface))] hover:bg-[color-mix(in_srgb,#ffa5a3_45%,var(--color-bg-surface))]'
+                  : 'bg-surface hover:bg-surface-subtle'
+              }`}
               onClick={() => onRowClick?.(item)}
             >
               {visibleDataColumns.map((col, index) => {
@@ -1274,7 +1282,7 @@ export default function DynamicTableManager({
 
               {(canView || canEditPerm || actionsCount > 0) && (
                 <td
-                  className="px-1 sticky right-0 bg-surface z-20 border-l border-ui-border-soft align-middle p-0 h-[26px]"
+                  className="px-1 sticky right-0 bg-inherit z-20 border-l border-ui-border-soft align-middle p-0 h-[26px]"
                   style={{ width: actionsCellWidth, minWidth: actionsCellWidth, maxWidth: actionsCellWidth }}
                 >
                   <div className="flex items-center justify-center h-full min-h-[26px]">

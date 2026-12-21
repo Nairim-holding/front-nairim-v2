@@ -879,10 +879,10 @@ export class MongoAuditLogsRepository implements AuditLogsRepository {
     }
     for (const [key, value] of Object.entries(filters)) {
       if (value === undefined || value === null || value === '') continue;
-      if (key === 'user_email') where.user_email = String(value);
-      else if (key === 'action') where.action = String(value).toUpperCase();
-      else if (key === 'table_name') where.table_name = String(value);
-      else if (key === 'created_at') {
+      if (key === 'user_email' || key === 'action' || key === 'table_name') {
+        const values = (Array.isArray(value) ? value : [value]).map(v => key === 'action' ? String(v).toUpperCase() : String(v));
+        if (values.length) where[key] = { $in: values };
+      } else if (key === 'created_at') {
         const condition = buildDateTimeCondition(value);
         if (Object.keys(condition).length) where.created_at = Object.fromEntries(Object.entries(condition).map(([key, date]) => ['$' + key, date]));
       }

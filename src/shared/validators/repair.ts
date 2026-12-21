@@ -48,9 +48,11 @@ export const repairSchema = z.object({ ...fields,
   problem_types: [...new Set(v.problem_types ?? [v.problem_type!])],
   supplier_ids: [...new Set(v.supplier_ids ?? [v.supplier_id!])],
 }));
+const repairStatus = z.enum(['PLANNED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED']);
+const propertyId = z.string().uuid();
 export const repairListSchema = z.object({
-  search: z.string().max(200).optional(), property_id: z.string().uuid().optional(),
-  status: z.enum(['PLANNED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED']).optional(),
+  search: z.string().max(200).optional(), property_id: z.union([propertyId, z.array(propertyId)]).optional(),
+  status: z.union([repairStatus, z.array(repairStatus)]).optional(),
   from: date.optional(), to: date.optional(), page: z.coerce.number().int().min(1).default(1),
 }).refine(v => !v.from || !v.to || v.from <= v.to, 'O início do período deve ser anterior ao fim');
 export type RepairInput = z.infer<typeof repairSchema>;
