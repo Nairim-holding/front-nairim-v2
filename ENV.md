@@ -43,6 +43,19 @@ O botão do assistente exige `AI_CHAT_ENABLED=true`, `AI_DATABASE_URL`, `AI_CACH
 | `DEEPSEEK_MODEL` | `deepseek-flash` | Modelo. Os nomes mudam: confira o changelog do provedor. |
 | `DEEPSEEK_BASE_URL` | `https://api.deepseek.com` | Endereço da API. |
 
+### Agente do WhatsApp (opcional)
+
+Exige o assistente de IA ligado e `WHATSAPP_AGENT_ENABLED=true` com as três variáveis abaixo; faltando alguma, o ícone não aparece. Só no servidor. Ver [ativação](docs/plataforma/assistente-ia/whatsapp.md#ativação).
+
+| Variável | Uso |
+|---|---|
+| `WHATSAPP_AGENT_ENABLED` | Liga o recurso no ambiente (padrão `false`). |
+| `EVOLUTION_API_URL` | Endereço da Evolution API visto pelo servidor do Nairim. Na VPS, `http://nairim-evolution-api:8080`. |
+| `EVOLUTION_API_KEY` | Chave global da Evolution. O segredo do webhook de cada número é derivado dela: trocar a chave exige que cada pessoa conecte o WhatsApp de novo. |
+| `WHATSAPP_WEBHOOK_BASE_URL` | Endereço do Nairim visto pela Evolution. Na VPS, `http://front-nairim-app:3000`. |
+| `EVOLUTION_DB_PASSWORD`, `EVOLUTION_PUBLIC_URL` | Lidas só por `docker-compose.evolution.yml`. |
+| `BASE_URL` | Endereço público (`https://…`) usado no link da fonte das respostas. Sem `https`, a resposta sai sem link. |
+
 Passo a passo de ativação, rotação da chave e custos: [`docs/plataforma/assistente-ia/operacao.md`](docs/plataforma/assistente-ia/operacao.md).
 
 ## Open Finance (opcional)
@@ -91,11 +104,10 @@ Confirmado por busca no código; não removi nada, são candidatas a limpeza.
 
 | Variável | Situação |
 |---|---|
-| `BASE_URL` | Definida em `env.ts` (padrão `http://localhost:3000`), mas nenhum código lê `env.BASE_URL`. |
 | `DEFAULT_DB_QUOTA_MB` | Definida em `env.ts`, sem uso: a cota agora vem só de `Company.db_quota_mb` (nulo = sem limite, ver `server/queries/dashboard-usage.ts`). |
 | `RATE_LIMIT_WINDOW_MS`, `RATE_LIMIT_MAX_REQUESTS` | Definidas em `env.ts`, sem uso: `infra/security/login-rate-limiter.ts` usa constantes próprias (5 tentativas). |
 | `BLOB_READ_WRITE_TOKEN`, `MEDIA_CALLBACK_TOKEN` | Presentes no `.env` local, sem referência no código (restos do backend/Vercel Blob). |
-| `EVOLUTION_API_URL`, `EVOLUTION_API_KEY`, `EVOLUTION_INSTANCE`, `EVOLUTION_DB_PASSWORD`, `EVOLUTION_PUBLIC_URL` | Presentes no `.env` local, sem referência no código nem nos compose. Confirmar com quem configurou antes de apagar. |
+| `EVOLUTION_INSTANCE` | Sobra da integração antiga (um número para todo o sistema). Hoje cada pessoa conectada tem a própria instância, com nome gerado. |
 
 ## Build e CI
 

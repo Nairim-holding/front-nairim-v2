@@ -4,16 +4,17 @@ Chat em todas as telas de `/dashboard` que responde perguntas sobre os dados da 
 
 | | |
 |---|---|
-| Rotas | `POST /api/ai/chat` (SSE) · `/api/cron/ai-retention` |
+| Rotas | `POST /api/ai/chat` (SSE) · `/api/cron/ai-retention` · `POST /api/whatsapp/webhook/[instance]` |
 | Permissão | `ai-assistant` (`view`) + o recurso de cada consulta · opt-in por empresa |
-| Modelos | `AiSettings`, `AiModelProfile`, `AiModelPreference`, `AiConversation`, `AiMessage`, `AiEntityRef`, `AiUsageDaily` |
+| Modelos | `AiSettings`, `AiModelProfile`, `AiModelPreference`, `AiConversation`, `AiMessage`, `AiEntityRef`, `AiUsageDaily`, `WhatsappConnection` |
 | Core | `src/core/ai/` (orquestrador, prompt, referências, conferência, contas) |
 | Infra | `src/infra/ai/` (DeepSeek, ferramentas, banco somente leitura, limites) |
 | Interface | `src/components/chat/`, `src/hooks/useChatStream.ts`, `src/hooks/useSpeechInput.ts` |
 
-Arquivos: [domain](domain.md) · [actions](actions.md) · [telas](telas.md) · [operação e ativação](operacao.md) · [changelog](changelog.md)
+Arquivos: [domain](domain.md) · [actions](actions.md) · [telas](telas.md) · [WhatsApp](whatsapp.md) · [operação e ativação](operacao.md) · [changelog](changelog.md)
 
 ## Para mexer neste módulo, saiba que...
+- Tela e WhatsApp passam pela mesma porta, `openChatTurn` (`infra/factories/ai-chat-factory.ts`): permissão, opt-in, uma resposta por vez, cotas e modelo. Regra nova de acesso entra ali.
 - A empresa vem **só da sessão**. Nenhuma ferramenta aceita empresa ou ID; toda consulta leva `company_id` explícito.
 - Cada ferramenta tem dois canais: `llm` (referências como `[INQ-2]`, sem nomes nem texto livre) e `block` (nomes e valores reais, só para a tela). Não misture. Uma consulta pode devolver mais de um bloco (`extraBlocks`).
 - Ferramenta nova: declare o recurso de permissão (`resources: []` só para quem não lê tabela, como `calcular`), use o client somente leitura, acrescente o `GRANT` em `scripts/ai-readonly-grants.sql` e uma chamada em `src/infra/ai/ai-chat.integration.test.ts`. **Aplique o arquivo de grants em cada ambiente antes do deploy** ([operação](operacao.md)).

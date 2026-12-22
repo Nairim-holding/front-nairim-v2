@@ -66,6 +66,7 @@ model Company {
   ai_conversations        AiConversation[]
   ai_messages             AiMessage[]
   ai_usage_daily          AiUsageDaily[]
+  whatsapp_connections    WhatsappConnection[]
 }
 
 model CompanyBranding {
@@ -377,6 +378,7 @@ model User {
   lease_notifications  LeaseNotification[]
   ai_conversations     AiConversation[]
   ai_model_preferences AiModelPreference[]
+  whatsapp_connections WhatsappConnection[]
 
   // Auditoria do próprio usuário (auto-relação)
   created_by String?
@@ -1721,6 +1723,29 @@ model AiModelPreference {
 
   @@unique([company_id, user_id])
   @@index([company_id, profile_id])
+}
+
+/// WhatsApp de um usuário conectado ao agente: uma instância na Evolution API.
+/// A pessoa pergunta na conversa com ela mesma.
+model WhatsappConnection {
+  id                String   @id @default(uuid())
+  company_id        String
+  user_id           String
+  /// Nome novo a cada pareamento; a empresa e o usuário do webhook saem daqui.
+  instance_name     String   @unique @db.VarChar(60)
+  /// Último estado conhecido (webhook ou abertura do painel).
+  connected         Boolean  @default(false)
+  /// Número conectado, só dígitos com DDI. Nulo até a leitura do QR Code.
+  phone             String?  @db.VarChar(20)
+  /// Conversa em andamento (AiConversation). Sem FK: ela pode ser apagada pelo usuário.
+  conversation_id   String?
+  terms_accepted_at DateTime
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
+  company           Company  @relation(fields: [company_id], references: [id])
+  user              User     @relation(fields: [user_id], references: [id])
+
+  @@unique([company_id, user_id])
 }
 
 model AiConversation {

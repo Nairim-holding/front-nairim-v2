@@ -363,6 +363,12 @@ export type AiModelProfile = Prisma.AiModelProfileModel
  */
 export type AiModelPreference = Prisma.AiModelPreferenceModel
 /**
+ * Model WhatsappConnection
+ * WhatsApp de um usuário conectado ao agente: uma instância na Evolution API.
+ * A pessoa pergunta na conversa com ela mesma.
+ */
+export type WhatsappConnection = Prisma.WhatsappConnectionModel
+/**
  * Model AiConversation
  * 
  */

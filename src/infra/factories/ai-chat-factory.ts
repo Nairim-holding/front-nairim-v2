@@ -8,6 +8,7 @@
 import 'server-only';
 import { createHmac } from 'node:crypto';
 import type { ResolvedProfile } from '@/core/ai/model-profiles';
+import type { ChatError } from '@/core/ai/types';
 import { AI_PROVIDERS } from '@/core/ai/providers';
 import type { SendChatMessageDeps } from '@/core/ai/use-cases/send-chat-message';
 import type { DecodedSessionToken } from '@/core/cryptography/token-signer';
@@ -17,10 +18,13 @@ import { DeepSeekSearchClient } from '@/infra/ai/deepseek-search-client';
 import { loadNameDirectory } from '@/infra/ai/name-directory';
 import { profileCost } from '@/infra/ai/pricing';
 import { createToolRunner, type ViewAccess } from '@/infra/ai/tool-registry';
+import { acquireChatSlot, checkQuota } from '@/infra/ai/usage-guard';
 import { resolveViewAccess } from '@/infra/auth/session';
 import { env } from '@/infra/config/env';
 import { runWithTenant } from '@/infra/database/tenant-context';
-import { PrismaAiChatStore } from '@/infra/repositories/prisma-ai-chat-repository';
+import { aiModels } from '@/infra/factories/ai-model-factory';
+import { findAiSettings, PrismaAiChatStore, readAiUsage } from '@/infra/repositories/prisma-ai-chat-repository';
+import { isAiEnabled } from '@/shared/data/ai-chat-terms';
 import { occupancyDate } from '@/shared/utils/property-occupancy';
 
 /** Identificador enviado ao provedor: isola o cache por empresa sem revelar qual é. */
@@ -59,4 +63,39 @@ export function buildAiChatDeps(
     costMicros: profileCost(profile),
     onError: (error) => logFailure(companyId, 'chat', error),
   };
+}
+
+export type ChatTurn =
+  | { deps: SendChatMessageDeps; release(): void }
+  | { status: number; error: ChatError };
+
+/**
+ * Tudo o que precisa valer antes de uma pergunta, na tela ou no WhatsApp:
+ * permissão, opt-in da empresa, uma resposta por vez e cotas. Chamar dentro do
+ * contexto de tenant; quem recebe `deps` chama `release` ao terminar.
+ */
+export async function openChatTurn(session: DecodedSessionToken): Promise<ChatTurn> {
+  const access = await resolveViewAccess(session);
+  if (!access('ai-assistant')) {
+    return { status: 403, error: { code: 'FORBIDDEN', message: 'Seu grupo de usuário não tem acesso ao assistente.', retryable: false } };
+  }
+  const settings = await findAiSettings(session.company_id);
+  if (!isAiEnabled(settings)) {
+    return { status: 403, error: { code: 'NOT_ENABLED', message: 'O assistente não está habilitado para esta empresa.', retryable: false } };
+  }
+  const slot = acquireChatSlot(`${session.company_id}:${session.id}`);
+  if ('error' in slot) return { status: slot.error.code === 'BUSY' ? 409 : 429, error: slot.error };
+  try {
+    const today = occupancyDate();
+    const quota = checkQuota(settings, await readAiUsage(session.company_id, session.id, today), today);
+    if (quota) {
+      slot.release();
+      return { status: 429, error: quota };
+    }
+    const profile = await aiModels.resolve(session.company_id, session.id);
+    return { deps: buildAiChatDeps(session, access, profile), release: slot.release };
+  } catch (error) {
+    slot.release();
+    throw error;
+  }
 }

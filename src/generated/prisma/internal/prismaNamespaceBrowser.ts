@@ -109,6 +109,7 @@ export const ModelName = {
   AiSettings: 'AiSettings',
   AiModelProfile: 'AiModelProfile',
   AiModelPreference: 'AiModelPreference',
+  WhatsappConnection: 'WhatsappConnection',
   AiConversation: 'AiConversation',
   AiMessage: 'AiMessage',
   AiEntityRef: 'AiEntityRef',
@@ -1193,6 +1194,22 @@ export const AiModelPreferenceScalarFieldEnum = {
 } as const
 
 export type AiModelPreferenceScalarFieldEnum = (typeof AiModelPreferenceScalarFieldEnum)[keyof typeof AiModelPreferenceScalarFieldEnum]
+
+
+export const WhatsappConnectionScalarFieldEnum = {
+  id: 'id',
+  company_id: 'company_id',
+  user_id: 'user_id',
+  instance_name: 'instance_name',
+  connected: 'connected',
+  phone: 'phone',
+  conversation_id: 'conversation_id',
+  terms_accepted_at: 'terms_accepted_at',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type WhatsappConnectionScalarFieldEnum = (typeof WhatsappConnectionScalarFieldEnum)[keyof typeof WhatsappConnectionScalarFieldEnum]
 
 
 export const AiConversationScalarFieldEnum = {

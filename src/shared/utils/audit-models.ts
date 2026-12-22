@@ -36,6 +36,7 @@ export const MODEL_LABELS: Record<string, string> = {
   AiSettings: 'Configuração do assistente de IA',
   AiModelProfile: 'Modelo do assistente de IA',
   AiModelPreference: 'Escolha pessoal de modelo de IA',
+  WhatsappConnection: 'WhatsApp conectado ao agente',
   Address: 'Endereço',
   AgencyAddress: 'Endereço da imobiliária',
   OwnerAddress: 'Endereço do proprietário',

@@ -6,7 +6,7 @@
  *
  * Camada: shared (texto estático).
  */
-export const AI_TERMS_VERSION = '2026-12-18';
+export const AI_TERMS_VERSION = '2026-12-22';
 
 /** A versão atual é exigida apenas para um novo aceite. Desativação sempre prevalece. */
 export function isAiEnabled<T extends { enabled: boolean; terms_version: string | null }>(
@@ -35,6 +35,10 @@ export const AI_TERMS: { title: string; text: string }[] = [
   {
     title: 'Comando por voz',
     text: 'Quem usar o ditado por voz tem o áudio transcrito pelo próprio navegador, que pode enviá-lo ao serviço de reconhecimento de voz do fabricante (por exemplo, Google no Chrome e Microsoft no Edge). O Nairim não recebe nem guarda o áudio: recebe só o texto transcrito, que segue as mesmas regras de envio acima. O ditado é opcional.',
+  },
+  {
+    title: 'Agente no WhatsApp',
+    text: 'É opcional: cada pessoa decide se conecta o próprio WhatsApp e pergunta na conversa com ela mesma. Tudo o que for escrito nessa conversa enquanto o número estiver conectado, inclusive anotações pessoais, é tratado como pergunta e segue as regras de envio acima. As demais conversas são descartadas sem serem abertas. As respostas, com nomes e valores, passam pelo WhatsApp (Meta) e ficam no aparelho e nos backups da pessoa, fora do controle do Nairim. A conexão usa o recurso de aparelhos conectados do WhatsApp, não a API oficial da Meta, e o WhatsApp pode desconectar ou bloquear o número.',
   },
   {
     title: 'Conversas guardadas',

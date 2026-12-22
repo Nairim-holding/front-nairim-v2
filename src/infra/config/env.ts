@@ -60,6 +60,13 @@ export const env = {
   AI_DATABASE_URL: process.env.AI_DATABASE_URL ?? '',
   // Segredo do HMAC enviado à DeepSeek como `user_id` (isola o cache por empresa).
   AI_CACHE_KEY_SECRET: process.env.AI_CACHE_KEY_SECRET ?? '',
+
+  // Agente no WhatsApp (Evolution API). Opcional e dependente do assistente de IA.
+  WHATSAPP_AGENT_ENABLED: process.env.WHATSAPP_AGENT_ENABLED === 'true',
+  EVOLUTION_API_URL: (process.env.EVOLUTION_API_URL ?? '').replace(/\/+$/, ''),
+  EVOLUTION_API_KEY: process.env.EVOLUTION_API_KEY ?? '',
+  // Endereço em que a Evolution alcança este servidor (pode ser o da rede interna do Docker).
+  WHATSAPP_WEBHOOK_BASE_URL: (process.env.WHATSAPP_WEBHOOK_BASE_URL ?? '').replace(/\/+$/, ''),
 } as const;
 
 let warnedAboutAiConfig = false;
@@ -71,6 +78,19 @@ export function isAiChatConfigured(): boolean {
   if (missing.length && !warnedAboutAiConfig) {
     warnedAboutAiConfig = true;
     console.warn(`[ai-chat] desligado: faltam as variáveis ${missing.join(', ')}.`);
+  }
+  return missing.length === 0;
+}
+
+let warnedAboutWhatsappConfig = false;
+
+/** O agente do WhatsApp usa o assistente de IA: sem ele, também fica desligado. */
+export function isWhatsappAgentConfigured(): boolean {
+  if (!env.WHATSAPP_AGENT_ENABLED || !isAiChatConfigured()) return false;
+  const missing = (['EVOLUTION_API_URL', 'EVOLUTION_API_KEY', 'WHATSAPP_WEBHOOK_BASE_URL'] as const).filter((key) => !env[key]);
+  if (missing.length && !warnedAboutWhatsappConfig) {
+    warnedAboutWhatsappConfig = true;
+    console.warn(`[whatsapp] desligado: faltam as variáveis ${missing.join(', ')}.`);
   }
   return missing.length === 0;
 }

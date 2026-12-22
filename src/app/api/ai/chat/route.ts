@@ -5,19 +5,14 @@
  * Handler não tem a checagem de origem das Server Actions, por isso o `Origin`
  * é conferido à mão. Erros antes do stream voltam como `{ error: ChatError }`.
  */
-import { sendChatMessage } from '@/core/ai/use-cases/send-chat-message';
+import { sendChatMessage, type SendChatMessageDeps } from '@/core/ai/use-cases/send-chat-message';
 import type { ChatError, ChatStreamEvent } from '@/core/ai/types';
 import type { DecodedSessionToken } from '@/core/cryptography/token-signer';
 import { ForbiddenError, NotFoundError, UnauthorizedError, ValidationError } from '@/core/errors/domain-errors';
-import { acquireChatSlot, checkQuota } from '@/infra/ai/usage-guard';
-import { resolveViewAccess, withTenant } from '@/infra/auth/session';
+import { withTenant } from '@/infra/auth/session';
 import { isAiChatConfigured } from '@/infra/config/env';
 import { runWithTenant } from '@/infra/database/tenant-context';
-import { aiTenantKey, buildAiChatDeps } from '@/infra/factories/ai-chat-factory';
-import { aiModels } from '@/infra/factories/ai-model-factory';
-import { findAiSettings, readAiUsage } from '@/infra/repositories/prisma-ai-chat-repository';
-import { isAiEnabled } from '@/shared/data/ai-chat-terms';
-import { occupancyDate } from '@/shared/utils/property-occupancy';
+import { aiTenantKey, openChatTurn } from '@/infra/factories/ai-chat-factory';
 import { aiChatRequestSchema, type AiChatRequest } from '@/shared/validators/ai-chat';
 
 export const runtime = 'nodejs';
@@ -32,8 +27,8 @@ function reject(status: number, error: ChatError): Response {
 
 const invalid = (status = 400) =>
   reject(status, { code: 'INVALID', message: 'Requisição inválida.', retryable: false });
-const notEnabled = (status: number) =>
-  reject(status, { code: 'NOT_ENABLED', message: 'O assistente não está habilitado para esta empresa.', retryable: false });
+const notEnabled = () =>
+  reject(404, { code: 'NOT_ENABLED', message: 'O assistente não está habilitado para esta empresa.', retryable: false });
 
 /** Só aceita chamadas feitas pela própria aplicação (proteção contra CSRF). */
 function isSameOrigin(request: Request): boolean {
@@ -47,7 +42,7 @@ function isSameOrigin(request: Request): boolean {
 }
 
 export async function POST(request: Request): Promise<Response> {
-  if (!isAiChatConfigured()) return notEnabled(404);
+  if (!isAiChatConfigured()) return notEnabled();
   if (!isSameOrigin(request)) {
     return reject(403, { code: 'FORBIDDEN', message: 'Origem não permitida.', retryable: false });
   }
@@ -64,29 +59,9 @@ export async function POST(request: Request): Promise<Response> {
 
   try {
     return await withTenant(async (session) => {
-      const access = await resolveViewAccess(session);
-      if (!access('ai-assistant')) {
-        return reject(403, { code: 'FORBIDDEN', message: 'Seu grupo de usuário não tem acesso ao assistente.', retryable: false });
-      }
-      const settings = await findAiSettings(session.company_id);
-      if (!isAiEnabled(settings)) return notEnabled(403);
-
-      const slot = acquireChatSlot(`${session.company_id}:${session.id}`);
-      if ('error' in slot) return reject(slot.error.code === 'BUSY' ? 409 : 429, slot.error);
-
-      try {
-        const today = occupancyDate();
-        const quota = checkQuota(settings, await readAiUsage(session.company_id, session.id, today), today);
-        if (quota) {
-          slot.release();
-          return reject(429, quota);
-        }
-        const profile = await aiModels.resolve(session.company_id, session.id);
-        return stream(request, session, body, buildAiChatDeps(session, access, profile), slot.release);
-      } catch (error) {
-        slot.release();
-        throw error;
-      }
+      const turn = await openChatTurn(session);
+      if ('error' in turn) return reject(turn.status, turn.error);
+      return stream(request, session, body, turn.deps, turn.release);
     });
   } catch (error) {
     if (error instanceof UnauthorizedError) {
@@ -107,7 +82,7 @@ function stream(
   request: Request,
   session: DecodedSessionToken,
   body: AiChatRequest,
-  deps: ReturnType<typeof buildAiChatDeps>,
+  deps: SendChatMessageDeps,
   release: () => void,
 ): Response {
   const abort = new AbortController();

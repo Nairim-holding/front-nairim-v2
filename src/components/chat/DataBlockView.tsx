@@ -6,7 +6,7 @@
  */
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { formatBRL, formatDateBR, formatPercentBR } from '@/core/ai/format';
+import { formatValue } from '@/core/ai/format';
 import type { ColumnFormat, DataBlock, SourceRef } from '@/core/ai/types';
 import { FOCUS_RING } from './styles';
 
@@ -27,13 +27,7 @@ function linkHost(value: string): string | null {
 }
 
 function formatCell(value: string | number | null, format: ColumnFormat): string {
-  if (value === null || value === '') return '—';
-  if (format === 'currency') return formatBRL(Number(value));
-  if (format === 'date') return formatDateBR(String(value));
-  if (format === 'percent') return formatPercentBR(Number(value));
-  if (format === 'number') return Number(value).toLocaleString('pt-BR');
-  if (format === 'link') return linkHost(String(value)) ?? '—';
-  return String(value);
+  return format === 'link' && value ? linkHost(String(value)) ?? '—' : formatValue(value, format);
 }
 
 const isNumeric = (format: ColumnFormat) => format === 'currency' || format === 'number' || format === 'percent';

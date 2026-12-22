@@ -455,6 +455,7 @@ export const ModelName = {
   AiSettings: 'AiSettings',
   AiModelProfile: 'AiModelProfile',
   AiModelPreference: 'AiModelPreference',
+  WhatsappConnection: 'WhatsappConnection',
   AiConversation: 'AiConversation',
   AiMessage: 'AiMessage',
   AiEntityRef: 'AiEntityRef',
@@ -474,7 +475,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "company" | "companyBranding" | "agency" | "property" | "repair" | "repairProfessional" | "repairItem" | "repairMedia" | "propertyIptu" | "user" | "userAccessSchedule" | "userGroup" | "userGroupPermission" | "auditLogOutbox" | "userColumnPreference" | "userDashboardLayout" | "document" | "owner" | "tenant" | "lease" | "propertyValue" | "propertyType" | "address" | "contact" | "favorite" | "agencyAddress" | "propertyAddress" | "ownerAddress" | "tenantAddress" | "financialInstitution" | "openFinanceConnection" | "openFinanceIgnoredMovement" | "category" | "subcategory" | "iptuAuditSettings" | "roiSettings" | "card" | "center" | "supplier" | "supplierAddress" | "transaction" | "invoice" | "recurringConfig" | "planning" | "planningMonth" | "investment" | "investmentTransaction" | "investmentMonthBalance" | "investmentSettings" | "contactChannel" | "adjustmentIndex" | "adjustmentIndexValue" | "holiday" | "leaseNotification" | "leaseExpiryReminder" | "aiSettings" | "aiModelProfile" | "aiModelPreference" | "aiConversation" | "aiMessage" | "aiEntityRef" | "aiUsageDaily"
+    modelProps: "company" | "companyBranding" | "agency" | "property" | "repair" | "repairProfessional" | "repairItem" | "repairMedia" | "propertyIptu" | "user" | "userAccessSchedule" | "userGroup" | "userGroupPermission" | "auditLogOutbox" | "userColumnPreference" | "userDashboardLayout" | "document" | "owner" | "tenant" | "lease" | "propertyValue" | "propertyType" | "address" | "contact" | "favorite" | "agencyAddress" | "propertyAddress" | "ownerAddress" | "tenantAddress" | "financialInstitution" | "openFinanceConnection" | "openFinanceIgnoredMovement" | "category" | "subcategory" | "iptuAuditSettings" | "roiSettings" | "card" | "center" | "supplier" | "supplierAddress" | "transaction" | "invoice" | "recurringConfig" | "planning" | "planningMonth" | "investment" | "investmentTransaction" | "investmentMonthBalance" | "investmentSettings" | "contactChannel" | "adjustmentIndex" | "adjustmentIndexValue" | "holiday" | "leaseNotification" | "leaseExpiryReminder" | "aiSettings" | "aiModelProfile" | "aiModelPreference" | "whatsappConnection" | "aiConversation" | "aiMessage" | "aiEntityRef" | "aiUsageDaily"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4770,6 +4771,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    WhatsappConnection: {
+      payload: Prisma.$WhatsappConnectionPayload<ExtArgs>
+      fields: Prisma.WhatsappConnectionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WhatsappConnectionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsappConnectionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WhatsappConnectionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsappConnectionPayload>
+        }
+        findFirst: {
+          args: Prisma.WhatsappConnectionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsappConnectionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WhatsappConnectionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsappConnectionPayload>
+        }
+        findMany: {
+          args: Prisma.WhatsappConnectionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsappConnectionPayload>[]
+        }
+        create: {
+          args: Prisma.WhatsappConnectionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsappConnectionPayload>
+        }
+        createMany: {
+          args: Prisma.WhatsappConnectionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WhatsappConnectionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsappConnectionPayload>[]
+        }
+        delete: {
+          args: Prisma.WhatsappConnectionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsappConnectionPayload>
+        }
+        update: {
+          args: Prisma.WhatsappConnectionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsappConnectionPayload>
+        }
+        deleteMany: {
+          args: Prisma.WhatsappConnectionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WhatsappConnectionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WhatsappConnectionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsappConnectionPayload>[]
+        }
+        upsert: {
+          args: Prisma.WhatsappConnectionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WhatsappConnectionPayload>
+        }
+        aggregate: {
+          args: Prisma.WhatsappConnectionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWhatsappConnection>
+        }
+        groupBy: {
+          args: Prisma.WhatsappConnectionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WhatsappConnectionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WhatsappConnectionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WhatsappConnectionCountAggregateOutputType> | number
+        }
+      }
+    }
     AiConversation: {
       payload: Prisma.$AiConversationPayload<ExtArgs>
       fields: Prisma.AiConversationFieldRefs
@@ -6169,6 +6244,22 @@ export const AiModelPreferenceScalarFieldEnum = {
 export type AiModelPreferenceScalarFieldEnum = (typeof AiModelPreferenceScalarFieldEnum)[keyof typeof AiModelPreferenceScalarFieldEnum]
 
 
+export const WhatsappConnectionScalarFieldEnum = {
+  id: 'id',
+  company_id: 'company_id',
+  user_id: 'user_id',
+  instance_name: 'instance_name',
+  connected: 'connected',
+  phone: 'phone',
+  conversation_id: 'conversation_id',
+  terms_accepted_at: 'terms_accepted_at',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type WhatsappConnectionScalarFieldEnum = (typeof WhatsappConnectionScalarFieldEnum)[keyof typeof WhatsappConnectionScalarFieldEnum]
+
+
 export const AiConversationScalarFieldEnum = {
   id: 'id',
   company_id: 'company_id',
@@ -6906,6 +6997,7 @@ export type GlobalOmitConfig = {
   aiSettings?: Prisma.AiSettingsOmit
   aiModelProfile?: Prisma.AiModelProfileOmit
   aiModelPreference?: Prisma.AiModelPreferenceOmit
+  whatsappConnection?: Prisma.WhatsappConnectionOmit
   aiConversation?: Prisma.AiConversationOmit
   aiMessage?: Prisma.AiMessageOmit
   aiEntityRef?: Prisma.AiEntityRefOmit

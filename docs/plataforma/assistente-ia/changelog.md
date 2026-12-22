@@ -1,5 +1,17 @@
 # Histórico
 
+### 2026-12-22 — Agente no WhatsApp (somente leitura)
+**Arquivos** `src/core/whatsapp/`, `src/infra/whatsapp/evolution-client.ts`, `src/infra/repositories/prisma-whatsapp-repository.ts`, `src/server/services/whatsapp-agent.ts`, `src/server/actions/whatsapp-agent.ts`, `src/app/api/whatsapp/webhook/[instance]/route.ts`, `src/components/whatsapp/` (novos); `src/infra/factories/ai-chat-factory.ts` (`openChatTurn`), `src/app/api/ai/chat/route.ts`, `src/shared/data/ai-chat-terms.ts`, `docker-compose.evolution.yml` (volta ao repositório) e `docker/evolution/` (imagem com ajustes).
+
+**Razão** Pedido do cliente: conversar com o assistente pelo WhatsApp, usando um número só: o da própria pessoa. Nesta primeira versão, só consulta.
+
+**Impacto**
+- Ícone do WhatsApp acima do botão do chat. Cada pessoa conecta o próprio WhatsApp por QR Code e pergunta na conversa com ela mesma.
+- A imagem da Evolution descarta as outras conversas sem abri-las, e o Nairim não conecta ninguém na imagem original.
+- Mesmas permissões, cotas, ferramentas e histórico do chat. Ver [WhatsApp](whatsapp.md).
+- Termos `2026-12-22`: item novo sobre o WhatsApp. O aceite já registrado continua valendo; quem conecta o WhatsApp aceita um aviso próprio. Minuta, a revisar pelo jurídico.
+- Desligado por padrão. **Antes do deploy:** migration `20261222000000_whatsapp_agent`. Para ligar: variáveis em `ENV.md`.
+
 ### 2026-12-21 — Aceite permanente e receitas de locações (correções 59)
 - **Arquivos** — `src/shared/data/ai-chat-terms.ts`, `src/components/chat/`, `src/server/actions/ai-chat.ts`, `src/app/api/ai/chat/route.ts`, `src/infra/ai/open-finance-advisor.ts`, `src/core/ai/pseudonymizer.ts` e `src/core/ai/system-prompt.ts`.
 - **Razão** — evitar a repetição do aceite e a associação de “locações” a um inquilino.
