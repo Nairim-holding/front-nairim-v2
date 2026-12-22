@@ -6751,6 +6751,100 @@
       }
     ]
   },
+  "WhatsappConnection": {
+    "fields": [
+      {
+        "name": "id",
+        "type": "String",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "company_id",
+        "type": "String",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "user_id",
+        "type": "String",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "instance_name",
+        "type": "String",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "connected",
+        "type": "Boolean",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "phone",
+        "type": "String",
+        "list": false,
+        "required": false,
+        "nullable": true
+      },
+      {
+        "name": "conversation_id",
+        "type": "String",
+        "list": false,
+        "required": false,
+        "nullable": true
+      },
+      {
+        "name": "terms_accepted_at",
+        "type": "DateTime",
+        "list": false,
+        "required": true,
+        "nullable": false
+      },
+      {
+        "name": "created_at",
+        "type": "DateTime",
+        "list": false,
+        "required": false,
+        "nullable": false
+      },
+      {
+        "name": "updated_at",
+        "type": "DateTime",
+        "list": false,
+        "required": false,
+        "nullable": false
+      }
+    ],
+    "relations": [
+      {
+        "model": "Company",
+        "fields": [
+          "company_id"
+        ],
+        "references": [
+          "id"
+        ]
+      },
+      {
+        "model": "User",
+        "fields": [
+          "user_id"
+        ],
+        "references": [
+          "id"
+        ]
+      }
+    ]
+  },
   "AiConversation": {
     "fields": [
       {

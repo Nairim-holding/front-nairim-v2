@@ -1,6 +1,7 @@
 # Interface
 
 - **Botão** (`ChatLauncher`): canto inferior direito, montado no `DashboardShell`. Com ele visível, o conteúdo ganha folga no rodapé; com o Resumo de Lançamentos aberto, o botão se desloca (`globals.css`, bloco "Assistente de IA").
+- **Ícone do WhatsApp** (`WhatsappLauncher`): logo acima do botão do assistente, com um ponto que indica se o WhatsApp da pessoa está conectado. Ver [WhatsApp](whatsapp.md).
 - **Painel** (`ChatPanel`): balão não modal no computador; abaixo de 640 px, tela cheia com foco preso e campo fixo embaixo. Esc fecha e devolve o foco ao botão. A conversa sobrevive a fechar o painel, não a recarregar a página.
 - **Ver termos de uso** abre o texto vigente abaixo do campo de mensagem sem apagar o rascunho nem pedir novo aceite.
 - **Sem opt-in:** o administrador vê os termos (`TermsGate`); os demais não veem o botão.

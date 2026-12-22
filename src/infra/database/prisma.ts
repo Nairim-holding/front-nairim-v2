@@ -42,6 +42,7 @@ const TENANT_MODELS = new Set([
   // (e ficam fora das leituras consolidadas de reporting-context).
   'AiSettings', 'AiConversation', 'AiMessage', 'AiEntityRef', 'AiUsageDaily',
   'AiModelProfile', 'AiModelPreference',
+  'WhatsappConnection',
 ]);
 
 /** Injeta company_id no `where` das queries de leitura. */

@@ -7,6 +7,7 @@ import { Menu } from 'lucide-react';
 
 // Assistente de IA: só no navegador; o botão decide sozinho se aparece.
 const ChatLauncher = dynamic(() => import('@/components/chat/ChatLauncher'), { ssr: false });
+const WhatsappLauncher = dynamic(() => import('@/components/whatsapp/WhatsappLauncher'), { ssr: false });
 
 interface DashboardShellProps {
   children: ReactNode;
@@ -95,6 +96,7 @@ export default function DashboardShell({ children }: DashboardShellProps) {
       </main>
 
       <ChatLauncher />
+      <WhatsappLauncher />
     </div>
   );
 }

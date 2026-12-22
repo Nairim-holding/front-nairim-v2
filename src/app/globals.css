@@ -319,6 +319,11 @@ body[data-ai-chat='on'] [data-dashboard-main] {
   padding-bottom: 5rem;
 }
 
+/* Com o ícone do WhatsApp acima do botão do assistente. */
+body[data-whatsapp-agent='on'] [data-dashboard-main] {
+  padding-bottom: 8.5rem;
+}
+
 /* Com o Resumo lateral de Lançamentos aberto, o botão sai da frente dele. */
 @media (min-width: 640px) {
   body[data-summary-panel='open'] [data-ai-launcher] {
