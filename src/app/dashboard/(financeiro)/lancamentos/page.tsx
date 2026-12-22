@@ -674,7 +674,7 @@ const stateToRawListParams = (state: any): Record<string, unknown> => {
   return (
     <Section title={pageTitle} fill action={
       <button type="button" className={openFinanceButtonClass} onClick={() => setShowBankStatement(true)}>
-        <Landmark size={16} /> Extrato bancário
+        <Landmark size={16} /> Open Finance
       </button>
     }>
       <InlineEditableTable

@@ -18,6 +18,14 @@ export interface OpenFinanceItem {
   consentExpiresAt: string | null;
 }
 
+/** A Pluggy recusa nova busca no banco antes de uma hora da última. */
+export const OPEN_FINANCE_REFRESH_INTERVAL_MS = 60 * 60_000;
+
+export type OpenFinanceRefresh = {
+  status: 'updating' | 'updated' | 'recent' | 'failed' | 'reauthorize';
+  lastUpdatedAt: string | null;
+};
+
 export interface OpenFinanceAccount {
   id: string;
   name: string;

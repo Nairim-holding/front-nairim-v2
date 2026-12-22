@@ -16,6 +16,8 @@ export interface OpenFinanceProvider {
   getConnectorIds(profile: OpenFinanceProfile): Promise<number[]>;
   createConnectToken(connection: OpenFinanceConnection): Promise<string>;
   getItem(itemId: string): Promise<OpenFinanceItem | null>;
+  /** Pede ao provedor uma nova busca no banco. O resultado chega depois, em `getItem`. */
+  updateItem(itemId: string): Promise<void>;
   getAccounts(itemId: string): Promise<OpenFinanceAccount[]>;
   getMovements(accountId: string, period: OpenFinancePeriod, lastUpdatedAt: string | null): Promise<OpenFinanceStatementPage>;
   deleteItem(itemId: string): Promise<void>;

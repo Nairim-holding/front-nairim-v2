@@ -1,15 +1,22 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { canReconcile, currentMonthPeriod, guessInstitution, type StatementRow } from '@/core/entities/open-finance-reconciliation';
+import { OPEN_FINANCE_REFRESH_INTERVAL_MS } from '@/core/entities/open-finance';
 import MovementReview from '@/components/domain/financial/OpenFinance/MovementReview';
 import { usePermissions } from '@/contexts/PermissionsContext';
-import { getOpenFinanceStatementAction, ignoreOpenFinanceMovementAction } from '@/server/actions/open-finance';
+import {
+  getOpenFinanceRefreshAction, getOpenFinanceStatementAction, ignoreOpenFinanceMovementAction, refreshOpenFinanceStatementAction,
+} from '@/server/actions/open-finance';
 import { describeActionError } from '@/shared/actions/action-result';
 import OpenFinanceDialog, { openFinanceButtonClass, openFinanceInputClass } from '@/components/domain/financial/OpenFinance/OpenFinanceDialog';
 
 const settingsPath = '/dashboard/instituicoes-financeiras?openFinance=1';
+
+const REFRESH_POLL_MS = 3000;
+const REFRESH_MAX_POLLS = 40;
+const STALE_AFTER_MS = 24 * 60 * 60_000;
 
 function displayDate(date: string) {
   return date.split('-').reverse().join('/');
@@ -45,6 +52,9 @@ export default function OpenFinanceStatementDialog({ onClose, canViewSettings, o
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [ignoring, setIgnoring] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
+  const [stale, setStale] = useState(false);
+  const open = useRef(true);
   const { can } = usePermissions();
   const canEdit = can('financial-transactions', 'edit');
 
@@ -72,9 +82,10 @@ export default function OpenFinanceStatementDialog({ onClose, canViewSettings, o
     setMessage('');
     try {
       const result = await getOpenFinanceStatementAction({ ...requestedPeriod, cursor });
-      if (!result.ok) { setError(describeActionError(result)); return; }
+      if (!result.ok) { setError(describeActionError(result)); return false; }
       const data = result.data;
       setView(data);
+      setStale(data.status === 'ready' && Boolean(data.lastUpdatedAt) && Date.now() - Date.parse(data.lastUpdatedAt!) > STALE_AFTER_MS);
       setAppliedPeriod(requestedPeriod);
       if (data.status === 'ready') {
         setInstitutionId(current => data.institutions.some(i => i.id === current) ? current
@@ -86,8 +97,10 @@ export default function OpenFinanceStatementDialog({ onClose, canViewSettings, o
         setInstitutionId('');
         setRows([]);
       }
+      return true;
     } catch {
       setError('Não foi possível consultar o extrato. Tente novamente.');
+      return false;
     } finally {
       setLoading(false);
     }
@@ -97,6 +110,40 @@ export default function OpenFinanceStatementDialog({ onClose, canViewSettings, o
     const frame = requestAnimationFrame(() => { void load(currentMonthPeriod()); });
     return () => cancelAnimationFrame(frame);
   }, [load]);
+
+  useEffect(() => {
+    open.current = true;
+    return () => { open.current = false; };
+  }, []);
+
+  async function refresh() {
+    setRefreshing(true);
+    setError('');
+    setMessage('');
+    try {
+      let result = await refreshOpenFinanceStatementAction();
+      for (let poll = 0; open.current && result.ok && result.data.status === 'updating' && poll < REFRESH_MAX_POLLS; poll++) {
+        await new Promise(resolve => setTimeout(resolve, REFRESH_POLL_MS));
+        if (open.current) result = await getOpenFinanceRefreshAction();
+      }
+      if (!open.current) return;
+      if (!result.ok) { setError(describeActionError(result)); return; }
+      const { status, lastUpdatedAt } = result.data;
+      if (status === 'updating') setMessage('O banco ainda está respondendo. Aguarde alguns minutos e clique em Consultar.');
+      else if (status === 'failed') setError('O banco não concluiu a atualização. Tente novamente mais tarde.');
+      else if (await load(appliedPeriod) && status !== 'reauthorize') {
+        const nextAt = lastUpdatedAt && new Date(Date.parse(lastUpdatedAt) + OPEN_FINANCE_REFRESH_INTERVAL_MS)
+          .toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        setMessage(status === 'recent'
+          ? `O extrato já foi atualizado na última hora. A próxima atualização fica liberada às ${nextAt}.`
+          : 'Extrato atualizado com o banco.');
+      }
+    } catch {
+      if (open.current) setError('Não foi possível atualizar o extrato. Tente novamente.');
+    } finally {
+      if (open.current) setRefreshing(false);
+    }
+  }
 
   const accountMissing = view?.status === 'not-connected' || view?.status === 'reauthorize';
   const institution = view?.status === 'ready' && view.institutions.find(i => i.id === institutionId);
@@ -110,7 +157,7 @@ export default function OpenFinanceStatementDialog({ onClose, canViewSettings, o
     else acc.missing++;
     return acc;
   }, { linked: 0, ignored: 0, found: 0, missing: 0, other: 0 }) : null;
-  const busy = loading || Boolean(ignoring);
+  const busy = loading || refreshing || Boolean(ignoring);
 
   return (
     <OpenFinanceDialog title="Extrato bancário" onClose={onClose}>
@@ -137,15 +184,22 @@ export default function OpenFinanceStatementDialog({ onClose, canViewSettings, o
               <input required type="date" min={period.start || undefined} value={period.end} disabled={loading}
                 onChange={(event) => setPeriod({ ...period, end: event.target.value })} className={openFinanceInputClass} />
             </label>
-            <button type="submit" className={openFinanceButtonClass} disabled={loading}>Consultar</button>
+            <button type="submit" className={openFinanceButtonClass} disabled={loading || refreshing}>Consultar</button>
           </form>
         )}
         {view?.status === 'ready' && (
           <>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="font-semibold">{view.bankName}</p>
-              {view.lastUpdatedAt && <p className="text-content-muted">Atualização do banco em {new Date(view.lastUpdatedAt).toLocaleString('pt-BR')}</p>}
+              <div className="flex flex-wrap items-center gap-3">
+                {view.lastUpdatedAt && <p className="text-content-muted">Atualização do banco em {new Date(view.lastUpdatedAt).toLocaleString('pt-BR')}</p>}
+                <button type="button" className={openFinanceButtonClass} disabled={busy} onClick={() => void refresh()}>
+                  {refreshing ? 'Atualizando…' : 'Atualizar agora'}
+                </button>
+              </div>
             </div>
+            {refreshing && <p role="status" className="text-content-muted">Buscando os movimentos novos no banco. Pode levar até dois minutos.</p>}
+            {stale && !refreshing && <p className="text-state-warning">Este extrato está desatualizado há mais de um dia. Clique em Atualizar agora para buscar os movimentos novos.</p>}
             {canViewSettings && (
               <label className="grid gap-1">
                 Instituição no sistema para conciliar este extrato

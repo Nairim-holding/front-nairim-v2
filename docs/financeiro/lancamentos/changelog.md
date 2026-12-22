@@ -7,6 +7,22 @@ Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 - **Razão** — agilizar a escolha de datas.
 - **Impacto** — Aplicar confirma o intervalo e a data de referência juntos. Cancelar descarta ambos e os outros filtros permanecem intactos. A primeira consulta já usa os três meses anteriores até hoje no horário local. A grade combina as dimensões padrão com as preferências de colunas e os ajustes manuais.
 
+### 2026-12-21 — Botão "Extrato bancário" passa a se chamar "Open Finance"
+
+**Arquivos** `src/app/dashboard/(financeiro)/lancamentos/page.tsx`.
+
+**Razão** Pedido do cliente.
+
+**Impacto** Só o nome do botão muda; a janela aberta continua com o título "Extrato bancário".
+
+### 2026-12-21 — Extrato: botão "Atualizar agora"
+
+**Arquivos** `OpenFinanceStatementDialog.tsx`, `src/core/use-cases/open-finance/connection.ts`, `src/infra/open-finance/pluggy.ts`, `src/server/actions/open-finance.ts`.
+
+**Razão** O extrato ficou parado em 17/12: sem o Auto-sync da Pluggy (só em Produção), nada pedia novos dados ao banco.
+
+**Impacto** O botão pede a atualização à Pluggy, acompanha por até dois minutos e recarrega o extrato. A Pluggy aceita uma atualização por hora (`CLIENT_IS_UPDATING_BEFORE_ALLOWED_FREQUENCY`); antes disso, o extrato informa o horário da próxima. O extrato avisa quando está há mais de um dia sem atualizar. Não cria nem altera lançamentos.
+
 ### 2026-12-21 — Líquido da locação usa o IRRF lançado
 
 **Arquivos** `src/infra/repositories/prisma-lease-credit-reconciliation-repository.ts`.

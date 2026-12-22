@@ -1,4 +1,5 @@
-import type { OpenFinanceConnection, OpenFinanceConnectionView, OpenFinanceItem, OpenFinancePeriod, OpenFinanceProfile } from '@/core/entities/open-finance';
+import type { OpenFinanceConnection, OpenFinanceConnectionView, OpenFinanceItem, OpenFinancePeriod, OpenFinanceProfile, OpenFinanceRefresh } from '@/core/entities/open-finance';
+import { OPEN_FINANCE_REFRESH_INTERVAL_MS } from '@/core/entities/open-finance';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/core/errors/domain-errors';
 import type { OpenFinanceProvider, OpenFinanceRepository } from '@/core/repositories/open-finance-repository';
 
@@ -136,6 +137,25 @@ export class OpenFinanceUseCases {
     return { status: 'ready' as const, ...statement, bankName: item.connector.name, lastUpdatedAt: item.lastUpdatedAt };
   }
 
+  /** Pede ao banco os movimentos novos. O andamento é lido em `getRefresh`. */
+  async refresh(companyId: string): Promise<OpenFinanceRefresh> {
+    const { itemId, item } = await this.requireLinkedItem(companyId);
+    const lastUpdatedAt = item?.lastUpdatedAt ?? null;
+    if (!item || getItemState(item) === 'reauthorize') return { status: 'reauthorize', lastUpdatedAt };
+    if (item.status === 'UPDATING') return { status: 'updating', lastUpdatedAt };
+    if (lastUpdatedAt && Date.now() - Date.parse(lastUpdatedAt) < OPEN_FINANCE_REFRESH_INTERVAL_MS) return { status: 'recent', lastUpdatedAt };
+    await this.provider.updateItem(itemId);
+    return { status: 'updating', lastUpdatedAt };
+  }
+
+  async getRefresh(companyId: string): Promise<OpenFinanceRefresh> {
+    const { item } = await this.requireLinkedItem(companyId);
+    const lastUpdatedAt = item?.lastUpdatedAt ?? null;
+    if (!item || getItemState(item) === 'reauthorize') return { status: 'reauthorize', lastUpdatedAt };
+    if (item.status === 'UPDATING') return { status: 'updating', lastUpdatedAt };
+    return { status: item.status === 'UPDATED' ? 'updated' : 'failed', lastUpdatedAt };
+  }
+
   async disconnect(companyId: string) {
     const connection = await this.repository.find(companyId);
     if (!connection) return null;
@@ -151,6 +171,14 @@ export class OpenFinanceUseCases {
       if (current?.id === connection.id) throw new ConflictError('A conexão mudou durante a operação. Tente novamente.');
     }
     return null;
+  }
+
+  private async requireLinkedItem(companyId: string) {
+    const connection = await this.requireConnection(companyId);
+    if (!connection.item_id || !connection.account_id) throw new ConflictError('Conclua o vínculo da conta bancária primeiro.');
+    const item = await this.provider.getItem(connection.item_id);
+    if (item) verifyItem(connection, item);
+    return { itemId: connection.item_id, item };
   }
 
   private async requireConnection(companyId: string) {
