@@ -53,6 +53,8 @@ O código sobe desligado. Nesta ordem, em cada ambiente:
 4. Recriar o contêiner do Nairim.
 5. Cada pessoa conecta o próprio WhatsApp.
 
+**iHolding:** tem Evolution própria, só na rede interna dela. O deploy já aplica a migration; para ligar, rode uma vez `bash deploy/iholding/setup-whatsapp.sh` em `/var/www/iholding`.
+
 Não conecte o mesmo telefone em dois ambientes (ex.: produção e teste): os dois responderiam. Se copiar o banco de produção para outro ambiente, apague lá as linhas de `WhatsappConnection`: elas apontam para as instâncias de produção.
 
 **Desligar:** `WHATSAPP_AGENT_ENABLED=false` (ambiente) ou "Desconectar" no painel (pessoa).

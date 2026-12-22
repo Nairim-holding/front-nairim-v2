@@ -1,5 +1,12 @@
 # Histórico
 
+### 2026-12-22 — Ativação do WhatsApp na iHolding
+**Arquivos** `docker-compose.iholding.yml` (Evolution e Redis próprios, perfil `whatsapp`), `deploy/iholding/setup-whatsapp.sh` (novo), `deploy/iholding/compose.test.mjs`, `deploy/iholding/README.md`.
+
+**Razão** A iHolding é isolada do Nairim e não pode dividir com ele a chave nem as sessões do WhatsApp.
+
+**Impacto** O deploy não muda nada sozinho: o agente só liga depois de rodar o script na VPS. Ver [WhatsApp](whatsapp.md#ativação).
+
 ### 2026-12-22 — Agente no WhatsApp (somente leitura)
 **Arquivos** `src/core/whatsapp/`, `src/infra/whatsapp/evolution-client.ts`, `src/infra/repositories/prisma-whatsapp-repository.ts`, `src/server/services/whatsapp-agent.ts`, `src/server/actions/whatsapp-agent.ts`, `src/app/api/whatsapp/webhook/[instance]/route.ts`, `src/components/whatsapp/` (novos); `src/infra/factories/ai-chat-factory.ts` (`openChatTurn`), `src/app/api/ai/chat/route.ts`, `src/shared/data/ai-chat-terms.ts`, `docker-compose.evolution.yml` (volta ao repositório) e `docker/evolution/` (imagem com ajustes).
 

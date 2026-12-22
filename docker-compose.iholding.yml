@@ -57,6 +57,11 @@ services:
       AI_CACHE_KEY_SECRET: ${AI_CACHE_KEY_SECRET:-}
       # Cifra as chaves de modelos cadastradas em Configuracoes. Nao trocar depois de usada.
       AI_KEYS_ENCRYPTION_KEY: ${AI_KEYS_ENCRYPTION_KEY:-}
+      # Agente no WhatsApp: preenchidas por deploy/iholding/setup-whatsapp.sh. Vazias = icone oculto.
+      WHATSAPP_AGENT_ENABLED: ${WHATSAPP_AGENT_ENABLED:-false}
+      EVOLUTION_API_URL: http://iholding-evolution:8080
+      EVOLUTION_API_KEY: ${EVOLUTION_API_KEY:-}
+      WHATSAPP_WEBHOOK_BASE_URL: http://iholding-front:3000
     volumes:
       - app_backups:/app/backup
     depends_on:
@@ -206,6 +211,68 @@ services:
       iholding-front: { condition: service_healthy }
     restart: unless-stopped
 
+  # Evolution propria da iholding, so na rede interna. Imagem com os ajustes de
+  # docker/evolution (le apenas a conversa da pessoa com ela mesma): nao trocar
+  # pela original. O perfil evita que suba antes do setup-whatsapp.sh.
+  iholding-evolution:
+    build: ./docker/evolution
+    image: nairim-evolution-api:2.3.7-nairim
+    profiles: [whatsapp]
+    environment:
+      SERVER_URL: http://iholding-evolution:8080
+      DATABASE_ENABLED: "true"
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgresql://iholding_evolution:${EVOLUTION_DB_PASSWORD:-}@iholding-postgres:5432/iholding_evolution?schema=public
+      DATABASE_CONNECTION_CLIENT_NAME: iholding_evolution
+      DATABASE_SAVE_DATA_INSTANCE: "true"
+      DATABASE_SAVE_DATA_NEW_MESSAGE: "false"
+      DATABASE_SAVE_MESSAGE_UPDATE: "false"
+      DATABASE_SAVE_DATA_CONTACTS: "false"
+      DATABASE_SAVE_DATA_CHATS: "false"
+      DATABASE_SAVE_DATA_LABELS: "false"
+      DATABASE_SAVE_DATA_HISTORIC: "false"
+      CACHE_REDIS_ENABLED: "true"
+      CACHE_REDIS_URI: redis://iholding-evolution-redis:6379/6
+      CACHE_REDIS_PREFIX_KEY: iholding_evolution
+      CACHE_REDIS_SAVE_INSTANCES: "false"
+      CACHE_LOCAL_ENABLED: "false"
+      AUTHENTICATION_API_KEY: ${EVOLUTION_API_KEY:-}
+      LANGUAGE: pt-BR
+      # Sem VERBOSE: esse nivel escreve o conteudo das mensagens no log.
+      LOG_LEVEL: ERROR,WARN,INFO
+      TELEMETRY_ENABLED: "false"
+    volumes:
+      - evolution_instances:/evolution/instances
+    depends_on:
+      iholding-postgres: { condition: service_healthy }
+      iholding-evolution-redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "1m"
+        max-file: "1"
+
+  iholding-evolution-redis:
+    image: redis:7-alpine
+    profiles: [whatsapp]
+    command: redis-server --appendonly yes
+    volumes:
+      - evolution_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+    logging: *logging
+
   iholding-storage-admin:
     image: ${MINIO_MC_IMAGE:?Informe uma imagem mc homologada e fixada}
     profiles: [operations]
@@ -227,3 +294,5 @@ volumes:
   minio_data:
   app_backups:
   scheduler_state:
+  evolution_instances:
+  evolution_redis_data:

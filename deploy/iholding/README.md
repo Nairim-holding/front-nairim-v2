@@ -368,6 +368,21 @@ O script pede a chave da DeepSeek sem mostrar na tela, cria o usuario somente
 leitura do banco, grava as variaveis em `.env.iholding` e recria o front. Sem
 ele o chat fica oculto. Detalhes em `docs/plataforma/assistente-ia/operacao.md`.
 
+### Agente no WhatsApp
+
+Depois do `setup-ai.sh` e do deploy que aplicou a migration do agente, rode uma vez:
+
+```bash
+cd /var/www/iholding && bash deploy/iholding/setup-whatsapp.sh
+```
+
+O script gera a chave e a senha da Evolution (sem mostrar), cria o banco
+`iholding_evolution` no PostgreSQL da iholding, sobe a Evolution propria na rede
+interna, grava as variaveis em `.env.iholding` e recria o front. Sem ele o icone
+fica oculto. Para desligar, troque `WHATSAPP_AGENT_ENABLED` para `false` e recrie
+o front. O deploy nao atualiza a Evolution: se `docker/evolution` mudar, rode o
+script de novo. Detalhes em `docs/plataforma/assistente-ia/whatsapp.md`.
+
 ### Empresa da pagina principal
 
 Como SUPER_ADMIN, abra Configuracoes > Pagina principal, selecione uma empresa

@@ -53,6 +53,19 @@ test('Compose resolve isolamento, conexoes internas, rotas e volumes sem motor D
     assert.equal(front.environment.AI_CHAT_ENABLED, 'false');
     assert.equal(front.environment.DEEPSEEK_API_KEY, '');
     assert.ok(!('DEEPSEEK_API_KEY' in config.services['iholding-logs-worker'].environment));
+    // Sem o setup-whatsapp.sh, o agente fica desligado e a Evolution nem sobe.
+    assert.equal(front.environment.WHATSAPP_AGENT_ENABLED, 'false');
+    assert.equal(front.environment.EVOLUTION_API_KEY, '');
+    assert.ok(!('iholding-evolution' in config.services));
+    const whatsapp = JSON.parse(execFileSync('docker', [...args.slice(0, -1), '--profile', 'whatsapp', 'config', '--format', 'json'], { encoding: 'utf8', env: fixtureEnv })).services;
+    const evolution = whatsapp['iholding-evolution'];
+    assert.match(evolution.image, /-nairim$/, 'a imagem original le conversas de terceiros');
+    assert.equal(new URL(front.environment.EVOLUTION_API_URL).hostname, 'iholding-evolution');
+    assert.equal(new URL(evolution.environment.DATABASE_CONNECTION_URI).pathname, '/iholding_evolution');
+    for (const service of [evolution, whatsapp['iholding-evolution-redis']]) {
+      assert.ok(!service.ports?.length && !service.container_name && !service.labels, 'Evolution so na rede interna');
+      assert.deepEqual(Object.keys(service.networks), ['default']);
+    }
     assert.equal(front.labels['traefik.http.routers.iholding-front.rule'], 'Host(`iholding.com.br`)');
     assert.equal(front.depends_on['iholding-migrate'].condition, 'service_completed_successfully');
     const worker = config.services['iholding-logs-worker'];
