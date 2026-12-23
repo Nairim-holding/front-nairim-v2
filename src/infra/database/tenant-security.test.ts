@@ -11,7 +11,7 @@ const state = vi.hoisted(() => ({ handlers: {} as Record<string, Handler> }));
 vi.mock('@/infra/config/env', () => ({ env: { DATABASE_URL: 'unused', NODE_ENV: 'test' } }));
 vi.mock('@prisma/adapter-pg', () => ({ PrismaPg: class {} }));
 vi.mock('@/generated/prisma/client', () => ({ PrismaClient: class {
-  $extends(config: { query: { $allModels: Record<string, Handler> } }) { state.handlers = config.query.$allModels; return {}; }
+  $extends(config: { query: { $allModels: Record<string, Handler> } }) { state.handlers = config.query.$allModels; return { $extends: () => ({}) }; }
 } }));
 
 import { injectCreate, injectRead, injectUpdate } from './prisma';

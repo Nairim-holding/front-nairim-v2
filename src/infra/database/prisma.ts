@@ -11,6 +11,7 @@ import { recoverInBackground } from '@/infra/company-databases/recovery';
 import { configureRegistry } from '@/infra/company-databases/registry';
 import { createRoutedPrisma } from '@/infra/company-databases/routed-prisma';
 import { prepareCompanyDatabase } from '@/infra/company-databases/structure-files';
+import { presentFileUrls } from '@/infra/storage/file-url';
 
 /**
  * Client Prisma com extensão MULTI-TENANT.
@@ -174,6 +175,16 @@ export function createTenantPrismaClient(poolConfig: ConstructorParameters<typeo
               .map((item) => ({ ...item, company_id: companyId })) } as typeof args;
           }
           return query(args);
+        },
+      },
+    },
+  }).$extends({
+    query: {
+      $allModels: {
+        // Arquivos enviados: todo resultado entrega o endereço da rota
+        // autenticada, nunca a URL do armazenamento (que é privado).
+        async $allOperations({ args, query }) {
+          return presentFileUrls(await query(args));
         },
       },
     },

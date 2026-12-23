@@ -31,12 +31,7 @@ mc admin user add local "$MINIO_ACCESS_KEY" "$MINIO_SECRET_KEY"
 mc admin policy create local iholding-app /tmp/app-policy.json
 mc admin policy attach local iholding-app --user "$MINIO_ACCESS_KEY"
 
-# Mesmo modelo de URLs publicas do sistema existente: GET de objetos, sem
-# listagem publica do bucket nem escrita anonima.
-cat > /tmp/public-policy.json <<EOF
-{"Version":"2012-10-17","Statement":[
-  {"Effect":"Allow","Principal":{"AWS":["*"]},"Action":["s3:GetObject"],"Resource":["arn:aws:s3:::$MINIO_BUCKET/*"]}
-]}
-EOF
-mc anonymous set-json /tmp/public-policy.json "local/$MINIO_BUCKET"
+# Bucket privado: o navegador abre os arquivos por /api/files, que confere
+# login, empresa e permissao. Nunca libere acesso anonimo aqui.
+mc anonymous set private "local/$MINIO_BUCKET"
 echo 'Bucket e credencial de aplicacao configurados.'

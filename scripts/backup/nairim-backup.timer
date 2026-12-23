@@ -1,0 +1,10 @@
+[Unit]
+Description=Backup do Nairim e da iHolding todo dia as 03:30
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+# Servidor desligado no horario: faz assim que ligar.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -201,10 +201,9 @@ Reexecutar para o mesmo cadastro inicial nao altera senhas. Depois de confirmar
 o primeiro login, remova o valor de `BOOTSTRAP_ADMIN_PASSWORD` do arquivo.
 Novos usuarios e alteracoes da empresa devem ser feitos pela interface.
 
-O bucket e configurado para leitura publica por URL, igual ao modelo atual
-de arquivos do sistema. A aplicacao recebe um usuario MinIO limitado ao bucket;
-escrita e listagem nao sao anonimas. Documentos seguem esse modelo de URLs
-publicas; uma exigencia de arquivos privados precisaria de mudanca no app.
+O bucket e privado. O navegador abre os arquivos por `/api/files`, que confere
+login, empresa e permissao; so as fotos da vitrine e a identidade visual abrem
+sem login. Detalhes em `docs/plataforma/arquivos/_index.md`.
 
 ## 4. Validacao funcional na VPS
 
@@ -249,6 +248,9 @@ formulario de contato da vitrine precisa de implementacao especifica para
 funcionar; nao exige copiar o antigo backend Express para os modulos migrados.
 
 ## 5. Backup e recuperacao
+
+O backup diario automatico da VPS ja cobre a iholding, com teste de restauracao:
+veja `docs/plataforma/backups/_index.md`. O script abaixo e a copia manual.
 
 ```bash
 bash deploy/iholding/backup.sh
