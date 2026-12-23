@@ -179,6 +179,11 @@ export type FinancialInstitution = Prisma.FinancialInstitutionModel
  */
 export type OpenFinanceConnection = Prisma.OpenFinanceConnectionModel
 /**
+ * Model OpenFinanceSettings
+ * Modo do Open Finance da empresa, escolhido em Configurações. Sem linha = "bank".
+ */
+export type OpenFinanceSettings = Prisma.OpenFinanceSettingsModel
+/**
  * Model OpenFinanceIgnoredMovement
  * Movimento do extrato Open Finance marcado como "Ignorar": não terá lançamento
  * próprio (ex.: guia única de PIS + COFINS que no sistema são dois lançamentos).

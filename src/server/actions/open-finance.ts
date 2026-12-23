@@ -1,7 +1,8 @@
 'use server';
 
 import { z } from 'zod';
-import { resolveViewAccess, withPermission, withPermissions } from '@/infra/auth/session';
+import { OPEN_FINANCE_SOURCES } from '@/core/entities/open-finance';
+import { assertAdmin, resolveViewAccess, withPermission, withPermissions } from '@/infra/auth/session';
 import { openFinanceUseCases, reconciliation } from '@/infra/factories/open-finance-factory';
 import { openFinanceAdvisor } from '@/infra/ai/open-finance-advisor';
 import { runAction } from '@/shared/actions/action-result';
@@ -10,6 +11,19 @@ const uuid = z.string().uuid();
 const date = z.string().date();
 const periodSchema = z.object({ start: date, end: date, cursor: z.string().min(1).max(2048).optional() })
   .refine(({ start, end }) => start <= end, 'A data inicial deve ser anterior ou igual à data final.');
+
+/** Modo do Open Finance da empresa (grátis ou pago), escolhido em Configurações. */
+export async function getOpenFinanceSettingsAction() {
+  return runAction(() => withPermission('settings', 'view', ({ company_id }) =>
+    openFinanceUseCases.getSettings(company_id)));
+}
+
+export async function saveOpenFinanceSourceAction(input: unknown) {
+  return runAction(() => withPermission('settings', 'edit', session => {
+    assertAdmin(session);
+    return openFinanceUseCases.setSource(session.company_id, z.enum(OPEN_FINANCE_SOURCES).parse(input));
+  }));
+}
 
 export async function getOpenFinanceConnectionAction() {
   return runAction(() => withPermission('financial-institutions', 'view', ({ company_id }) =>

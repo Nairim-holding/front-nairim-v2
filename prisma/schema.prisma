@@ -36,6 +36,7 @@ model Company {
   leases                  Lease[]
   financial_institutions  FinancialInstitution[]
   open_finance_connection OpenFinanceConnection?
+  open_finance_settings   OpenFinanceSettings?
   open_finance_ignored_movements OpenFinanceIgnoredMovement[]
   cards                   Card[]
   transactions            Transaction[]
@@ -884,6 +885,17 @@ model OpenFinanceConnection {
   profile    String
   item_id    String?  @unique
   account_id String?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  company    Company  @relation(fields: [company_id], references: [id])
+}
+
+/// Modo do Open Finance da empresa, escolhido em Configurações. Sem linha = "bank".
+model OpenFinanceSettings {
+  id         String   @id @default(uuid())
+  company_id String   @unique
+  /// bank = pago, direto no banco | meu-pluggy = grátis, pelo Meu Pluggy.
+  source     String   @default("bank") @db.VarChar(20)
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
   company    Company  @relation(fields: [company_id], references: [id])

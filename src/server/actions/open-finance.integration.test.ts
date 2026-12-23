@@ -163,3 +163,25 @@ it.each([[ref, 'pending', date], [third, 'completed', '2026-12-09']] as const)('
   });
   expect(await prisma.transaction.count()).toBe(count);
 });
+
+it('desconectar solta os vínculos só da própria empresa e mantém os lançamentos', async () => {
+  // Com conta ligada, o modo não muda; a escolha de uma empresa não afeta a outra.
+  expect(await actions.getOpenFinanceSettingsAction()).toMatchObject({ ok: true, data: { enabled: true, source: 'bank', connected: true } });
+  expect(await actions.saveOpenFinanceSourceAction('meu-pluggy')).toMatchObject({ ok: false, status: 409 });
+  const { PrismaOpenFinanceRepository } = await import('@/infra/repositories/prisma-open-finance-repository');
+  const repository = new PrismaOpenFinanceRepository();
+  await prisma.transaction.update({ where: { id: 'hidden' }, data: { open_finance_movement_id: second.movementId } });
+  const before = await prisma.transaction.count({ where: { company_id: 'a' } });
+  const connection = await repository.find('a');
+  expect(await repository.remove({ ...connection!, item_id: null })).toBe(false);
+  expect(await prisma.transaction.count({ where: { company_id: 'a', open_finance_movement_id: { not: null } } })).toBeGreaterThan(0);
+  expect(await repository.remove(connection!)).toBe(true);
+  expect(await repository.find('a')).toBeNull();
+  expect(await prisma.transaction.count({ where: { company_id: 'a', open_finance_movement_id: { not: null } } })).toBe(0);
+  expect(await prisma.transaction.count({ where: { company_id: 'a' } })).toBe(before);
+  expect(await prisma.transaction.findUnique({ where: { id: 'hidden' } })).toMatchObject({ open_finance_movement_id: second.movementId });
+  expect(await actions.saveOpenFinanceSourceAction('outro')).toMatchObject({ ok: false });
+  expect(await actions.saveOpenFinanceSourceAction('meu-pluggy')).toMatchObject({ ok: true, data: { source: 'meu-pluggy', connected: false } });
+  expect(await actions.getOpenFinanceSettingsAction()).toMatchObject({ ok: true, data: { source: 'meu-pluggy' } });
+  expect(await repository.getSource('b')).toBe('bank');
+});

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { OpenFinanceConnection } from '@/core/entities/open-finance';
+import type { OpenFinanceConnection, OpenFinanceSource } from '@/core/entities/open-finance';
 import type { OpenFinanceRepository } from '@/core/repositories/open-finance-repository';
 import { OpenFinanceUseCases } from '@/core/use-cases/open-finance/connection';
 import { PluggyOpenFinanceProvider } from '@/infra/open-finance/pluggy';
@@ -14,6 +14,7 @@ const postedId = '05555555-0000-4000-8000-000000000005';
 const pendingId = '06666666-0000-4000-8000-000000000006';
 const period = { start: '2026-11-01', end: '2026-11-30' };
 const personal = { id: 601, type: 'PERSONAL_BANK', name: 'Banco PF', country: 'BR', isOpenFinance: true, products: ['ACCOUNTS', 'TRANSACTIONS'] };
+const meuPluggy = { id: 200, type: 'PERSONAL_BANK', name: 'MeuPluggy', country: 'BR', isOpenFinance: false, products: ['ACCOUNTS', 'TRANSACTIONS'] };
 const business = { ...personal, id: 602, type: 'BUSINESS_BANK', name: 'Banco PJ' };
 
 beforeEach(() => {
@@ -64,6 +65,7 @@ function mockApi() {
     revoke: () => { executionStatus = 'USER_AUTHORIZATION_REVOKED'; },
     finish: (next: string) => { status = next; },
     synchronize: () => { lastUpdatedAt = '2026-11-30T13:00:00.000Z'; },
+    viaMeuPluggy: () => { connector = meuPluggy; },
     personalAccount: () => { connector = personal; },
     otherOwner: () => { owner = 'other-connection'; },
     removed: () => removed,
@@ -73,7 +75,10 @@ function mockApi() {
 function setup() {
   const api = mockApi();
   const connections = new Map<string, OpenFinanceConnection>();
+  let source: OpenFinanceSource = 'bank';
   const repository: OpenFinanceRepository = {
+    async getSource() { return source; },
+    async setSource(_companyId, next) { source = next; },
     async find(companyId) { return connections.get(companyId) ?? null; },
     async create(companyId, profile) {
       const connection = { id: connectionId, profile, item_id: null, account_id: null };
@@ -139,6 +144,25 @@ describe('Extrato de uma conta por Open Finance', () => {
     expect(movementsRequests()).toHaveLength(3);
     await cases.disconnect('empresa');
     expect(removed()).toBe(true);
+  });
+
+  it('no modo grátis, conecta conta PJ pelo Meu Pluggy sem atualização manual nem renovação por aqui', async () => {
+    const { cases, requests, viaMeuPluggy, otherOwner } = setup();
+    await expect(cases.setSource('empresa', 'meu-pluggy')).resolves.toEqual({ enabled: true, source: 'meu-pluggy', connected: false });
+    expect(await cases.getConnection('empresa')).toEqual({ enabled: true, source: 'meu-pluggy', connection: null });
+    expect((await cases.start('empresa', 'PJ')).connectorIds).toEqual([200]);
+    await expect(cases.attach('empresa', itemId)).rejects.toMatchObject({ statusCode: 409 });
+    viaMeuPluggy();
+    await cases.attach('empresa', itemId);
+    await expect(cases.setSource('empresa', 'bank')).rejects.toMatchObject({ statusCode: 409 });
+    await cases.selectAccount('empresa', accountId);
+    expect((await cases.getConnection('empresa')).connection).toMatchObject({ status: 'connected', source: 'meu-pluggy' });
+    await expect(cases.getStatement('empresa', period)).resolves.toMatchObject({ status: 'ready', source: 'meu-pluggy' });
+    await expect(cases.refresh('empresa')).resolves.toMatchObject({ status: 'automatic' });
+    expect(requests.mock.calls.some(([, init]) => init?.method === 'PATCH')).toBe(false);
+    await expect(cases.start('empresa', 'PJ')).rejects.toMatchObject({ statusCode: 409 });
+    otherOwner();
+    await expect(cases.getStatement('empresa', period)).rejects.toMatchObject({ statusCode: 403 });
   });
 
   it('atualiza o banco a pedido, sem repetir pedido em andamento ou recente', async () => {

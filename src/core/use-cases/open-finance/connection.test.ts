@@ -7,10 +7,12 @@ const draft = { id: 'draft-pf', company_id: 'company', profile: 'PF' as const, i
 function setup(existing: object) {
   const repository = {
     find: vi.fn().mockResolvedValue(existing),
+    getSource: vi.fn().mockResolvedValue('bank'),
     create: vi.fn().mockResolvedValue({ ...draft, id: 'draft-pj', profile: 'PJ' }),
     remove: vi.fn().mockResolvedValue(true),
   };
   const provider = {
+    isConfigured: vi.fn().mockReturnValue(true),
     getConnectorIds: vi.fn().mockResolvedValue([1]),
     createConnectToken: vi.fn().mockResolvedValue('token'),
   };
@@ -18,7 +20,7 @@ function setup(existing: object) {
     repository as unknown as OpenFinanceRepository,
     provider as unknown as OpenFinanceProvider,
   );
-  return { repository, useCases };
+  return { repository, provider, useCases };
 }
 
 describe('troca de perfil do Open Finance', () => {
@@ -36,5 +38,18 @@ describe('troca de perfil do Open Finance', () => {
 
     await expect(useCases.start('company', 'PJ')).rejects.toThrow('Desconecte');
     expect(repository.remove).not.toHaveBeenCalled();
+  });
+});
+
+describe('ambiente sem a Pluggy configurada', () => {
+  it('responde "não configurado" sem consultar as tabelas do Open Finance', async () => {
+    const { repository, provider, useCases } = setup(draft);
+    provider.isConfigured.mockReturnValue(false);
+
+    await expect(useCases.getSettings('company')).resolves.toEqual({ enabled: false, source: 'bank', connected: false });
+    await expect(useCases.getConnection('company')).resolves.toEqual({ enabled: false, source: 'bank', connection: null });
+    await expect(useCases.setSource('company', 'meu-pluggy')).rejects.toMatchObject({ statusCode: 409 });
+    expect(repository.find).not.toHaveBeenCalled();
+    expect(repository.getSource).not.toHaveBeenCalled();
   });
 });

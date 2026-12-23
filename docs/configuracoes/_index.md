@@ -7,7 +7,7 @@ Configurações da empresa, backup e restauração, transferência de cadastros 
 | Menu | Configurações |
 | Rota | `/dashboard/configuracoes` |
 | Permissão | recurso `settings` (ver, criar, editar, excluir) |
-| Modelos Prisma | `Company`, `CompanyBranding`, `AiModelProfile`, `AiModelPreference`, `AiUsageDaily` |
+| Modelos Prisma | `Company`, `CompanyBranding`, `AiModelProfile`, `AiModelPreference`, `AiUsageDaily`, `OpenFinanceSettings` |
 | Server | `server/actions/backup.ts`, `server/actions/table-transfer.ts`, `server/actions/company-data-deletion.ts`, `server/actions/log-management.ts` |
 | Domínio | `core/use-cases/backup/crud.ts`, `core/use-cases/transfer/ensure-categories.ts`, `core/entities/backup.ts`, `core/entities/transfer.ts` |
 | Infra | — |
