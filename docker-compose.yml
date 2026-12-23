@@ -90,12 +90,8 @@ services:
       - "traefik.http.routers.minio-api.tls.certresolver=myresolver"
       - "traefik.http.routers.minio-api.service=minio-api"
       - "traefik.http.services.minio-api.loadbalancer.server.port=9000"
-      # Rota do Console/Painel administrativo (porta 9001)
-      - "traefik.http.routers.minio-console.rule=Host(`cdn-painel.nairim.com.br`)"
-      - "traefik.http.routers.minio-console.entrypoints=websecure"
-      - "traefik.http.routers.minio-console.tls.certresolver=myresolver"
-      - "traefik.http.routers.minio-console.service=minio-console"
-      - "traefik.http.services.minio-console.loadbalancer.server.port=9001"
+      # O painel (porta 9001) não tem rota na internet: quem entra nele vê e apaga
+      # todos os arquivos. Para usar, abra um túnel SSH até o container.
     networks:
       - traefik-public
       - default
