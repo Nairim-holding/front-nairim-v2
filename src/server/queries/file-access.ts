@@ -56,14 +56,17 @@ async function isBranding(key: string, stored: { in: string[] }): Promise<boolea
   }));
 }
 
-/** Mesmo recorte de `PrismaPublicRepository`: imagens ativas de imóveis ativos da empresa da vitrine. */
+/** Mesmo recorte de `PrismaPublicRepository`: imagens ativas dos imóveis disponíveis da empresa do site. */
 async function isVitrinePhoto(stored: { in: string[] }): Promise<boolean> {
   const slug = await getPublicSiteCompanySlug().catch(() => null);
   if (!slug) return false;
   const company = await prisma.company.findFirst({ where: { slug, is_active: true, deleted_at: null }, select: { id: true } });
   if (!company) return false;
-  return runWithTenant(company.id, async () => Boolean(await prisma.document.findFirst({
-    where: { file_path: stored, type: 'IMAGE', deleted_at: null, property: { deleted_at: null } },
-    select: { id: true },
-  })));
+  return runWithTenant(company.id, async () => {
+    const photos = await prisma.document.findMany({
+      where: { file_path: stored, type: 'IMAGE', deleted_at: null, property: { deleted_at: null } },
+      select: { property: { select: { values: { where: { deleted_at: null }, orderBy: { created_at: 'desc' }, take: 1, select: { status: true } } } } },
+    });
+    return photos.some(({ property }) => property?.values[0]?.status === 'AVAILABLE');
+  });
 }

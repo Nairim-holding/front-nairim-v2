@@ -63,14 +63,21 @@ describe.skipIf(!TEST_SERVER_URL)('acesso aos arquivos enviados', { timeout: 60_
       for (const company of ['nairim', 'beta']) {
         await client.query(`INSERT INTO "PropertyType" (id, company_id, description, updated_at) VALUES ($1 || '-tipo', $1, 'Casa', now())`, [company]);
         await client.query(`INSERT INTO "Owner" (id, company_id, name, internal_code, updated_at) VALUES ($1 || '-dono', $1, 'Dono', $1, now())`, [company]);
-        for (const [id, deleted] of [['ativo', null], ['excluido', new Date()]]) {
+        for (const [id, deleted] of [['ativo', null], ['alugado', null], ['excluido', new Date()]]) {
           await client.query(`INSERT INTO "Property" (id, company_id, title, type_id, owner_id, bedrooms, bathrooms, half_bathrooms, garage_spaces, area_total, area_built, frontage, furnished, floor_number, tax_registration, deleted_at, updated_at)
             VALUES ($1 || '-' || $2, $1, 'Casa', $1 || '-tipo', $1 || '-dono', 1, 1, 0, 0, 1, 1, 1, false, 0, $1 || $2, $3, now())`, [company, id, deleted]);
         }
+        // Alugado: já esteve disponível, mas o valor mais recente diz que não está mais.
+        for (const [property, status, day] of [['ativo', 'AVAILABLE', 1], ['excluido', 'AVAILABLE', 1], ['alugado', 'AVAILABLE', 1], ['alugado', 'OCCUPIED', 2]]) {
+          await client.query(`INSERT INTO "PropertyValue" (id, property_id, condo_fee, property_tax, status, created_at, updated_at)
+            VALUES (gen_random_uuid()::text, $1 || '-' || $2, 0, 0, $3::"PropertyStatus", make_date(2026, 1, $4::int), now())`, [company, property, status, day]);
+        }
+        await client.query(`UPDATE "Property" SET notes = 'chave com o vizinho', registration_number = 'M-1' WHERE company_id = $1`, [company]);
         const add = (id: string, property: string, type: string, file: string, deleted: Date | null = null) => client.query(
           `INSERT INTO "Document" (id, company_id, property_id, file_path, file_type, type, deleted_at, updated_at) VALUES ($1 || $2, $1, $1 || '-' || $3, $4, 'x', $5::"DocumentType", $6, now())`,
           [company, id, property, CDN + file, type, deleted]);
         await add('foto', 'ativo', 'IMAGE', `properties/${company}/foto.avif`);
+        await add('fotoalugado', 'alugado', 'IMAGE', `properties/${company}/alugado.avif`);
         await add('escritura', 'ativo', 'TITLE_DEED', `properties/${company}/Escritura nº 5 #1 100%.pdf`);
         await add('apagada', 'ativo', 'IMAGE', `properties/${company}/apagada.avif`, new Date());
         await add('deexcluido', 'excluido', 'IMAGE', `properties/${company}/excluido.avif`);
@@ -90,11 +97,25 @@ describe.skipIf(!TEST_SERVER_URL)('acesso aos arquivos enviados', { timeout: 60_
     expect(await status('properties/nairim/foto.avif')).toBe(200);
     expect(await status('companies/beta/logo.svg')).toBe(200);
     state.opened = [];
-    for (const key of [DEED, 'properties/beta/foto.avif', 'properties/nairim/apagada.avif', 'properties/nairim/excluido.avif',
+    for (const key of [DEED, 'properties/beta/foto.avif', 'properties/nairim/apagada.avif', 'properties/nairim/excluido.avif', 'properties/nairim/alugado.avif',
       'companies/beta/outro.svg', 'users/corretor/photo/eu.png', 'nao/existe.pdf']) {
       expect(await status(key), key).toBe(401);
     }
     expect(state.opened).toEqual([]);
+  });
+
+  it('a vitrine entrega só imóveis disponíveis da empresa do site, sem dados internos', async () => {
+    const { getPublicPropertiesAction, getPublicPropertyByIdAction } = await import('@/server/actions/public');
+    const list = await getPublicPropertiesAction({ company_id: 'beta', slug: 'beta', status: 'OCCUPIED' });
+    expect(list.ok && [list.data.items.map(({ id }) => id), list.data.meta.total]).toEqual([['nairim-ativo'], 1]);
+    // Chamada como a versão antiga: a empresa enviada pelo navegador não vale nada.
+    const forged = await (getPublicPropertiesAction as (...args: unknown[]) => ReturnType<typeof getPublicPropertiesAction>)('beta', {});
+    expect(forged.ok && forged.data.items.filter(({ id }) => !id.startsWith('nairim-'))).toEqual([]);
+    expect(JSON.stringify(list)).not.toMatch(/vizinho|M-1/);
+
+    const byId = async (id: string) => { const result = await getPublicPropertyByIdAction(id); return result.ok ? result.data?.id ?? null : result.error; };
+    expect([await byId('nairim-ativo'), await byId('nairim-alugado'), await byId('nairim-excluido'), await byId('beta-ativo')])
+      .toEqual(['nairim-ativo', null, null, null]);
   });
 
   it('token adulterado ou de usuário removido vale como sem login', async () => {

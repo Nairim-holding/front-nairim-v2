@@ -9,7 +9,6 @@ import type {
   PublicPropertyType,
 } from '@/core/entities/public-property';
 import {
-  GetAvailablePropertiesUseCase,
   GetPublicAgenciesUseCase,
   GetPublicCompanyBySlugUseCase,
   GetPublicOwnersUseCase,
@@ -24,7 +23,7 @@ import { parsePublicListParams } from '@/shared/validators/public';
  * Testes do módulo Public (Módulo 12) — parte vitrine `/public/:companySlug`.
  *  - `paginatePublic`: fidelidade ao `paginate` do PublicService (clamp [1,100]).
  *  - `parsePublicListParams`: fidelidade ao `PublicController.listParams`.
- *  - Delegação dos use-cases ao repositório (incl. `onlyAvailable` e company por slug).
+ *  - Delegação dos use-cases ao repositório (incl. company por slug).
  */
 
 function emptyPaginated<T>(items: T[]): PublicPaginated<T> {
@@ -45,7 +44,7 @@ class InMemoryPublicRepository implements PublicRepository {
     this.last.push({ method: 'getCompanyBySlug', params: { slug } });
     return this.company;
   }
-  async getProperties(params: { limit?: number; page?: number; search?: string; onlyAvailable?: boolean }): Promise<PublicPaginated<PublicProperty>> {
+  async getProperties(params: { limit?: number; page?: number; search?: string }): Promise<PublicPaginated<PublicProperty>> {
     this.last.push({ method: 'getProperties', params });
     return this.properties;
   }
@@ -125,16 +124,7 @@ describe('Public use-cases', () => {
     expect(repo.last[0]).toEqual({ method: 'getCompanyBySlug', params: { slug: 'nairim' } });
   });
 
-  it('GetAvailablePropertiesUseCase força onlyAvailable=true', async () => {
-    const repo = new InMemoryPublicRepository();
-    await new GetAvailablePropertiesUseCase(repo).execute({ limit: 5 });
-    expect(repo.last[0]).toEqual({
-      method: 'getProperties',
-      params: { limit: 5, onlyAvailable: true },
-    });
-  });
-
-  it('GetPublicPropertiesUseCase delega sem onlyAvailable', async () => {
+  it('GetPublicPropertiesUseCase delega', async () => {
     const repo = new InMemoryPublicRepository();
     await new GetPublicPropertiesUseCase(repo).execute({ limit: 12 });
     expect(repo.last[0]).toEqual({ method: 'getProperties', params: { limit: 12 } });

@@ -10,7 +10,7 @@ Contratos, matrículas, comprovantes, fotos e logos ficam no MinIO, que é **pri
 | Anexos de lançamento | Usuário da empresa com permissão de ver Lançamentos |
 | Mídias de reparo | Usuário da empresa com permissão de ver Reparos |
 | Foto de usuário | O próprio, ou quem pode ver Usuários |
-| Fotos (`IMAGE`) de imóveis ativos da empresa da vitrine | Qualquer pessoa: o site público as exibe |
+| Fotos (`IMAGE`) de imóveis disponíveis da empresa da vitrine | Qualquer pessoa: o site público as exibe |
 | Logo, favicon e imagem de compartilhamento | Qualquer pessoa: aparecem no login |
 
 Todo o resto é negado, inclusive arquivo excluído, de imóvel excluído, de outra empresa ou sem cadastro. Sem login a resposta é 401; com login e sem direito, 404.

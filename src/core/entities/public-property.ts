@@ -59,7 +59,6 @@ export interface PublicPropertyValue {
 export interface PublicProperty {
   id: string;
   title: string;
-  registration_number: string | null;
   bedrooms: number | null;
   bathrooms: number | null;
   half_bathrooms: number | null;
@@ -69,7 +68,6 @@ export interface PublicProperty {
   frontage: string | null;
   furnished: boolean | null;
   floor_number: number | null;
-  notes: string | null;
   created_at: Date;
   type: { id: string; description: string } | null;
   agency: { id: string; trade_name: string } | null;
