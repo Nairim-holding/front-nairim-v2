@@ -83,7 +83,8 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=traefik-public"
-      # Rota da API/CDN (porta 9000) — onde as imagens ficam públicas
+      # Rota da API S3 (porta 9000). O bucket é PRIVADO: o navegador abre os
+      # arquivos por /api/files, no front. Não libere acesso anônimo.
       - "traefik.http.routers.minio-api.rule=Host(`cdn.nairim.com.br`)"
       - "traefik.http.routers.minio-api.entrypoints=websecure"
       - "traefik.http.routers.minio-api.tls.certresolver=myresolver"

@@ -1,5 +1,6 @@
 'use server';
 
+import { toFileRoute } from '@/infra/storage/file-url';
 import { revalidatePath } from 'next/cache';
 import { getCompanyAccessUser, listAccessibleCompanies } from '@/infra/auth/company-access';
 import { companyUseCases } from '@/infra/factories/company-factory';
@@ -66,8 +67,10 @@ export async function uploadOwnBrandingAssetAction(
   return runAction(async () => {
     const file = await extractFile(formData);
     return withTenant(
-      (session) =>
-        companyUseCases.uploadBrandingAsset.execute({ companyId: session.company_id, file, field, maxSizeMB: maxSizeFor(field) }),
+      async (session) => {
+        const { url } = await companyUseCases.uploadBrandingAsset.execute({ companyId: session.company_id, file, field, maxSizeMB: maxSizeFor(field) });
+        return { url: toFileRoute(url) };
+      },
       { role: 'admin' },
     );
   });
@@ -83,7 +86,8 @@ export async function uploadCompanyBrandingAssetAction(
     const session = await requireSession();
     assertSuperAdmin(session);
     const file = await extractFile(formData);
-    return companyUseCases.uploadBrandingAsset.execute({ companyId, file, field, maxSizeMB: maxSizeFor(field) });
+    const { url } = await companyUseCases.uploadBrandingAsset.execute({ companyId, file, field, maxSizeMB: maxSizeFor(field) });
+    return { url: toFileRoute(url) };
   });
 }
 

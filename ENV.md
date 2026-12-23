@@ -22,7 +22,7 @@ Referência das variáveis usadas pelo `front-nairim-v2`. O modelo sem segredos 
 | `COMPANY_DATABASES_ENABLED` | `true` | Empresa nova ganha banco próprio. `false` cria no banco central; as que já têm banco próprio continuam nele. | `infra/company-databases/company-databases.ts` |
 | `COMPANY_DATABASE_POOL_MAX` | `5` | Conexões simultâneas por banco de empresa, em cada processo. | `infra/database/prisma.ts` |
 | `MINIO_ENDPOINT` | — | Endpoint S3 do MinIO (uploads de documentos, imagens, backups). | `infra/storage/minio-storage.ts` |
-| `MINIO_PUBLIC_URL` | — | URL pública usada nos links salvos no banco. | idem |
+| `MINIO_PUBLIC_URL` | — | Prefixo das URLs de arquivos salvas no banco. Não mude depois de usado. O armazenamento é privado: o navegador abre por `/api/files` ([arquivos](docs/plataforma/arquivos/_index.md)). | `infra/storage/file-url.ts` |
 | `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` | — | Credenciais do MinIO. | idem |
 | `MINIO_BUCKET` | `imagens` | Bucket de destino. | idem |
 | `MINIO_REGION` | `us-east-1` | Região S3 (exigida pelo SDK). | idem |

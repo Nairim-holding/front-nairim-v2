@@ -16,6 +16,7 @@ A revisão guiada por agente usa `.agents/skills/nairim-security-review/SKILL.md
 | Referências entre registros validadas contra a empresa | `src/infra/auth/tenant-references.ts` |
 | Limitador de login: 5 falhas por conta | `src/infra/security/login-rate-limiter.ts` |
 | Escape de HTML dos tooltips ECharts e validação de cores | `src/utils/echartsTooltip.ts`, `src/shared/validators/branding-color.ts` |
+| Arquivos enviados: armazenamento privado e autorização a cada abertura | `src/server/queries/file-access.ts`, [arquivos](../arquivos/_index.md) |
 | Backup e restauração só `SUPER_ADMIN` (contém hashes de senha) | `src/server/actions/backup.ts` |
 | Auditoria transacional sem credenciais nos snapshots | triggers do Postgres, `docs/auditoria/logs/` |
 
@@ -29,6 +30,9 @@ A revisão guiada por agente usa `.agents/skills/nairim-security-review/SKILL.md
 - Configuração real da VPS (portas, TLS de PostgreSQL/MinIO/Mongo, rotação de segredos, restauração de backups) precisa de evidência do ambiente.
 
 ## Histórico
+### 2026-12-23 — Arquivos privados
+Arquivos enviados deixaram de abrir pelo link do armazenamento; passam pela rota autenticada `/api/files`.
+
 ### 2026-12-22 — Bancos por empresa
 Os dados de negócio de cada empresa passaram a poder ficar em um banco só dela. Empresa nova já nasce assim.
 

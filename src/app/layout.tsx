@@ -6,6 +6,7 @@ import GlobalNotifications from '@/components/feedback/Notifications';
 import { cookies } from 'next/headers';
 import { fetchBranding } from '@/lib/fetchBranding';
 import { buildBrandingCss } from '@/lib/brandingCss';
+import { env } from '@/infra/config/env';
 
 const poppins = localFont({
   src: [
@@ -61,7 +62,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       title,
       description,
-      ...(ogImage ? { images: [{ url: ogImage }] } : {}),
+      ...(ogImage ? { images: [{ url: new URL(ogImage, env.BASE_URL) }] } : {}),
     },
   };
 }

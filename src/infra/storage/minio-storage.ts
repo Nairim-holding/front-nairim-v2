@@ -1,7 +1,8 @@
-import { S3Client, PutObjectCommand, DeleteObjectCommand, ListObjectsV2Command, CopyObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, GetObjectCommand, PutObjectCommand, DeleteObjectCommand, ListObjectsV2Command, CopyObjectCommand } from '@aws-sdk/client-s3';
 import { env } from '@/infra/config/env';
 import type { Storage, UploadInput, UploadMediaResult } from '@/core/storage/storage';
 import { ImageConverter } from './image-converter';
+import { keyFromFileUrl, storageUrl } from './file-url';
 import { randomUUID } from 'node:crypto';
 import { ValidationError } from '@/core/errors/domain-errors';
 
@@ -28,8 +29,6 @@ const s3Client = new S3Client({
   },
 });
 
-const publicPrefix = () => `${env.MINIO_PUBLIC_URL}/${env.MINIO_BUCKET}/`;
-
 /**
  * Monta o header `Content-Disposition` com um nome de arquivo seguro para
  * HTTP (RFC 6266/5987). Valores de header só aceitam ASCII — um nome com
@@ -52,15 +51,14 @@ export interface MinioObjectInfo {
 }
 
 export class MinioStorage implements Storage {
-  /** Monta a URL pública final a partir da key. */
-  private urlFromKey(key: string): string {
-    return `${publicPrefix()}${key}`;
+  /** Extrai a key do objeto a partir da URL (ou `null` se não for do bucket). */
+  keyFromUrl(url: string): string | null {
+    return keyFromFileUrl(url);
   }
 
-  /** Extrai a key do objeto a partir da URL pública (ou `null` se não for do bucket). */
-  keyFromUrl(url: string): string | null {
-    const prefix = publicPrefix();
-    return url.startsWith(prefix) ? url.slice(prefix.length) : null;
+  /** Abre um objeto para leitura em streaming. Quem chama já conferiu a autorização. */
+  async open(key: string, range?: string) {
+    return s3Client.send(new GetObjectCommand({ Bucket: env.MINIO_BUCKET, Key: key, Range: range }));
   }
 
   /**
@@ -110,7 +108,7 @@ export class MinioStorage implements Storage {
       }),
     );
 
-    return this.urlFromKey(key);
+    return storageUrl(key);
   }
 
   /** Copy inside the configured bucket so cloned documents have independent files. */
@@ -120,7 +118,7 @@ export class MinioStorage implements Storage {
     const key = `${folder}/${randomUUID()}-${source.split('/').at(-1)}`;
     await s3Client.send(new CopyObjectCommand({ Bucket: env.MINIO_BUCKET, Key: key,
       CopySource: `${encodeURIComponent(env.MINIO_BUCKET)}/${source.split('/').map(encodeURIComponent).join('/')}` }));
-    return this.urlFromKey(key);
+    return storageUrl(key);
   }
 
   /** @inheritdoc */

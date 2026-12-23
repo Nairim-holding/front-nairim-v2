@@ -42,6 +42,8 @@ Demais migrations: aplique no banco central antes do push, como sempre. Os banco
 Se o passo falhar, o sistema continua no ar com os dados onde estão. Corrija a causa e rode `migrate` à mão. A causa mais comum é uma tabela ocupada por mais de 10 segundos.
 
 ## Backup
+O [backup automático](../backups/_index.md) já copia todos os bancos, todo dia. O que segue é o procedimento manual.
+
 Copiar só o banco central **não basta**. Este laço cobre o central e todas as empresas, um arquivo por banco:
 
 ```bash

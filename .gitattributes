@@ -1,2 +1,3 @@
 scripts/*.sh text eol=lf
 docker/evolution/* text eol=lf
+scripts/backup/* text eol=lf

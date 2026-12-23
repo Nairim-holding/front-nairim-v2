@@ -52,6 +52,8 @@ Cada pasta de módulo tem: `_index.md` (sumário), `domain.md`, `actions.md`, `q
 ## Plataforma (transversal)
 - [Autenticação e sessão](plataforma/autenticacao/_index.md)
 - [Bancos por empresa](plataforma/bancos-por-empresa/_index.md) · [como funciona](plataforma/bancos-por-empresa/domain.md) · [operação: mover empresas, deploy e backup](plataforma/bancos-por-empresa/operacao.md)
+- [Arquivos enviados: quem pode abrir](plataforma/arquivos/_index.md)
+- [Backups automáticos e recuperação](plataforma/backups/_index.md)
 - [Assistente de IA (chat de dados)](plataforma/assistente-ia/_index.md)
 - [Vitrine pública de imóveis](plataforma/vitrine-publica/_index.md)
 - [Interface e navegação (menu, avisos, tema)](plataforma/interface/_index.md)
