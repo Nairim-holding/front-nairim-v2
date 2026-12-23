@@ -81,17 +81,9 @@ services:
     volumes:
       - ./minio-data:/data
     labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=traefik-public"
-      # Rota da API S3 (porta 9000). O bucket é PRIVADO: o navegador abre os
-      # arquivos por /api/files, no front. Não libere acesso anônimo.
-      - "traefik.http.routers.minio-api.rule=Host(`cdn.nairim.com.br`)"
-      - "traefik.http.routers.minio-api.entrypoints=websecure"
-      - "traefik.http.routers.minio-api.tls.certresolver=myresolver"
-      - "traefik.http.routers.minio-api.service=minio-api"
-      - "traefik.http.services.minio-api.loadbalancer.server.port=9000"
-      # O painel (porta 9001) não tem rota na internet: quem entra nele vê e apaga
-      # todos os arquivos. Para usar, abra um túnel SSH até o container.
+      # Sem rota na internet: nem a API S3 (9000) nem o painel (9001). O navegador abre
+      # os arquivos por /api/files, no front, que alcança o MinIO pela rede interna.
+      - "traefik.enable=false"
     networks:
       - traefik-public
       - default
