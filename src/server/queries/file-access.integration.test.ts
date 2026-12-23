@@ -118,6 +118,21 @@ describe.skipIf(!TEST_SERVER_URL)('acesso aos arquivos enviados', { timeout: 60_
       .toEqual(['nairim-ativo', null, null, null]);
   });
 
+  it('em Alugar e Comprar só aparece imóvel com o valor correspondente, e o total acompanha', async () => {
+    const { runWithTenant } = await import('@/infra/database/tenant-context');
+    const { getPublicPropertiesAction } = await import('@/server/actions/public');
+    const total = async (raw: Record<string, unknown>) => { const result = await getPublicPropertiesAction(raw); return result.ok ? [result.data.items.length, result.data.meta.total] : result.error; };
+    const setRent = (rental_value: number) => runWithTenant('nairim', () => prisma.propertyValue.updateMany({ where: { property_id: 'nairim-ativo' }, data: { rental_value } }));
+
+    expect(await total({ transaction_type: 'rent' })).toEqual([0, 0]);
+    await setRent(0);
+    expect(await total({ transaction_type: 'rent' })).toEqual([0, 0]);
+    await setRent(1500);
+    expect(await total({ transaction_type: 'rent', type_id: 'nairim-tipo' })).toEqual([1, 1]);
+    expect(await total({ transaction_type: 'rent', type_id: 'outro' })).toEqual([0, 0]);
+    expect(await total({ transaction_type: 'sale' })).toEqual([0, 0]);
+  });
+
   it('token adulterado ou de usuário removido vale como sem login', async () => {
     state.token = 'x.y.z';
     expect(await status(DEED)).toBe(401);

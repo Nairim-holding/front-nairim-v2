@@ -468,19 +468,11 @@ export default function ImoveisList() {
           return base;
         });
 
-        const available = mapped.filter((p) => {
-          if (p.status !== "AVAILABLE") return false;
-          if (filters.transactionType === "comprar" && p.preco === 0) return false;
-          if (!filters.propertyType || filters.propertyType === "all") return true;
-          return p.tipoId === filters.propertyType;
-        });
-        const newTotal  = available.length;
-        const newPages  = Math.max(1, Math.ceil(newTotal / itemsPerPage));
-
-        setImoveis(available);
-        setTotalPages(newPages);
-        setCurrentPage(Math.min(currentPageCount, newPages));
-        setTotalResults(newTotal);
+        // Situação, valor e tipo já vêm filtrados do servidor; os totais também são dele.
+        setImoveis(mapped);
+        setTotalPages(totalPagesCount);
+        setCurrentPage(currentPageCount);
+        setTotalResults(totalCount);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Erro ao conectar com a API");
 
