@@ -52,6 +52,7 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   Company: 'Company',
+  CompanyDatabase: 'CompanyDatabase',
   PublicSiteSettings: 'PublicSiteSettings',
   CompanyBranding: 'CompanyBranding',
   Agency: 'Agency',
@@ -83,6 +84,7 @@ export const ModelName = {
   TenantAddress: 'TenantAddress',
   FinancialInstitution: 'FinancialInstitution',
   OpenFinanceConnection: 'OpenFinanceConnection',
+  OpenFinanceSettings: 'OpenFinanceSettings',
   OpenFinanceIgnoredMovement: 'OpenFinanceIgnoredMovement',
   Category: 'Category',
   Subcategory: 'Subcategory',
@@ -145,6 +147,17 @@ export const CompanyScalarFieldEnum = {
 } as const
 
 export type CompanyScalarFieldEnum = (typeof CompanyScalarFieldEnum)[keyof typeof CompanyScalarFieldEnum]
+
+
+export const CompanyDatabaseScalarFieldEnum = {
+  company_id: 'company_id',
+  database_name: 'database_name',
+  status: 'status',
+  created_at: 'created_at',
+  activated_at: 'activated_at'
+} as const
+
+export type CompanyDatabaseScalarFieldEnum = (typeof CompanyDatabaseScalarFieldEnum)[keyof typeof CompanyDatabaseScalarFieldEnum]
 
 
 export const PublicSiteSettingsScalarFieldEnum = {
@@ -753,6 +766,17 @@ export const OpenFinanceConnectionScalarFieldEnum = {
 } as const
 
 export type OpenFinanceConnectionScalarFieldEnum = (typeof OpenFinanceConnectionScalarFieldEnum)[keyof typeof OpenFinanceConnectionScalarFieldEnum]
+
+
+export const OpenFinanceSettingsScalarFieldEnum = {
+  id: 'id',
+  company_id: 'company_id',
+  source: 'source',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type OpenFinanceSettingsScalarFieldEnum = (typeof OpenFinanceSettingsScalarFieldEnum)[keyof typeof OpenFinanceSettingsScalarFieldEnum]
 
 
 export const OpenFinanceIgnoredMovementScalarFieldEnum = {

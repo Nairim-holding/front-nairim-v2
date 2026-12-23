@@ -5,7 +5,9 @@ import prisma from '@/infra/database/prisma';
 import { minioStorage } from '@/infra/storage/minio-storage';
 import { withPermission } from '@/infra/auth/session';
 import { withReportingScope } from '@/infra/auth/reporting-scope';
-import { getReportingCompanyIds } from '@/infra/database/reporting-context';
+import { getReportingCompanyIds, runWithReportingCompanies } from '@/infra/database/reporting-context';
+import { runOnCentralDatabase } from '@/infra/database/central-context';
+import { groupByDatabase } from '@/infra/company-databases/registry';
 import { getCurrentCompanyId, runWithTenant } from '@/infra/database/tenant-context';
 import {
   classifyTenureBucket,
@@ -122,11 +124,13 @@ export async function getTenantTenureDistributionData(
 
 /** Tabelas que carregam company_id — atribuição direta. */
 const DIRECT_TABLES = [
-  'Agency', 'Property', 'PropertyType', 'User', 'UserColumnPreference', 'UserDashboardLayout',
+  'Agency', 'Property', 'PropertyType', 'UserColumnPreference', 'UserDashboardLayout',
   'Document', 'Owner', 'Tenant', 'Lease', 'Favorite', 'FinancialInstitution', 'Category',
   'Subcategory', 'Card', 'Center', 'Supplier', 'Transaction', 'invoices', 'RecurringConfig',
-  'Planning', 'CompanyBranding',
+  'Planning',
 ] as const;
+/** Idem, mas sempre no banco central. */
+const CENTRAL_TABLES = ['User', 'CompanyBranding'] as const;
 
 /** Tabelas filhas sem company_id — sobem até o dono por uma FK simples. */
 const JOINED_TABLES: Array<{ table: string; join: string }> = [
@@ -140,15 +144,11 @@ const JOINED_TABLES: Array<{ table: string; join: string }> = [
   { table: 'SupplierAddress', join: 'JOIN "Supplier" p ON p.id = t.supplier_id' },
 ];
 
-function buildUsageQuery(): string {
-  const parts: string[] = [];
+const directUsage = (table: string) => `SELECT t.company_id AS company_id, SUM(pg_column_size(t.*))::bigint AS bytes
+         FROM "${table}" t GROUP BY t.company_id`;
 
-  for (const table of DIRECT_TABLES) {
-    parts.push(
-      `SELECT t.company_id AS company_id, SUM(pg_column_size(t.*))::bigint AS bytes
-         FROM "${table}" t GROUP BY t.company_id`,
-    );
-  }
+function buildUsageQuery(): string {
+  const parts: string[] = DIRECT_TABLES.map(directUsage);
 
   for (const { table, join } of JOINED_TABLES) {
     parts.push(
@@ -188,42 +188,43 @@ function buildUsageQuery(): string {
       GROUP BY owned.company_id`,
   );
 
-  parts.push(
-    `SELECT t.id AS company_id, pg_column_size(t.*)::bigint AS bytes FROM "Company" t`,
-  );
-
   return parts.join('\nUNION ALL\n');
 }
 
 const USAGE_QUERY = buildUsageQuery();
+const CENTRAL_USAGE_QUERY = [
+  ...CENTRAL_TABLES.map(directUsage),
+  `SELECT t.id AS company_id, pg_column_size(t.*)::bigint AS bytes FROM "Company" t`,
+].join('\nUNION ALL\n');
 
 const CACHE_TTL_MS = 30 * 1000;
-let cache: { rows: UsageRow[]; fetchedAt: number } | null = null;
-let inFlight: Promise<UsageRow[]> | null = null;
+/** Uma medição por banco e consulta, compartilhada entre as requisições. */
+const usageCache = new Map<string, { rows: Promise<UsageRow[]>; fetchedAt: number }>();
 
 interface UsageRow {
   company_id: string | null;
   bytes: bigint | number | null;
 }
 
-async function getUsageRows(): Promise<UsageRow[]> {
-  if (cache && Date.now() - cache.fetchedAt < CACHE_TTL_MS) {
-    return cache.rows;
-  }
+function measure(key: string, query: string): Promise<UsageRow[]> {
+  const cached = usageCache.get(key);
+  if (cached && Date.now() - cached.fetchedAt < CACHE_TTL_MS) return cached.rows;
+  const rows = prisma.$queryRawUnsafe<UsageRow[]>(query);
+  usageCache.set(key, { rows, fetchedAt: Date.now() });
+  rows.catch(() => usageCache.delete(key));
+  return rows;
+}
 
-  if (!inFlight) {
-    inFlight = prisma
-      .$queryRawUnsafe<UsageRow[]>(USAGE_QUERY)
-      .then((rows) => {
-        cache = { rows, fetchedAt: Date.now() };
-        return rows;
-      })
-      .finally(() => {
-        inFlight = null;
-      });
-  }
-
-  return inFlight;
+/** Cada empresa é medida no banco onde os dados dela estão, mais a parte que é sempre do central. */
+async function getUsageRows(companyIds: readonly string[]): Promise<UsageRow[]> {
+  const parts = await Promise.all([
+    runOnCentralDatabase(() => measure('identity', CENTRAL_USAGE_QUERY)),
+    ...(await groupByDatabase(companyIds)).map(async (group) => {
+      const rows = await runWithReportingCompanies(group.companyIds, () => measure(group.database ?? '', USAGE_QUERY));
+      return rows.filter((row) => row.company_id && group.companyIds.includes(row.company_id));
+    }),
+  ]);
+  return parts.flat();
 }
 
 export async function getDatabaseUsageData(raw: Record<string, unknown> = {}): Promise<DatabaseUsageResult> {
@@ -231,10 +232,11 @@ export async function getDatabaseUsageData(raw: Record<string, unknown> = {}): P
     const companyId = getCurrentCompanyId();
     if (!companyId) throw new Error('Contexto de empresa não identificado.');
 
+    const companyIds = [...(getReportingCompanyIds() ?? [companyId])];
     const [rows, companies] = await Promise.all([
-      getUsageRows(),
+      getUsageRows(companyIds),
       prisma.company.findMany({
-        where: { deleted_at: null, id: { in: [...(getReportingCompanyIds() ?? [companyId])] } },
+        where: { deleted_at: null, id: { in: companyIds } },
         select: { id: true, name: true, db_quota_mb: true },
         orderBy: { name: 'asc' },
       }),
@@ -302,19 +304,16 @@ const bucketInFlightByCompany = new Map<string, Promise<{ key: string; size: num
 
 /** Assinatura barata do estado dos anexos da empresa (Document + CompanyBranding). */
 async function getMediaStamp(companyId: string): Promise<string> {
-  const rows = await prisma.$queryRaw<
-    Array<{ docs: bigint; docs_last: Date | null; branding_last: Date | null }>
-  >`
-    SELECT (SELECT COUNT(*)::bigint    FROM "Document" WHERE company_id = ${companyId} AND deleted_at IS NULL) AS docs,
-           (SELECT MAX(updated_at)     FROM "Document" WHERE company_id = ${companyId} AND deleted_at IS NULL) AS docs_last,
-           (SELECT MAX(updated_at)     FROM "CompanyBranding" WHERE company_id = ${companyId})                    AS branding_last
-  `;
-
-  const row = rows[0];
+  const [documents, branding] = await Promise.all([
+    prisma.document.aggregate({
+      where: { company_id: companyId, deleted_at: null }, _count: { _all: true }, _max: { updated_at: true },
+    }),
+    prisma.companyBranding.findUnique({ where: { company_id: companyId }, select: { updated_at: true } }),
+  ]);
   return [
-    row?.docs ?? 0,
-    row?.docs_last?.getTime() ?? 0,
-    row?.branding_last?.getTime() ?? 0,
+    documents._count._all,
+    documents._max.updated_at?.getTime() ?? 0,
+    branding?.updated_at?.getTime() ?? 0,
   ].join(':');
 }
 

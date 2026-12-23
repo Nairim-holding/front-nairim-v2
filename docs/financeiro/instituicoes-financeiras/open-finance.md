@@ -6,6 +6,19 @@
 4. Em **Financeiro → Instituições Financeiras → Open Finance**, escolha PF ou PJ, autorize no seu banco e selecione uma das contas compartilhadas. Se o navegador for fechado antes de registrar o vínculo, use **Retomar com o código da autorização** e informe o `itemId` da conexão criada no Dashboard da Pluggy. O código só é aceito para a mesma autorização iniciada na empresa.
 5. Em **Financeiro → Lançamentos → Open Finance**, o Nairim exibe os movimentos efetivados. A Pluggy atualiza a origem em segundo plano somente com o Auto-sync ativo (aplicação em Produção). Sem ele, use **Atualizar agora** no extrato, liberado uma vez por hora. O Nairim consulta a versão mais recente quando o extrato é aberto e reaproveita páginas por até 15 minutos em memória para reduzir chamadas repetidas. [Atualização da Pluggy](https://docs.pluggy.ai/en/docs/connections/item)
 
+## Modo grátis ou pago
+
+Cada empresa escolhe o modo em **Configurações → Open Finance** (administrador com edição de `settings`). A escolha fica em `OpenFinanceSettings` (migration `20261222010000_open_finance_settings`, aplicar antes do deploy). Sem escolha, vale o pago. Com uma conta conectada, é preciso desconectar antes de trocar.
+
+- **Pago** (`bank`): conexão direta com o banco, com **Atualizar agora**. Exige aplicação da Pluggy com acesso a contas reais.
+- **Grátis** (`meu-pluggy`): o titular conecta o banco em [meu.pluggy.ai](https://meu.pluggy.ai) e depois usa **Conectar pelo Meu Pluggy** no Nairim (conector 200).
+
+Os dois modos usam as mesmas credenciais da aplicação. No modo grátis:
+
+- O Meu Pluggy atualiza a cada 24 horas. A Pluggy recusa atualização manual, então **Atualizar agora** não aparece.
+- A autorização vale um ano. Para renovar, desconecte e conecte novamente. [Autorização](https://docs.pluggy.ai/en/docs/guides/meu-pluggy-personal-use)
+- A Pluggy informa que o acesso gratuito é para uso pessoal e que fins comerciais exigem plano pago. [Guia](https://passport.pluggy.ai/api-guide)
+
 ## Conciliação em Lançamentos
 
 Aplique a migration `20261218000000_open_finance_reconciliation` antes do deploy. A coluna opcional `Transaction.open_finance_movement_id` tem índice único com `company_id`. A exclusão lógica preserva o vínculo.
@@ -25,4 +38,4 @@ O extrato abre no mês atual, do dia 1 ao último dia.
 - `OpenFinanceConnection.company_id` é único. O banco guarda o vínculo e a auditoria guarda alterações do vínculo. O extrato exibe data, descrição e valor a partir da API.
 - No perfil PJ o fluxo pede o CPF de quem representa a empresa e o CNPJ. Se abrir o login de pessoa física do banco, confira o perfil mostrado na tela.
 - O perfil PF ou PJ pode ser trocado enquanto não há autorização na Pluggy. Depois disso é preciso desconectar.
-- **Desconectar** encerra a conexão na Pluggy e libera a empresa para vincular outra conta. Desconecte antes de encerrar a integração ou substituir as credenciais da aplicação Pluggy.
+- **Desconectar** encerra a conexão na Pluggy e libera a empresa para vincular outra conta. Os lançamentos continuam, mas perdem o vínculo com o extrato, porque uma nova conexão traz outros códigos de movimento; eles voltam como "Já lançado" para vincular de novo. Movimentos ignorados precisam ser ignorados outra vez. Desconecte antes de encerrar a integração ou substituir as credenciais da aplicação Pluggy.

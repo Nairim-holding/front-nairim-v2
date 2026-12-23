@@ -1,10 +1,12 @@
 /**
  * Somente leitura por padrão. Não carrega .env automaticamente.
- * DATABASE_URL deve apontar para o banco escolhido pelo operador.
+ * DATABASE_URL deve apontar para o banco central do ambiente escolhido pelo
+ * operador; se a empresa tiver banco próprio, o script trabalha nele.
  * node scripts/consolidate-agency-suppliers.mjs --company ID
  * node scripts/consolidate-agency-suppliers.mjs --company ID --keep ID --duplicate ID [--apply]
  */
 import pg from 'pg';
+import { companyDatabaseUrl } from '../src/infra/company-databases/engine/connection.mjs';
 
 const args = process.argv.slice(2);
 const option = key => args[args.indexOf(key) + 1];
@@ -16,7 +18,7 @@ const quote = name => `"${name.replaceAll('"', '""')}"`;
 if (!company || !process.env.DATABASE_URL || (apply && (!keep || !duplicate))) {
   throw new Error('Informe DATABASE_URL e --company. Para consolidar, informe --keep, --duplicate e --apply.');
 }
-const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+const client = new pg.Client({ connectionString: await companyDatabaseUrl(process.env.DATABASE_URL, company) });
 await client.connect();
 try {
   await client.query(apply ? 'BEGIN' : 'BEGIN READ ONLY');

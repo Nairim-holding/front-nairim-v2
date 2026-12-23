@@ -1,17 +1,19 @@
 import 'server-only';
 import { z } from 'zod';
-import type { OpenFinanceConnection, OpenFinancePeriod, OpenFinanceProfile, OpenFinanceStatementPage } from '@/core/entities/open-finance';
+import type { OpenFinanceConnection, OpenFinancePeriod, OpenFinanceProfile, OpenFinanceSource, OpenFinanceStatementPage } from '@/core/entities/open-finance';
 import { DomainError } from '@/core/errors/domain-errors';
 import type { OpenFinanceProvider } from '@/core/repositories/open-finance-repository';
 
 const PLUGGY_API = 'https://api.pluggy.ai';
+/** Conector que lê a conta já autorizada no Meu Pluggy. */
+const MEU_PLUGGY_CONNECTOR_ID = 200;
 const products = ['ACCOUNTS', 'TRANSACTIONS'];
 
 const connectorSchema = z.object({
   id: z.number(),
   type: z.string(),
   name: z.string(),
-  country: z.string(),
+  country: z.string().nullish(),
   isOpenFinance: z.boolean().optional(),
   isSandbox: z.boolean().optional(),
   products: z.array(z.string()).default([]),
@@ -71,7 +73,8 @@ export class PluggyOpenFinanceProvider implements OpenFinanceProvider {
     return Boolean(process.env.PLUGGY_CLIENT_ID && process.env.PLUGGY_CLIENT_SECRET && process.env.PLUGGY_OAUTH_REDIRECT_URL);
   }
 
-  async getConnectorIds(profile: OpenFinanceProfile) {
+  async getConnectorIds(profile: OpenFinanceProfile, source: OpenFinanceSource) {
+    if (source === 'meu-pluggy') return [MEU_PLUGGY_CONNECTOR_ID];
     const response = await this.request('/connectors?isOpenFinance=true');
     const { results } = await this.parse(response, z.object({ results: z.array(connectorSchema) }));
     return results.filter((connector) => getProfile(connector) === profile).map((connector) => connector.id);
@@ -100,7 +103,11 @@ export class PluggyOpenFinanceProvider implements OpenFinanceProvider {
     return {
       id: item.id,
       clientUserId: item.clientUserId ?? null,
-      connector: { name: item.connector.name, profile: getProfile(item.connector) },
+      connector: {
+        name: item.connector.name,
+        source: item.connector.id === MEU_PLUGGY_CONNECTOR_ID ? 'meu-pluggy' as const : 'bank' as const,
+        profile: getProfile(item.connector),
+      },
       status: item.status ?? null,
       executionStatus: item.executionStatus ?? null,
       lastUpdatedAt: item.lastUpdatedAt ?? null,

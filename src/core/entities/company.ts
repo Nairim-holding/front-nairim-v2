@@ -53,6 +53,8 @@ export interface CompanyBranding {
 /** Empresa com o branding incluído. */
 export interface CompanyWithBranding extends Company {
   branding: CompanyBranding | null;
+  /** Preenchido na administração de empresas. `false` = dados no banco central. */
+  has_own_database?: boolean;
 }
 
 /** Retorno do branding público por slug (empresa + branding). */

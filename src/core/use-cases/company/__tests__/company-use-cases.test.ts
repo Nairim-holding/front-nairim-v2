@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import type { CompaniesRepository } from '@/core/repositories/companies-repository';
+import type { CompanyDatabasesRepository } from '@/core/repositories/company-databases-repository';
 import type { Storage, UploadInput } from '@/core/storage/storage';
 import type { TokenSigner } from '@/core/cryptography/token-signer';
 import type {
@@ -16,6 +17,7 @@ import { ValidationError, NotFoundError, ConflictError } from '@/core/errors/dom
 /** Repositório de empresas em memória (implementa o contrato completo). */
 class InMemoryCompaniesRepository implements CompaniesRepository {
   companies: CompanyWithBranding[] = [];
+  created: { id: string; database_name: string | null }[] = [];
 
   private make(id: string, name: string, slug: string): CompanyWithBranding {
     return { id, name, slug, is_active: true, created_at: new Date(), updated_at: new Date(), deleted_at: null, branding: null };
@@ -42,8 +44,9 @@ class InMemoryCompaniesRepository implements CompaniesRepository {
     return { data: this.companies, count: this.companies.length, totalPages: 1, currentPage: 1 };
   }
   async findByIdWithBranding(id: string) { return this.companies.find((c) => c.id === id) ?? null; }
-  async create(data: { name: string; slug: string } & BrandingData): Promise<CompanyWithBranding> {
-    const c = this.make(`c-${this.companies.length + 1}`, data.name, data.slug);
+  async create(data: { id: string; name: string; slug: string; database_name: string | null } & BrandingData): Promise<CompanyWithBranding> {
+    this.created.push(data);
+    const c = this.make(data.id, data.name, data.slug);
     this.companies.push(c);
     return c;
   }
@@ -56,6 +59,20 @@ class InMemoryCompaniesRepository implements CompaniesRepository {
   }
   async softDelete(id: string) { const c = this.companies.find((x) => x.id === id); if (c) { c.deleted_at = new Date(); c.is_active = false; } }
   async restore(id: string): Promise<CompanyWithBranding> { const c = this.companies.find((x) => x.id === id)!; c.deleted_at = null; c.is_active = true; return c; }
+}
+
+/** Bancos em memória. `enabled = false` imita a instalação sem bancos por empresa. */
+class InMemoryCompanyDatabases implements CompanyDatabasesRepository {
+  databases: string[] = [];
+  enabled = true;
+  async create(company: { id: string; slug: string }) {
+    if (!this.enabled) return null;
+    this.databases.push(`db_${company.slug}_${company.id}`);
+    return this.databases[this.databases.length - 1];
+  }
+  async discard(name: string) { this.databases = this.databases.filter((database) => database !== name); }
+  async hasOwn(companyId: string) { return this.databases.some((database) => database.endsWith(companyId)); }
+  async move(): Promise<never> { throw new Error('não usado'); }
 }
 
 class FakeStorage implements Storage {
@@ -76,22 +93,45 @@ const img = (over: Partial<UploadInput> = {}): UploadInput => ({
 
 describe('Company use-cases', () => {
   let repo: InMemoryCompaniesRepository;
-  beforeEach(() => { repo = new InMemoryCompaniesRepository(); });
+  let databases: InMemoryCompanyDatabases;
+  beforeEach(() => { repo = new InMemoryCompaniesRepository(); databases = new InMemoryCompanyDatabases(); });
 
   describe('CreateCompanyUseCase', () => {
     it('cria empresa normalizando o slug', async () => {
-      const uc = new CreateCompanyUseCase(repo);
+      const uc = new CreateCompanyUseCase(repo, databases);
       const c = await uc.execute({ name: 'Nairim', slug: '  Nairim  ' });
       expect(c.slug).toBe('nairim');
     });
+    it('cria o banco próprio junto, sem nenhum passo a mais', async () => {
+      const c = await new CreateCompanyUseCase(repo, databases).execute({ name: 'Nova', slug: 'nova' });
+      expect(databases.databases).toEqual([`db_nova_${c.id}`]);
+      expect(repo.created).toMatchObject([{ id: c.id, database_name: `db_nova_${c.id}` }]);
+    });
+    it('sem bancos por empresa, os dados ficam no banco central', async () => {
+      databases.enabled = false;
+      const c = await new CreateCompanyUseCase(repo, databases).execute({ name: 'Nova', slug: 'nova' });
+      expect(repo.created).toMatchObject([{ id: c.id, database_name: null }]);
+    });
+    it('banco não criado = empresa não cadastrada', async () => {
+      databases.create = async () => { throw new Error('sem espaço'); };
+      await expect(new CreateCompanyUseCase(repo, databases).execute({ name: 'Nova', slug: 'nova' })).rejects.toThrow('sem espaço');
+      expect(repo.companies).toEqual([]);
+    });
+    it('cadastro que falha não deixa banco sobrando', async () => {
+      repo.create = async () => { throw new Error('slug usado no mesmo instante'); };
+      await expect(new CreateCompanyUseCase(repo, databases).execute({ name: 'Nova', slug: 'nova' })).rejects.toThrow('slug usado');
+      expect(databases.databases).toEqual([]);
+    });
     it('exige name e slug', async () => {
-      const uc = new CreateCompanyUseCase(repo);
+      const uc = new CreateCompanyUseCase(repo, databases);
       await expect(uc.execute({ name: 'x' })).rejects.toBeInstanceOf(ValidationError);
+      expect(databases.databases).toEqual([]);
     });
     it('rejeita slug duplicado (409)', async () => {
       repo.companies.push({ id: 'c1', name: 'A', slug: 'nairim', is_active: true, created_at: new Date(), updated_at: new Date(), deleted_at: null, branding: null });
-      const uc = new CreateCompanyUseCase(repo);
+      const uc = new CreateCompanyUseCase(repo, databases);
       await expect(uc.execute({ name: 'B', slug: 'nairim' })).rejects.toBeInstanceOf(ConflictError);
+      expect(databases.databases).toEqual([]);
     });
   });
 
@@ -162,7 +202,7 @@ describe('Company use-cases', () => {
   describe('SwitchCompanyUseCase', () => {
     const user = { id: 'u1', name: 'M', email: 'm@x', role: 'SUPER_ADMIN' };
     it.each(['DEFAULT', 'ADMIN', 'administrador', 'usuário'])('recusa troca sem concessão por %s', async (role) => {
-      await repo.create({ name: 'Destino', slug: 'destino' });
+      await repo.create({ id: 'c1', name: 'Destino', slug: 'destino', database_name: null });
       const uc = new SwitchCompanyUseCase(repo, new FakeTokenSigner(), '12h');
       await expect(uc.execute({ ...user, role }, 'destino')).rejects.toMatchObject({ statusCode: 403 });
     });

@@ -1,5 +1,20 @@
 export type OpenFinanceProfile = 'PF' | 'PJ';
 
+/**
+ * Modo escolhido por empresa em Configurações.
+ * `bank` (pago): conexão direta com o banco.
+ * `meu-pluggy` (grátis): a conta é autorizada no Meu Pluggy, que atualiza o extrato sozinho uma vez por dia.
+ */
+export const OPEN_FINANCE_SOURCES = ['bank', 'meu-pluggy'] as const;
+export type OpenFinanceSource = (typeof OPEN_FINANCE_SOURCES)[number];
+
+export interface OpenFinanceSettings {
+  enabled: boolean;
+  source: OpenFinanceSource;
+  /** Há conta autorizada: é preciso desconectar antes de trocar o modo. */
+  connected: boolean;
+}
+
 export interface OpenFinanceConnection {
   id: string;
   profile: OpenFinanceProfile;
@@ -10,7 +25,7 @@ export interface OpenFinanceConnection {
 export interface OpenFinanceItem {
   id: string;
   clientUserId: string | null;
-  connector: { name: string; profile: OpenFinanceProfile | null };
+  connector: { name: string; source: OpenFinanceSource; profile: OpenFinanceProfile | null };
   status: string | null;
   executionStatus: string | null;
   lastUpdatedAt: string | null;
@@ -22,7 +37,7 @@ export interface OpenFinanceItem {
 export const OPEN_FINANCE_REFRESH_INTERVAL_MS = 60 * 60_000;
 
 export type OpenFinanceRefresh = {
-  status: 'updating' | 'updated' | 'recent' | 'failed' | 'reauthorize';
+  status: 'updating' | 'updated' | 'recent' | 'automatic' | 'failed' | 'reauthorize';
   lastUpdatedAt: string | null;
 };
 
@@ -34,6 +49,7 @@ export interface OpenFinanceAccount {
 
 export interface OpenFinanceConnectionView {
   profile: OpenFinanceProfile;
+  source: OpenFinanceSource;
   bankName: string | null;
   account: OpenFinanceAccount | null;
   accounts: OpenFinanceAccount[];

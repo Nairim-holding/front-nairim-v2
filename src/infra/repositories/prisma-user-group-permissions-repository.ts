@@ -1,4 +1,5 @@
 import prisma from '@/infra/database/prisma';
+import { runOnCentralDatabase } from '@/infra/database/central-context';
 import type { UserGroupPermissionsRepository } from '@/core/repositories/user-group-permissions-repository';
 import type { PermissionRow, ResolvedPermissions, ResourceCatalogItem } from '@/core/entities/user-group-permission';
 import { MENU_RESOURCES, ACTION_COLUMN, PERMISSION_ACTIONS, type PermissionAction } from '@/shared/utils/menu-resources';
@@ -78,12 +79,12 @@ export class PrismaUserGroupPermissionsRepository implements UserGroupPermission
     // Troca atômica. deleteMany leva company_id explícito porque a extensão
     // do Prisma não intercepta deleteMany (só findMany/findFirst/count/
     // aggregate/groupBy/create/createMany — ver infra/database/prisma.ts).
-    await prisma.$transaction(async (tx) => {
+    await runOnCentralDatabase(() => prisma.$transaction(async (tx) => {
       await tx.userGroupPermission.deleteMany({ where: { user_group_id: userGroupId, company_id } });
       if (toPersist.length > 0) {
         await tx.userGroupPermission.createMany({ data: toPersist });
       }
-    });
+    }));
 
     this.invalidateCache();
 

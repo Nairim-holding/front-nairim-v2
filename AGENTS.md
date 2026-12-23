@@ -23,12 +23,14 @@ Sistema de imobiliária **multi-empresa** em Next.js 16 (App Router), React 19, 
 
 ## Regras que não podem quebrar
 - Isolamento por empresa: modelo novo com `company_id` entra em `TENANT_MODELS` (`src/infra/database/prisma.ts`). Toda escrita passa por `withPermission`/`withPermissionInput` (`src/infra/auth/session.ts`).
+- Cada empresa pode ter banco próprio e o `prisma` escolhe sozinho. Rotina sem login usa `runWithTenant`; transação ou SQL direto sobre usuários, permissões e marca usa `runOnCentralDatabase`. Ver `docs/plataforma/bancos-por-empresa/_index.md`.
 - `src/app/layout.tsx` é Server Component; providers ficam em `src/app/providers.tsx` (`'use client'`).
-- `AuditLogOutbox` é a fila de auditoria alimentada por triggers; não remover. Tabela nova de negócio leva trigger de auditoria na migration.
+- `AuditLogOutbox` é a fila de auditoria alimentada por triggers; não remover. Tabela nova de negócio leva trigger de auditoria e a trava `nairim_company_database_guard` na migration.
 - Imports com alias `@/`. Não edite `src/generated/prisma` à mão.
 
 ## Banco de dados
 - Migrations em `prisma/migrations/<timestamp>_nome/migration.sql`, aplicadas com `prisma migrate deploy`. **Não use** `prisma db push`, `migrate dev`, `migrate reset` ou `migrate resolve`.
+- Os bancos das empresas recebem as migrations sozinhos; o central, não. Migration que altera dados começa com `SET LOCAL nairim.company_database_maintenance = 'on';`.
 - Antes de mexer em banco real rode `npm run db:push-check` (somente leitura, acusa DROPs). Não remova coluna ou tabela sem conferir uso no código **e** dados em produção.
 - Após alterar o schema: `npx prisma generate` e `npm run generate:table-models`.
 
@@ -43,6 +45,6 @@ npm run build        # roda generate:table-models antes (prebuild)
 ```
 
 ## Cuidados operacionais
-- Push em `main` faz **deploy automático de produção** e não roda migrations: aplique-as antes.
+- Push em `main` faz **deploy automático de produção** e não roda as migrations do banco central: aplique-as antes.
 - Não faça commit, push nem ações destrutivas sem pedido explícito do usuário.
 - Confirme com o usuário qualquer ação em banco ou serviço real; o `DATABASE_URL` local pode apontar para um servidor compartilhado.

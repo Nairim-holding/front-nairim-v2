@@ -15,12 +15,13 @@ Cada ambiente usa **sua própria imagem Docker**, porque as variáveis `NEXT_PUB
 1. Push em `main` dispara a validação reutilizável (`validation.yml`).
 2. Se passar, constrói uma imagem por ambiente (produção, teste, homologação) e publica no registry.
 3. Conecta na VPS por SSH, faz `docker compose pull` e `up -d --force-recreate` de cada ambiente.
-4. **Não roda migrations.** Aplique `prisma migrate deploy` antes de publicar uma versão que dependa delas. A imagem final não contém a CLI do Prisma nem os fontes de migração; use o checkout/contêiner de migração.
+4. Roda `node scripts/company-databases.mjs migrate` em cada container: prepara o banco central para bancos por empresa e atualiza a estrutura dos bancos das empresas ([detalhes](../bancos-por-empresa/operacao.md#deploy)). Depois atualiza os serviços de logs em uso.
+5. **Não roda as demais migrations do banco central.** Aplique `prisma migrate deploy` antes de publicar uma versão que dependa delas. A imagem final não contém a CLI do Prisma; use o checkout/contêiner de migração.
 
 ## Validação (`.github/workflows/validation.yml`, também em PRs para `main`/`iholding`)
 `npm ci` → `prisma generate` → `generate:table-models` → `build:seed-test2 --check` → `tsc --noEmit` → `npm test` → teste da migration do extrato → `npm run build` → teste do seed → `npm audit` (artefato `security-audit`).
 
-Valores de `DATABASE_URL` e `JWT_SECRET` no CI são placeholders (sem acesso a banco real).
+Valores de `DATABASE_URL` e `JWT_SECRET` no CI são placeholders (sem acesso a banco real). O workflow sobe um PostgreSQL descartável para os testes de banco por empresa (`COMPANY_DATABASE_TEST_URL`).
 
 ## Comandos úteis
 ```bash
@@ -38,9 +39,14 @@ Passo a passo em [seed-teste2.md](seed-teste2.md) (script `scripts/seed-test2.mj
 ## Migrations
 - Pasta `prisma/migrations/<timestamp>_nome/migration.sql`; fluxo oficial `prisma migrate deploy`. Não usar `db push`, `migrate dev`, `migrate reset` ou `migrate resolve`.
 - Antes de qualquer mudança em banco real: backup e `npm run db:push-check`.
-- Migration nova de tabela de negócio inclui trigger de auditoria (padrão em `20261013010000_property_roi`).
+- Migration nova de tabela de negócio inclui trigger de auditoria (padrão em `20261013010000_property_roi`) e a trava de banco por empresa (padrão em `20261223000000_company_databases`).
+- Migration que altera dados começa com `SET LOCAL nairim.company_database_maintenance = 'on';`.
+- O backup precisa incluir o banco central e o de cada empresa: [comando](../bancos-por-empresa/operacao.md#backup).
 
 ## Histórico
+### 2026-12-22 — Bancos por empresa
+O deploy passou a preparar o banco central e a atualizar os bancos das empresas. A validação ganhou um PostgreSQL descartável.
+
 ### 2026-12-18 — Credenciais de IA
 O [ENV.md](../../../ENV.md) documenta `AI_KEYS_ENCRYPTION_KEY` para armazenar chaves adicionais da DeepSeek em Configurações.
 

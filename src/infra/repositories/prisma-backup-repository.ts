@@ -1,4 +1,6 @@
 import prisma from '@/infra/database/prisma';
+import { runOnCentralDatabase, runOnCompanyDatabase } from '@/infra/database/central-context';
+import { locateCompanyDatabase } from '@/infra/company-databases/registry';
 import { writeTransferAuditEvent } from '@/infra/database/audit-events';
 import type { BackupRepository } from '@/core/repositories/backup-repository';
 import type { BackupMeta, BackupPayload } from '@/core/entities/backup';
@@ -23,11 +25,32 @@ import { NotFoundError, ValidationError } from '@/core/errors/domain-errors';
  *    ordem FK-safe (pais antes de filhos), com `address`/`user` via `upsert`
  *    (tabelas compartilhadas/preservadas) e religação de `Transaction`.
  *    Usuários NÃO são deletados.
+ *  - Marca e usuários ficam no banco central; o resto, no banco da empresa.
+ *    Quando são dois bancos, uma transação envolve a outra.
  *
  * Camada: infra.
  */
 
 const idsOf = (arr: Array<{ id: string }>): string[] => arr.map((x) => x.id);
+
+type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
+type BackupData = BackupPayload['data'];
+const RESTORE_OPTIONS = { timeout: 120_000, maxWait: 10_000 };
+
+/** Usuários citados pelos dados da empresa: autoria, favoritos e preferências. */
+function citedUserIds(data: BackupData): string[] {
+  const rows = [...(data.favorites ?? []), ...(data.userColumnPreferences ?? []), ...(data.userDashboardLayouts ?? []), ...(data.documents ?? [])];
+  return [...new Set((rows as { user_id?: string; created_by?: string }[]).flatMap((row) => row.user_id ?? row.created_by ?? []))];
+}
+
+/**
+ * O banco da empresa guarda só uma cópia mínima dos usuários, e a do backup ainda
+ * não foi confirmada no central. A próxima sincronização completa os dados.
+ */
+const addUnconfirmedUsers = (tx: Tx, companyId: string, users: { id: string; name: string }[]) => tx.$executeRaw`
+  INSERT INTO "User" (id, company_id, name, email, password, birth_date, gender, updated_at)
+  SELECT u.id, ${companyId}, u.name, u.id, '', DATE '1900-01-01', 'OTHER', now()
+  FROM json_to_recordset(${JSON.stringify(users)}::json) AS u(id text, name text) ON CONFLICT (id) DO NOTHING`;
 
 export class PrismaBackupRepository implements BackupRepository {
   async getCompanyById(companyId: string): Promise<{ id: string; name: string; slug: string } | null> {
@@ -209,10 +232,45 @@ export class PrismaBackupRepository implements BackupRepository {
     return { meta, data };
   }
 
-  async restoreCompany(companyId: string, backupData: BackupPayload): Promise<void> {
-    const { data } = backupData;
+  async restoreCompany(companyId: string, { data }: BackupPayload): Promise<void> {
+    if (!(await locateCompanyDatabase(companyId))) {
+      await prisma.$transaction(async (tx) => {
+        await this.restoreIdentity(tx, companyId, data);
+        await this.restoreBusiness(tx, companyId, data);
+      }, RESTORE_OPTIONS);
+      return;
+    }
+    // Falha nos dados da empresa desfaz também marca e usuários.
+    await runOnCentralDatabase(() => prisma.$transaction(async (central) => {
+      await this.restoreIdentity(central, companyId, data);
+      const users = await central.$queryRaw<{ id: string; name: string }[]>`SELECT id, name FROM "User" WHERE id = ANY(${citedUserIds(data)})`;
+      await runOnCompanyDatabase(() => prisma.$transaction(async (tx) => {
+        await addUnconfirmedUsers(tx, companyId, users);
+        await this.restoreBusiness(tx, companyId, data);
+      }, RESTORE_OPTIONS));
+    }, RESTORE_OPTIONS));
+  }
 
-    await prisma.$transaction(async (tx) => {
+  private async restoreIdentity(tx: Tx, companyId: string, data: BackupData): Promise<void> {
+      // Marca de negócio
+      await tx.companyBranding.deleteMany({ where: { company_id: companyId } });
+      if (Array.isArray(data.companyBranding) && data.companyBranding.length > 0) {
+        await tx.companyBranding.createMany({ data: data.companyBranding as any });
+      }
+
+      // Usuários (preservados, apenas recriados se não existem)
+      if (Array.isArray(data.users) && data.users.length > 0) {
+        for (const user of data.users as any[]) {
+          await tx.user.upsert({
+            where: { id: user.id },
+            update: { ...user, company_id: companyId },
+            create: { ...user, company_id: companyId },
+          });
+        }
+      }
+  }
+
+  private async restoreBusiness(tx: Tx, companyId: string, data: BackupData): Promise<void> {
       await tx.repairMedia.deleteMany({ where: { company_id: companyId } });
       await tx.repairProfessional.deleteMany({ where: { company_id: companyId } });
       await tx.repairItem.deleteMany({ where: { company_id: companyId } });
@@ -271,14 +329,7 @@ export class PrismaBackupRepository implements BackupRepository {
       await tx.financialInstitution.deleteMany({ where: { company_id: companyId } });
       await tx.propertyType.deleteMany({ where: { company_id: companyId } });
 
-      // Marca de negócio
-      await tx.companyBranding.deleteMany({ where: { company_id: companyId } });
-
       // ─── Reinsere os dados em ordem FK-safe (pais antes de filhos) ──────────
-      if (Array.isArray(data.companyBranding) && data.companyBranding.length > 0) {
-        await tx.companyBranding.createMany({ data: data.companyBranding as any });
-      }
-
       if (Array.isArray(data.propertyTypes) && data.propertyTypes.length > 0) {
         await tx.propertyType.createMany({ data: data.propertyTypes as any });
       }
@@ -348,17 +399,6 @@ export class PrismaBackupRepository implements BackupRepository {
       }
       if (Array.isArray(data.propertyIptus) && data.propertyIptus.length > 0) {
         await tx.propertyIptu.createMany({ data: data.propertyIptus as any });
-      }
-
-      // Usuários (preservados, apenas recriados se não existem)
-      if (Array.isArray(data.users) && data.users.length > 0) {
-        for (const user of data.users as any[]) {
-          await tx.user.upsert({
-            where: { id: user.id },
-            update: { ...user, company_id: companyId },
-            create: { ...user, company_id: companyId },
-          });
-        }
       }
 
       // Negócio (locações, planejamento, transações)
@@ -443,6 +483,5 @@ export class PrismaBackupRepository implements BackupRepository {
         description: 'Restauração do backup da empresa', format: 'JSON', counts,
         recordCount: Object.values(counts).reduce((sum, count) => sum + count, 0),
       });
-    });
   }
 }

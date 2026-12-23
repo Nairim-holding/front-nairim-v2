@@ -255,7 +255,7 @@ bash deploy/iholding/backup.sh
 ```
 
 O script pausa somente front/worker/agendador da iholding que estejam rodando,
-exporta PostgreSQL e MongoDB, copia objetos MinIO e backups JSON da interface,
+exporta PostgreSQL (o banco central e o de cada empresa) e MongoDB, copia objetos MinIO e backups JSON da interface,
 gera checksums e retoma os servicos mesmo em caso de falha. O processo causa
 uma janela de indisponibilidade nesta instalacao. O dump do PostgreSQL preserva
 tambem a fila `AuditLogOutbox`, que nao deve ser descartada.
@@ -265,11 +265,27 @@ para fora da VPS. O script nao habilita agenda nem retencao automatica. O
 backup JSON da interface sozinho nao inclui MongoDB nem os arquivos MinIO.
 
 Uma recuperacao completa precisa, em uma instancia isolada com os escritores
-parados: `pg_restore` do dump no `iholding_db`, `mongorestore` do arquivo gzip
+parados: `pg_restore` do dump no `iholding_db` e de cada
+`postgres-<banco>.dump` em um banco com o mesmo nome, `mongorestore` do arquivo gzip
 no `iholding_logs`, copia dos objetos para o mesmo bucket e restauracao dos
 backups JSON em `/app/backup` com dono UID/GID 1001. Depois, valide quantidades,
 objetos, login e auditoria antes de retomar. Teste a recuperacao antes de
 considerar o backup operacional validado.
+
+### Bancos por empresa
+
+Empresa criada pelo sistema ja nasce com banco proprio no `iholding-postgres`,
+com nome `iholding_db_<slug>_<id>`. A empresa do cadastro inicial e as que
+existiam antes continuam no `iholding_db` ate serem movidas. Faca um backup e
+rode, sem parar o sistema:
+
+```bash
+dc exec iholding-front node scripts/company-databases.mjs status
+dc exec iholding-front node scripts/company-databases.mjs move --all
+```
+
+O `iholding-migrate` atualiza o banco central e o de cada empresa. Comandos,
+retorno e limpeza: `docs/plataforma/bancos-por-empresa/operacao.md`.
 
 ## 6. Atualizacao e reversao
 

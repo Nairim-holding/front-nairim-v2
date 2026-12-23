@@ -2,6 +2,22 @@
 
 Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 
+### 2026-12-22 — Backup e transferência com bancos por empresa
+
+**Arquivos** `src/infra/repositories/prisma-backup-repository.ts`, `src/infra/repositories/prisma-table-transfer-repository.ts`, `src/server/services/table-transfer-batch.ts`.
+
+**Razão** Os dados da empresa podem estar no banco dela, e os usuários continuam no banco central.
+
+**Impacto** Exportar, restaurar, importar e exportar em conjunto funcionam nos dois casos, e uma falha desfaz os dois lados. Importar empresas por JSON cria o banco de cada uma. O arquivo de backup não mudou.
+
+### 2026-12-22 — Open Finance grátis ou pago
+
+**Arquivos** `src/app/dashboard/configuracoes/OpenFinanceSettings.tsx`, `src/server/actions/open-finance.ts`, migration `20261222010000_open_finance_settings`.
+
+**Razão** Permitir que cada empresa escolha entre a conexão paga e a gratuita (Meu Pluggy).
+
+**Impacto** Nova seção Open Finance, só para administradores. A troca exige desconectar a conta atual. Ver [open-finance.md](../financeiro/instituicoes-financeiras/open-finance.md).
+
 ### 2026-12-18 — Assistente de IA: outros provedores e tela mais enxuta
 
 **Arquivos** `src/app/dashboard/configuracoes/AiModelSettings.tsx`, `src/core/ai/providers.ts` (novo), `src/server/actions/ai-models.ts`, `src/infra/repositories/prisma-ai-model-repository.ts`, migration `20261218020000_ai_model_providers`.

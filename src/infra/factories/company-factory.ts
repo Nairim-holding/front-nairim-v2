@@ -1,5 +1,6 @@
 import { env } from '@/infra/config/env';
 import { PrismaCompaniesRepository } from '@/infra/repositories/prisma-companies-repository';
+import { companyDatabases } from '@/infra/company-databases/company-databases';
 import { minioStorage } from '@/infra/storage/minio-storage';
 import { jwtService } from '@/infra/auth/jwt-service';
 
@@ -34,11 +35,12 @@ export const companyUseCases = {
   updateBranding: new UpdateBrandingUseCase(companies),
   uploadBrandingAsset: new UploadBrandingAssetUseCase(companies, minioStorage),
   checkSlug: new CheckSlugAvailabilityUseCase(companies),
-  list: new ListCompaniesUseCase(companies),
-  getById: new GetCompanyByIdUseCase(companies),
-  create: new CreateCompanyUseCase(companies),
+  list: new ListCompaniesUseCase(companies, companyDatabases),
+  getById: new GetCompanyByIdUseCase(companies, companyDatabases),
+  create: new CreateCompanyUseCase(companies, companyDatabases),
   update: new UpdateCompanyUseCase(companies),
   remove: new DeleteCompanyUseCase(companies),
   restore: new RestoreCompanyUseCase(companies),
+  moveToOwnDatabase: (companyId: string) => companyDatabases.move(companyId),
   switchCompany: new SwitchCompanyUseCase(companies, jwtService, env.JWT_EXPIRES_IN),
 };

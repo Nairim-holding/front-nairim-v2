@@ -6,6 +6,7 @@ import LogsSettings from './LogsSettings';
 import PublicSiteSettings from './PublicSiteSettings';
 import AiModelSettings from '@/app/dashboard/configuracoes/AiModelSettings';
 import DataDeletionSettings from './DataDeletionSettings';
+import OpenFinanceSettings from './OpenFinanceSettings';
 import Section from '@/components/layout/PageSection';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMessageContext } from '@/contexts/MessageContext';
@@ -169,7 +170,7 @@ export default function ConfiguracoesPage() {
     <Section title="Configurações">
       <div className="w-full min-w-0 space-y-6">
         {user?.role === 'SUPER_ADMIN' && <PublicSiteSettings />}
-        <div className="mb-2"><p className="text-sm text-content-secondary">Gerencie os dados da empresa, as cópias de segurança, o histórico de atividades e o assistente de IA.</p></div>
+        <div className="mb-2"><p className="text-sm text-content-secondary">Gerencie os dados da empresa, as cópias de segurança, o histórico de atividades, o Open Finance e o assistente de IA.</p></div>
         <div className="grid min-w-0 gap-6 lg:grid-cols-2">
         {/* Backup */}
         <div className="bg-surface border border-ui-border rounded-2xl p-6 shadow-sm">
@@ -323,6 +324,7 @@ export default function ConfiguracoesPage() {
         )}
 
         </div>
+        {isAdmin && <OpenFinanceSettings />}
         <DataDeletionSettings />
         {isAdmin && <LogsSettings />}
         {user && <AiModelSettings key={user.company_id + ':' + user.id} />}

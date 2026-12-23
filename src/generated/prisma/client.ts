@@ -47,6 +47,13 @@ export { Prisma }
  */
 export type Company = Prisma.CompanyModel
 /**
+ * Model CompanyDatabase
+ * Registro dos bancos próprios (docs/plataforma/bancos-por-empresa).
+ * Uma linha = os dados de negócio da empresa ficam em `database_name`; sem
+ * linha = ficam no banco central. Nos bancos das empresas fica vazia.
+ */
+export type CompanyDatabase = Prisma.CompanyDatabaseModel
+/**
  * Model PublicSiteSettings
  * Configuracao global da vitrine desta instalacao, independente da sessao.
  */
@@ -207,6 +214,11 @@ export type FinancialInstitution = Prisma.FinancialInstitutionModel
  * 
  */
 export type OpenFinanceConnection = Prisma.OpenFinanceConnectionModel
+/**
+ * Model OpenFinanceSettings
+ * Modo do Open Finance da empresa, escolhido em Configurações. Sem linha = "bank".
+ */
+export type OpenFinanceSettings = Prisma.OpenFinanceSettingsModel
 /**
  * Model OpenFinanceIgnoredMovement
  * Movimento do extrato Open Finance marcado como "Ignorar": não terá lançamento

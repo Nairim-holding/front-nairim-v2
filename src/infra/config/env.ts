@@ -23,7 +23,15 @@ function required(key: string): string {
 export const env = {
   NODE_ENV: process.env.NODE_ENV ?? 'development',
 
+  // Banco central: empresas, usuários e permissões. Os dados de negócio de cada
+  // empresa ficam num banco próprio no mesmo servidor (src/infra/company-databases).
   DATABASE_URL: required('DATABASE_URL'),
+
+  // Empresa nova ganha banco próprio. `false` volta a criar tudo no banco central
+  // (as que já têm banco próprio continuam nele).
+  COMPANY_DATABASES_ENABLED: process.env.COMPANY_DATABASES_ENABLED !== 'false',
+  // Conexões simultâneas por banco de empresa, em cada processo do sistema.
+  COMPANY_DATABASE_POOL_MAX: Number(process.env.COMPANY_DATABASE_POOL_MAX || 5),
 
   JWT_SECRET: required('JWT_SECRET'),
 

@@ -2,6 +2,14 @@
 
 Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 
+### 2026-12-22 — Open Finance grátis ou pago por empresa
+
+**Arquivos** `src/app/dashboard/configuracoes/OpenFinanceSettings.tsx`, `src/infra/open-finance/pluggy.ts`, `src/core/use-cases/open-finance/connection.ts`, `src/infra/repositories/prisma-open-finance-repository.ts`, `src/components/domain/financial/OpenFinance/` e a migration `20261222010000_open_finance_settings`.
+
+**Razão** O período de teste da Pluggy acaba em 29/12 e a conexão direta com o banco passa a exigir plano pago. Cada empresa decide qual usar.
+
+**Impacto** O modo é escolhido em Configurações; sem escolha, continua o pago, como antes. No grátis, a conexão é feita por "Conectar pelo Meu Pluggy", com atualização diária e sem "Atualizar agora". Desconectar solta os vínculos do extrato, para os lançamentos serem reconhecidos na nova conexão em vez de aparecerem como "Não lançado".
+
 ### 2026-12-18 — Conciliação no extrato
 
 **Arquivos** `src/server/actions/open-finance.ts`, `src/infra/factories/open-finance-factory.ts` e [open-finance.md](open-finance.md).

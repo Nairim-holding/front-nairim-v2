@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Script from 'next/script';
-import type { OpenFinanceConnectionView, OpenFinanceProfile } from '@/core/entities/open-finance';
+import type { OpenFinanceConnectionView, OpenFinanceProfile, OpenFinanceSource } from '@/core/entities/open-finance';
 import { describeActionError, type ActionResult } from '@/shared/actions/action-result';
 import {
   attachOpenFinanceItemAction, disconnectOpenFinanceAction, getOpenFinanceConnectionAction,
@@ -26,7 +26,7 @@ type WidgetOptions = {
 const getWidget = () => (window as Window & { PluggyConnect?: new (options: WidgetOptions) => { init(): void } }).PluggyConnect;
 
 export default function OpenFinanceConnectionDialog({ onClose, canEdit }: { onClose: () => void; canEdit: boolean }) {
-  const [view, setView] = useState<{ enabled: boolean; connection: OpenFinanceConnectionView | null }>();
+  const [view, setView] = useState<{ enabled: boolean; source: OpenFinanceSource; connection: OpenFinanceConnectionView | null }>();
   const [chosenProfile, setProfile] = useState<OpenFinanceProfile>();
   const [selected, setSelected] = useState('');
   const [error, setError] = useState('');
@@ -153,6 +153,7 @@ export default function OpenFinanceConnectionDialog({ onClose, canEdit }: { onCl
 
   const connection = view?.connection;
   const showConnect = !connection || connection.status === 'draft' || connection.status === 'pending' || connection.status === 'reauthorize';
+  const viaMeuPluggy = (connection?.source ?? view?.source) === 'meu-pluggy';
   const canChooseProfile = !connection || connection.status === 'draft';
   const profile = canChooseProfile ? chosenProfile ?? connection?.profile ?? 'PJ' : connection.profile;
 
@@ -171,19 +172,27 @@ export default function OpenFinanceConnectionDialog({ onClose, canEdit }: { onCl
         {view && !view.enabled && <p className="text-content-muted">Open Finance ainda não foi configurado neste ambiente.</p>}
         {view?.enabled && (
           <>
+            <p className="text-content-muted">
+              Modo {viaMeuPluggy ? 'grátis (Meu Pluggy)' : 'pago (direto no banco)'}, definido em Configurações.
+            </p>
             {connection && !canChooseProfile && (
               <p className="font-semibold">
                 {connection.bankName && `${connection.bankName} · `}
                 {connection.profile === 'PJ' ? 'Pessoa jurídica (PJ)' : 'Pessoa física (PF)'}
               </p>
             )}
-            {canEdit && !canChooseProfile && showConnect && (
+            {canEdit && !canChooseProfile && showConnect && viaMeuPluggy && (
+              <p className="text-content-muted">Se a autorização não foi concluída ou venceu, desconecte e conecte novamente pelo Meu Pluggy.</p>
+            )}
+            {canEdit && !canChooseProfile && showConnect && !viaMeuPluggy && (
               <p className="text-content-muted">Para trocar entre PF e PJ, desconecte e conecte novamente.</p>
             )}
             {connection?.status === 'connected' && connection.account && (
               <>
                 <p>{connection.account.name}{connection.account.suffix && ` · final ${connection.account.suffix}`}</p>
-                <p className="text-content-muted">{connection.nextAutoSyncAt
+                <p className="text-content-muted">{viaMeuPluggy
+                  ? 'O Meu Pluggy atualiza o extrato sozinho uma vez por dia.'
+                  : connection.nextAutoSyncAt
                   ? `Próxima atualização prevista a partir de ${new Date(connection.nextAutoSyncAt).toLocaleString('pt-BR')}`
                   : 'A Pluggy não informou uma próxima sincronização automática.'}</p>
               </>
@@ -191,7 +200,7 @@ export default function OpenFinanceConnectionDialog({ onClose, canEdit }: { onCl
             {connection?.status === 'pending' && <p role="status">Aguardando a autorização ou o primeiro extrato do banco.</p>}
             {connection?.status === 'reauthorize' && <p role="status">O banco precisa autorizar o acesso novamente.</p>}
             {!canEdit && (connection?.status === 'select-account' || showConnect) && <p>Um usuário com permissão de edição precisa concluir a conexão.</p>}
-            {canEdit && showConnect && (
+            {canEdit && showConnect && (canChooseProfile || !viaMeuPluggy) && (
               <div className="flex flex-wrap items-end gap-3">
                 {canChooseProfile && (
                   <label className="grid gap-1">
@@ -203,9 +212,17 @@ export default function OpenFinanceConnectionDialog({ onClose, canEdit }: { onCl
                   </label>
                 )}
                 <button type="button" className={openFinanceButtonClass} disabled={busy || !widgetReady} onClick={() => void launch()}>
-                  {connection?.status === 'reauthorize' ? 'Autorizar novamente' : connection?.status === 'pending' ? 'Retomar autorização' : 'Conectar banco'}
+                  {connection?.status === 'reauthorize' ? 'Autorizar novamente' : connection?.status === 'pending' ? 'Retomar autorização'
+                    : viaMeuPluggy ? 'Conectar pelo Meu Pluggy' : 'Conectar banco'}
                 </button>
-                {profile === 'PJ' && (
+                {viaMeuPluggy && (
+                  <p className="basis-full text-content-muted">
+                    Antes, o titular precisa conectar o banco em{' '}
+                    <a href="https://meu.pluggy.ai" target="_blank" rel="noopener noreferrer" className="underline">meu.pluggy.ai</a>.
+                    Depois, volte aqui e entre com a mesma conta.
+                  </p>
+                )}
+                {profile === 'PJ' && !viaMeuPluggy && (
                   <p className="basis-full text-content-muted">O banco pede o CPF de quem representa a empresa, além do CNPJ.</p>
                 )}
               </div>
@@ -250,7 +267,7 @@ export default function OpenFinanceConnectionDialog({ onClose, canEdit }: { onCl
                 {canEdit && !confirmDisconnect && <button type="button" className={openFinanceButtonClass} disabled={busy} onClick={() => setConfirmDisconnect(true)}>Desconectar</button>}
                 {canEdit && confirmDisconnect && (
                   <>
-                    <span>Encerrar o acesso ao extrato desta conta?</span>
+                    <span>Encerrar o acesso ao extrato desta conta? Os lançamentos continuam, mas os vínculos com o extrato serão desfeitos.</span>
                     <button type="button" className={openFinanceButtonClass} disabled={busy} onClick={() => void disconnect()}>Confirmar</button>
                     <button type="button" className={openFinanceButtonClass} disabled={busy} onClick={() => setConfirmDisconnect(false)}>Cancelar</button>
                   </>

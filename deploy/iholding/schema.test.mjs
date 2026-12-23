@@ -29,10 +29,10 @@ test('banco vazio recebe schema atual, auditoria e administrador autenticavel', 
     client = new pg.Client({ connectionString });
     await client.connect();
     assert.equal(await initializeDatabase(client, artifacts), true);
-    for (const constraint of ['Repair_problem_types_check', 'RepairItem_kind_check', 'RepairItem_amount_check', 'OpenFinanceConnection_profile_check', 'OpenFinanceConnection_account_check']) {
+    for (const constraint of ['Repair_problem_types_check', 'RepairItem_kind_check', 'RepairItem_amount_check', 'OpenFinanceConnection_profile_check', 'OpenFinanceConnection_account_check', 'CompanyDatabase_status_check']) {
       assert.equal((await db.query('SELECT COUNT(*)::int AS n FROM pg_constraint WHERE conname=$1', [constraint])).rows[0].n, 1);
     }
-    for (const table of ['Repair', 'RepairMedia', 'RepairItem', 'RepairProfessional', 'AdjustmentIndexValue', 'LeaseNotification', 'LeaseExpiryReminder', 'Favorite', 'UserColumnPreference', 'UserDashboardLayout', 'OpenFinanceConnection']) {
+    for (const table of ['Repair', 'RepairMedia', 'RepairItem', 'RepairProfessional', 'AdjustmentIndexValue', 'LeaseNotification', 'LeaseExpiryReminder', 'Favorite', 'UserColumnPreference', 'UserDashboardLayout', 'OpenFinanceConnection', 'CompanyDatabase']) {
       assert.equal((await db.query("SELECT COUNT(*)::int AS n FROM pg_trigger t JOIN pg_proc p ON p.oid=t.tgfoid WHERE p.proname='nairim_write_audit_log' AND t.tgrelid=$1::regclass", [`"${table}"`])).rows[0].n, 1, table);
     }
     assert.equal((await db.query("SELECT COUNT(*)::int AS n FROM pg_enum e JOIN pg_type t ON t.oid=e.enumtypid WHERE t.typname='AuditAction' AND e.enumlabel IN ('EXPORT', 'IMPORT')")).rows[0].n, 2);
@@ -40,6 +40,10 @@ test('banco vazio recebe schema atual, auditoria e administrador autenticavel', 
     assert.equal((await db.query('SELECT COUNT(*)::int AS count FROM "_prisma_migrations"')).rows[0].count, artifacts.migrations.length);
     assert.equal((await db.query("SELECT COUNT(*)::int AS n FROM pg_trigger WHERE tgrelid='\"Transaction\"'::regclass AND tgname='transaction_statement_order' AND tgenabled='O'")).rows[0].n, 1);
     assert.equal((await db.query("SELECT to_regclass('transaction_statement_order_seq') IS NOT NULL AS ready")).rows[0].ready, true);
+    // Mesma trava das migrations: toda tabela de negocio, nenhuma de identidade.
+    const guarded = (await db.query("SELECT tgrelid::regclass::text AS name FROM pg_trigger WHERE tgname='nairim_company_database_guard'")).rows.map(row => row.name.replaceAll('"', ''));
+    assert.ok(guarded.includes('Transaction') && guarded.includes('Property') && guarded.length > 50, `${guarded.length} tabelas`);
+    for (const table of ['Company', 'User', 'PublicSiteSettings', 'AuditLogOutbox', '_prisma_migrations']) assert.ok(!guarded.includes(table), table);
     const config = readBootstrapConfig({
       DATABASE_URL: 'postgresql://iholding:test@iholding-postgres:5432/iholding_db',
       NEXT_PUBLIC_COMPANY_SLUG: 'iholding', NEXT_PUBLIC_COMPANY_NAME: 'I Holding',

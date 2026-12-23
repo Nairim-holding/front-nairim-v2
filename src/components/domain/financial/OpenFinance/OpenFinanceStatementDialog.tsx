@@ -16,7 +16,7 @@ const settingsPath = '/dashboard/instituicoes-financeiras?openFinance=1';
 
 const REFRESH_POLL_MS = 3000;
 const REFRESH_MAX_POLLS = 40;
-const STALE_AFTER_MS = 24 * 60 * 60_000;
+const STALE_AFTER_MS = { bank: 24 * 60 * 60_000, 'meu-pluggy': 48 * 60 * 60_000 };
 
 function displayDate(date: string) {
   return date.split('-').reverse().join('/');
@@ -85,7 +85,7 @@ export default function OpenFinanceStatementDialog({ onClose, canViewSettings, o
       if (!result.ok) { setError(describeActionError(result)); return false; }
       const data = result.data;
       setView(data);
-      setStale(data.status === 'ready' && Boolean(data.lastUpdatedAt) && Date.now() - Date.parse(data.lastUpdatedAt!) > STALE_AFTER_MS);
+      setStale(data.status === 'ready' && Boolean(data.lastUpdatedAt) && Date.now() - Date.parse(data.lastUpdatedAt!) > STALE_AFTER_MS[data.source]);
       setAppliedPeriod(requestedPeriod);
       if (data.status === 'ready') {
         setInstitutionId(current => data.institutions.some(i => i.id === current) ? current
@@ -134,7 +134,7 @@ export default function OpenFinanceStatementDialog({ onClose, canViewSettings, o
       else if (await load(appliedPeriod) && status !== 'reauthorize') {
         const nextAt = lastUpdatedAt && new Date(Date.parse(lastUpdatedAt) + OPEN_FINANCE_REFRESH_INTERVAL_MS)
           .toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-        setMessage(status === 'recent'
+        setMessage(status === 'automatic' ? 'O Meu Pluggy atualiza o extrato sozinho uma vez por dia.' : status === 'recent'
           ? `O extrato já foi atualizado na última hora. A próxima atualização fica liberada às ${nextAt}.`
           : 'Extrato atualizado com o banco.');
       }
@@ -193,13 +193,17 @@ export default function OpenFinanceStatementDialog({ onClose, canViewSettings, o
               <p className="font-semibold">{view.bankName}</p>
               <div className="flex flex-wrap items-center gap-3">
                 {view.lastUpdatedAt && <p className="text-content-muted">Atualização do banco em {new Date(view.lastUpdatedAt).toLocaleString('pt-BR')}</p>}
-                <button type="button" className={openFinanceButtonClass} disabled={busy} onClick={() => void refresh()}>
-                  {refreshing ? 'Atualizando…' : 'Atualizar agora'}
-                </button>
+                {view.source === 'meu-pluggy' ? <p className="text-content-muted">Atualiza sozinho uma vez por dia</p> : (
+                  <button type="button" className={openFinanceButtonClass} disabled={busy} onClick={() => void refresh()}>
+                    {refreshing ? 'Atualizando…' : 'Atualizar agora'}
+                  </button>
+                )}
               </div>
             </div>
             {refreshing && <p role="status" className="text-content-muted">Buscando os movimentos novos no banco. Pode levar até dois minutos.</p>}
-            {stale && !refreshing && <p className="text-state-warning">Este extrato está desatualizado há mais de um dia. Clique em Atualizar agora para buscar os movimentos novos.</p>}
+            {stale && !refreshing && <p className="text-state-warning">{view.source === 'meu-pluggy'
+              ? 'Este extrato está desatualizado há mais de dois dias. Confira a conexão do banco em meu.pluggy.ai.'
+              : 'Este extrato está desatualizado há mais de um dia. Clique em Atualizar agora para buscar os movimentos novos.'}</p>}
             {canViewSettings && (
               <label className="grid gap-1">
                 Instituição no sistema para conciliar este extrato

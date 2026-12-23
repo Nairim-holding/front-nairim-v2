@@ -23,6 +23,12 @@ trap resume EXIT
 if [[ ${#running[@]} -gt 0 ]]; then "${dc[@]}" stop "${running[@]}"; fi
 
 "${dc[@]}" exec -T iholding-postgres pg_dump -U iholding -d iholding_db -Fc > "$folder/postgres.dump"
+# Cada empresa pode ter um banco proprio (iholding_db_<slug>_<id>): sem eles o backup fica incompleto.
+databases="$("${dc[@]}" exec -T iholding-postgres psql -X -U iholding -d postgres -Atc \
+  "SELECT datname FROM pg_database WHERE starts_with(datname, 'iholding_db_') ORDER BY datname" < /dev/null | tr -d '\r')"
+for database in $databases; do
+  "${dc[@]}" exec -T iholding-postgres pg_dump -U iholding -d "$database" -Fc < /dev/null > "$folder/postgres-$database.dump"
+done
 "${dc[@]}" exec -T iholding-mongodb sh -ec \
   'mongodump --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --db iholding_logs --archive --gzip' \
   > "$folder/mongodb.archive.gz"

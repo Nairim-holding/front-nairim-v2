@@ -9,6 +9,7 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/Company'
+export type * from './models/CompanyDatabase'
 export type * from './models/PublicSiteSettings'
 export type * from './models/CompanyBranding'
 export type * from './models/Agency'
@@ -40,6 +41,7 @@ export type * from './models/OwnerAddress'
 export type * from './models/TenantAddress'
 export type * from './models/FinancialInstitution'
 export type * from './models/OpenFinanceConnection'
+export type * from './models/OpenFinanceSettings'
 export type * from './models/OpenFinanceIgnoredMovement'
 export type * from './models/Category'
 export type * from './models/Subcategory'

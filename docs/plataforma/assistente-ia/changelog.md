@@ -1,5 +1,12 @@
 # Histórico
 
+### 2026-12-22 — Consultas no banco de cada empresa
+**Arquivos** `src/infra/ai/ai-readonly-prisma.ts`, `scripts/ai-readonly-role.sql`.
+
+**Razão** A empresa pode ter um [banco próprio](../bancos-por-empresa/_index.md).
+
+**Impacto** O assistente lê a empresa no banco dela, com o mesmo usuário somente leitura. O limite de conexões desse usuário passou de 5 para 20 e é ajustado sozinho ao criar ou atualizar um banco de empresa.
+
 ### 2026-12-22 — Ativação do WhatsApp na iHolding
 **Arquivos** `docker-compose.iholding.yml` (Evolution e Redis próprios, perfil `whatsapp`), `deploy/iholding/setup-whatsapp.sh` (novo), `deploy/iholding/compose.test.mjs`, `deploy/iholding/README.md`.
 

@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-const state = vi.hoisted(() => ({ delegates: new Map<string, Record<string, ReturnType<typeof vi.fn>>>(), transaction: vi.fn() }));
+const state = vi.hoisted(() => ({ delegates: new Map<string, Record<string, ReturnType<typeof vi.fn>>>(), transaction: vi.fn(), databases: [] as string[] }));
+vi.mock('@/infra/company-databases/company-databases', () => ({ companyDatabases: {
+  create: async ({ slug }: { slug: string }) => { state.databases.push(`db_${slug}`); return `db_${slug}`; },
+  discard: async (name: string) => { state.databases.splice(state.databases.indexOf(name), 1); },
+} }));
 vi.mock('@/infra/database/prisma', () => {
   const client = new Proxy({}, { get(_target, key) {
     if (key === '$transaction') return state.transaction;
@@ -23,7 +27,7 @@ const repo = {
 const payload = (data: TransferRows) => ({ data } as TableTransferPayload);
 
 describe('Transferência de cadastros entre ambientes', () => {
-  beforeEach(() => { state.delegates.clear(); state.transaction.mockClear(); });
+  beforeEach(() => { state.delegates.clear(); state.transaction.mockClear(); state.databases.length = 0; });
   it('exporta todos os registros sem paginação ou filtros da tela e mantém valores decimais como texto', async () => {
     vi.mocked(prisma.repair.findMany).mockResolvedValue([{ id: 'r', company_id: 'a', service_amount: '1500.10' }] as never);
     vi.mocked(prisma.repairItem.findMany).mockResolvedValue([{ id: 'item', repair_id: 'r', amount: '1500.10' }] as never);
@@ -84,6 +88,18 @@ describe('Transferência de cadastros entre ambientes', () => {
     await repo.import(getTransferTable('users')!, ordinary, 'a', 'actor', false);
     expect(prisma.user.create).toHaveBeenCalledWith({ data: expect.objectContaining({ role: 'DEFAULT', company_id: 'a', all_companies_access: false, allowed_company_ids: [], created_by: null }) });
     expect(prisma.user.update).toHaveBeenCalledWith({ where: { id: 'u', company_id: 'a' }, data: { created_by: 'actor' } });
+  });
+  it('empresa nova no arquivo ganha banco próprio; a que já existe continua onde está', async () => {
+    vi.mocked(prisma.company.findMany).mockResolvedValue([{ id: 'antiga' }] as never);
+    const companies = payload({ Company: [{ id: 'antiga', name: 'Antiga', slug: 'antiga' }, { id: 'nova', name: 'Nova', slug: 'nova' }], CompanyBranding: [] });
+    await repo.import(getTransferTable('companies')!, companies, 'a', 'actor', true);
+    expect(state.databases).toEqual(['db_nova']);
+    expect(prisma.companyDatabase.create).toHaveBeenCalledExactlyOnceWith({ data: { company_id: 'nova', database_name: 'db_nova', status: 'ACTIVE', activated_at: expect.any(Date) } });
+  });
+  it('importação de empresas que falha não deixa banco sobrando', async () => {
+    vi.mocked(prisma.company.create).mockRejectedValue(new Error('slug em uso'));
+    await expect(repo.import(getTransferTable('companies')!, payload({ Company: [{ id: 'nova', name: 'Nova', slug: 'nova' }], CompanyBranding: [] }), 'a', 'actor', true)).rejects.toThrow('slug em uso');
+    expect(state.databases).toEqual([]);
   });
   it('religa transações filhas somente depois de criar todas as transações', async () => {
     const input = payload({ Transaction: [{ id: 'child', company_id: 'source', parent_transaction_id: 'parent' }, { id: 'parent', company_id: 'source', parent_transaction_id: null }] });

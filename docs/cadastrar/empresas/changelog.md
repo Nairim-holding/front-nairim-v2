@@ -2,6 +2,11 @@
 
 Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 
+### 2026-12-22 — Banco de dados próprio
+- **Arquivos** — `src/core/use-cases/company/crud.ts`, `src/infra/company-databases/`, `src/server/actions/company.ts`, telas de lista e visualização.
+- **Razão** — separar os dados de cada empresa em um banco só dela, sem passo manual.
+- **Impacto** — empresa nova já nasce com o banco. Nas antigas, o cartão "Banco de Dados" da visualização faz a mudança. Criar uma empresa leva cerca de um segundo a mais. Ver [Bancos por empresa](../../plataforma/bancos-por-empresa/_index.md).
+
 ### 2026-12-21 — Status no filtro (correções 59)
 - **Arquivos** — `src/shared/validators/company.ts` e `src/components/filters/DynamicFilterModal`.
 - **Razão** — aceitar as duas opções de status.

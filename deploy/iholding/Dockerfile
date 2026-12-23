@@ -9,6 +9,9 @@ COPY prisma ./prisma
 COPY prisma.config.ts ./
 COPY deploy/iholding/bootstrap.mjs deploy/iholding/scheduler.mjs deploy/iholding/init-database.mjs ./deploy/iholding/
 COPY worker/logs ./worker/logs
+# Bancos por empresa: o passo de migracao atualiza o central e o de cada empresa.
+COPY scripts/company-databases.mjs scripts/ai-readonly-grants.sql ./scripts/
+COPY src/infra/company-databases/engine ./src/infra/company-databases/engine
 RUN DATABASE_URL=postgresql://build:build@127.0.0.1:5432/build \
     npx prisma migrate diff --from-empty --to-schema prisma/schema.prisma --script --output deploy/iholding/schema.sql
 RUN mkdir -p /state && chown node:node /state
@@ -41,6 +44,8 @@ COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/scripts/audit-lease-cancellations.mjs ./scripts/audit-lease-cancellations.mjs
+COPY --from=builder --chown=nextjs:nodejs /app/scripts/company-databases.mjs ./scripts/company-databases.mjs
+COPY --from=builder --chown=nextjs:nodejs /app/src/infra/company-databases/engine ./src/infra/company-databases/engine
 USER nextjs
 EXPOSE 3000
 CMD ["node", "server.js"]

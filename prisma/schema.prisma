@@ -37,6 +37,7 @@ model Company {
   leases                  Lease[]
   financial_institutions  FinancialInstitution[]
   open_finance_connection OpenFinanceConnection?
+  open_finance_settings   OpenFinanceSettings?
   open_finance_ignored_movements OpenFinanceIgnoredMovement[]
   cards                   Card[]
   transactions            Transaction[]
@@ -68,6 +69,21 @@ model Company {
   ai_messages             AiMessage[]
   ai_usage_daily          AiUsageDaily[]
   whatsapp_connections    WhatsappConnection[]
+  database                CompanyDatabase?
+}
+
+/// Registro dos bancos próprios (docs/plataforma/bancos-por-empresa).
+/// Uma linha = os dados de negócio da empresa ficam em `database_name`; sem
+/// linha = ficam no banco central. Nos bancos das empresas fica vazia.
+model CompanyDatabase {
+  company_id    String    @id
+  database_name String    @unique @db.VarChar(63)
+  /// MIGRATING: cópia em andamento (leitura no central, escrita travada). ACTIVE: em uso.
+  status        String    @db.VarChar(10)
+  created_at    DateTime  @default(now())
+  activated_at  DateTime?
+
+  company Company @relation(fields: [company_id], references: [id])
 }
 
 /// Configuracao global da vitrine desta instalacao, independente da sessao.
@@ -893,6 +909,17 @@ model OpenFinanceConnection {
   profile    String
   item_id    String?  @unique
   account_id String?
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  company    Company  @relation(fields: [company_id], references: [id])
+}
+
+/// Modo do Open Finance da empresa, escolhido em Configurações. Sem linha = "bank".
+model OpenFinanceSettings {
+  id         String   @id @default(uuid())
+  company_id String   @unique
+  /// bank = pago, direto no banco | meu-pluggy = grátis, pelo Meu Pluggy.
+  source     String   @default("bank") @db.VarChar(20)
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
   company    Company  @relation(fields: [company_id], references: [id])

@@ -2,6 +2,11 @@
 
 Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 
+### 2026-12-22 — Fila em cada banco de empresa
+- **Arquivos** — `worker/logs/run.mjs`, `worker/logs/databases.mjs`, `src/server/actions/log-management.ts`, `src/shared/utils/audit-models.ts`.
+- **Razão** — a empresa com banco próprio tem a fila de auditoria nele.
+- **Impacto** — a transferência e o expurgo olham o banco central e o da empresa. A tela não muda.
+
 ### 2026-12-21 — Seleção múltipla nos logs (correções 59)
 - **Arquivos** — `src/infra/repositories/mongo-audit-logs-repository.ts` e `src/components/filters/DynamicFilterModal`.
 - **Razão** — consultar vários autores, ações e tabelas.

@@ -25,6 +25,8 @@ docker exec -i -w /app \
 
 Use o **slug da empresa** que aparece na URL de acesso. Sem `SEED_COMPANY_SLUG`, o script tenta a empresa configurada no app; se não encontrar e houver uma única ativa, usa essa empresa. Com várias empresas e sem correspondência, ele para e lista os slugs disponíveis. Não cria uma empresa paralela em um banco já povoado.
 
+Se a empresa já tiver [banco próprio](../bancos-por-empresa/_index.md), o seed é recusado e nada é gravado: ele escreve no banco central. Rode antes de mover a empresa ou devolva-a com `return`.
+
 ## O que será criado
 
 - 6 imóveis fictícios, 3 proprietários, 5 inquilinos, 1 imobiliária, 3 tipos de imóveis, endereços e valores de aquisição/mercado/aluguel. Há imóveis ocupados, disponível e vendido.

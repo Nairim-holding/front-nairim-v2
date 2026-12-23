@@ -12,6 +12,7 @@ export function runWithReportingCompanies<T>(ids: readonly string[], fn: () => T
 
 const REPORTING_MODELS = new Set(['Agency', 'Property', 'PropertyType', 'Owner', 'Tenant', 'Lease',
   'FinancialInstitution', 'Category', 'Subcategory', 'Card', 'Center', 'Supplier', 'Transaction', 'Invoice', 'Planning']);
+export const isReportingModel = (model: string) => REPORTING_MODELS.has(model);
 
 export function injectReportingRead<T extends { where?: unknown }>(model: string | undefined, args: T): T {
   const ids = getReportingCompanyIds();

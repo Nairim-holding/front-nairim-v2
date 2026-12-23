@@ -2,6 +2,11 @@
 
 Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 
+### 2026-12-22 — Bancos por empresa
+- **Arquivos** — `src/infra/repositories/prisma-users-repository.ts`.
+- **Razão** — usuários continuam no banco central mesmo quando a empresa tem banco próprio.
+- **Impacto** — nenhum na tela. As transações deste módulo usam `runOnCentralDatabase`.
+
 ### 2026-12-21 — Seleção múltipla no filtro (correções 59)
 - **Arquivos** — `src/infra/repositories/prisma-users-repository.ts` e `src/components/filters/DynamicFilterModal`.
 - **Razão** — consultar várias opções de nomes, e-mails e gêneros na mesma lista.

@@ -10,10 +10,21 @@ jobs:
   validation:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    services:
+      # Os testes de banco por empresa criam vários bancos: precisam de um servidor de verdade.
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: nairim
+          POSTGRES_PASSWORD: ci-only
+        ports:
+          - 55440:5432
+        options: --health-cmd "pg_isready -U nairim" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DATABASE_URL: postgresql://build:build@127.0.0.1:5432/build
       JWT_SECRET: ci-placeholder-without-production-access
       NEXT_TELEMETRY_DISABLED: '1'
+      COMPANY_DATABASE_TEST_URL: postgresql://nairim:ci-only@127.0.0.1:55440/postgres
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,7 +40,7 @@ jobs:
       - name: Validar instalação e deploy específicos da iholding
         if: hashFiles('deploy/iholding/schema.test.mjs') != ''
         run: node --test deploy/iholding/*.test.mjs
-      - run: node --test scripts/migrate-statement-order.test.mjs
+      - run: node --test scripts/migrate-statement-order.test.mjs worker/logs/databases.test.mjs worker/logs/transfer.test.mjs worker/logs/copy-verified.test.mjs
       - run: npm run build
       - run: node --test scripts/seed-test2-runtime.test.mjs
       - name: Relatório de dependências (pendências descritas em docs/plataforma/seguranca/revisao-2026-10-25.md)

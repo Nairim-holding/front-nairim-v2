@@ -19,7 +19,7 @@ docs/
 ├── reparos/
 ├── configuracoes/
 ├── auditoria/<modulo>/               iptu, roi, logs
-└── plataforma/<tema>/                transversais: autenticacao, vitrine-publica, interface, seguranca, ambientes
+└── plataforma/<tema>/                transversais: autenticacao, bancos-por-empresa, vitrine-publica, interface, seguranca, ambientes
 ```
 Cada pasta de módulo tem estes arquivos (nomes fixos):
 ```

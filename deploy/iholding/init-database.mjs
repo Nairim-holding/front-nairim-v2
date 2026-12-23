@@ -26,6 +26,13 @@ export async function loadInitialSchema(schemaSql) {
   const completeAudit = migrations.find(item => item.name === '20261007000000_complete_audit_coverage')?.sql;
   const statementOrder = migrations.find(item => item.name === '20261025000000_transaction_statement_order')?.sql;
   const openFinance = migrations.find(item => item.name === '20261130000000_open_finance_connection')?.sql;
+  const companyDatabases = migrations.find(item => item.name === '20261223000000_company_databases')?.sql;
+  // Tabela, índice e chave vêm do schema atual; CHECK, auditoria e a trava de escrita são SQL próprio.
+  const companyDatabasesCheck = companyDatabases?.match(/CONSTRAINT "CompanyDatabase_status_check" CHECK \([^\r\n]+\)(?=,)/)?.[0];
+  const companyDatabasesObjects = companyDatabases?.match(/CREATE TRIGGER nairim_audit_changes[\s\S]*$/)?.[0];
+  if (!companyDatabasesCheck || !companyDatabasesObjects?.includes('nairim_company_database_guard')) {
+    throw new Error('Definicoes SQL dos bancos por empresa mudaram. Revise a inicializacao antes de publicar.');
+  }
   // A coluna e o índice já vêm do schema atual; sequência/função/trigger são SQL próprio.
   const statementObjects = statementOrder?.match(/CREATE SEQUENCE[\s\S]*?(?=\nCREATE INDEX)/)?.[0];
   if (!statementObjects) throw new Error('Definicoes da sequencia do extrato nao encontradas.');
@@ -51,7 +58,8 @@ export async function loadInitialSchema(schemaSql) {
   if (openFinanceChecks.length !== 2 || !openFinanceTrigger) {
     throw new Error('Definicoes SQL de Open Finance mudaram. Revise a inicializacao antes de publicar.');
   }
-  return { schemaSql, auditSql: [snapshot, writer, triggers, ...repairTriggers, ...checks, ...itemTriggers, ...itemChecks, reportingIndexes, completeAudit, statementObjects, ...openFinanceChecks, openFinanceTrigger].join('\n'), migrations };
+  return { schemaSql, auditSql: [snapshot, writer, triggers, ...repairTriggers, ...checks, ...itemTriggers, ...itemChecks, reportingIndexes, completeAudit, statementObjects, ...openFinanceChecks, openFinanceTrigger,
+    `ALTER TABLE "CompanyDatabase" ADD ${companyDatabasesCheck};`, companyDatabasesObjects].join('\n'), migrations };
 }
 
 export async function initializeDatabase(client, artifacts) {

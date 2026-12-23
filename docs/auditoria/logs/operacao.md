@@ -26,9 +26,9 @@ Se a tabela antiga já tiver sido removida pela migração anterior, o comando a
 
 Os gatilhos do PostgreSQL gravam numa fila temporária `AuditLogOutbox`, na mesma transação da alteração. Assim, operações revertidas não deixam logs falsos e operações aninhadas/em lote continuam auditadas. A antiga tabela `AuditLog` é renomeada para essa fila, preservando todo o histórico até sua entrega.
 
-O serviço transfere lotes de 500 a cada dois segundos, com identificadores estáveis e escrita MongoDB confirmada em journal. Somente após a confirmação ele remove as entradas da fila. Uma falha mantém os dados pendentes; repetir a transferência não duplica os documentos. Não existe histórico permanente de logs no PostgreSQL. Logins também usam essa fila para tolerar indisponibilidade do MongoDB.
+O serviço visita a fila do banco central e a de cada empresa com [banco próprio](../../plataforma/bancos-por-empresa/_index.md). Uma fila com erro não segura as outras. Transfere lotes de 500 a cada dois segundos, com identificadores estáveis e escrita MongoDB confirmada em journal. Somente após a confirmação ele remove as entradas da fila. Uma falha mantém os dados pendentes; repetir a transferência não duplica os documentos. Não existe histórico permanente de logs no PostgreSQL. Logins também usam essa fila para tolerar indisponibilidade do MongoDB.
 
-O expurgo usa o mesmo bloqueio de transferência e recusa a exclusão enquanto houver registros pendentes da empresa; isso impede que uma repetição de entrega recupere logs já expurgados. Outras empresas não são apagadas. Logins falhos sem empresa identificável permanecem isolados no MongoDB e não são expostos a administradores de empresa.
+O expurgo usa o mesmo bloqueio de transferência e recusa a exclusão enquanto houver registros pendentes da empresa, no banco dela ou no central; isso impede que uma repetição de entrega recupere logs já expurgados. Outras empresas não são apagadas. Logins falhos sem empresa identificável permanecem isolados no MongoDB e não são expostos a administradores de empresa.
 
 O backup principal não inclui os logs. A exportação JSON separada permite guardar uma cópia, mas não há restauração de logs pela interface nesta versão. Para recuperação integral do MongoDB use backup operacional do banco/volume; remover o volume Docker perde o histórico.
 
@@ -42,7 +42,7 @@ Verifique `docker logs --tail 20 nairim-logs-worker` e a quantidade pendente em 
 
 `npx vitest run src/shared/validators/log-management.test.ts src/infra/database/audit-context.test.ts`
 
-`node --test worker/logs/transfer.test.mjs`
+`node --test worker/logs/transfer.test.mjs worker/logs/databases.test.mjs`
 
 ## Cobertura de exportação, importação e módulos recentes
 
