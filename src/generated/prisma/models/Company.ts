@@ -287,6 +287,7 @@ export type CompanyWhereInput = {
   ai_messages?: Prisma.AiMessageListRelationFilter
   ai_usage_daily?: Prisma.AiUsageDailyListRelationFilter
   whatsapp_connections?: Prisma.WhatsappConnectionListRelationFilter
+  database?: Prisma.XOR<Prisma.CompanyDatabaseNullableScalarRelationFilter, Prisma.CompanyDatabaseWhereInput> | null
 }
 
 export type CompanyOrderByWithRelationInput = {
@@ -345,6 +346,7 @@ export type CompanyOrderByWithRelationInput = {
   ai_messages?: Prisma.AiMessageOrderByRelationAggregateInput
   ai_usage_daily?: Prisma.AiUsageDailyOrderByRelationAggregateInput
   whatsapp_connections?: Prisma.WhatsappConnectionOrderByRelationAggregateInput
+  database?: Prisma.CompanyDatabaseOrderByWithRelationInput
 }
 
 export type CompanyWhereUniqueInput = Prisma.AtLeast<{
@@ -406,6 +408,7 @@ export type CompanyWhereUniqueInput = Prisma.AtLeast<{
   ai_messages?: Prisma.AiMessageListRelationFilter
   ai_usage_daily?: Prisma.AiUsageDailyListRelationFilter
   whatsapp_connections?: Prisma.WhatsappConnectionListRelationFilter
+  database?: Prisma.XOR<Prisma.CompanyDatabaseNullableScalarRelationFilter, Prisma.CompanyDatabaseWhereInput> | null
 }, "id" | "slug">
 
 export type CompanyOrderByWithAggregationInput = {
@@ -494,6 +497,7 @@ export type CompanyCreateInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateInput = {
@@ -552,6 +556,7 @@ export type CompanyUncheckedCreateInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUpdateInput = {
@@ -610,6 +615,7 @@ export type CompanyUpdateInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateInput = {
@@ -668,6 +674,7 @@ export type CompanyUncheckedUpdateInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateManyInput = {
@@ -771,6 +778,20 @@ export type NullableIntFieldUpdateOperationsInput = {
   decrement?: number
   multiply?: number
   divide?: number
+}
+
+export type CompanyCreateNestedOneWithoutDatabaseInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutDatabaseInput, Prisma.CompanyUncheckedCreateWithoutDatabaseInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutDatabaseInput
+  connect?: Prisma.CompanyWhereUniqueInput
+}
+
+export type CompanyUpdateOneRequiredWithoutDatabaseNestedInput = {
+  create?: Prisma.XOR<Prisma.CompanyCreateWithoutDatabaseInput, Prisma.CompanyUncheckedCreateWithoutDatabaseInput>
+  connectOrCreate?: Prisma.CompanyCreateOrConnectWithoutDatabaseInput
+  upsert?: Prisma.CompanyUpsertWithoutDatabaseInput
+  connect?: Prisma.CompanyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CompanyUpdateToOneWithWhereWithoutDatabaseInput, Prisma.CompanyUpdateWithoutDatabaseInput>, Prisma.CompanyUncheckedUpdateWithoutDatabaseInput>
 }
 
 export type CompanyCreateNestedOneWithoutBrandingInput = {
@@ -1431,6 +1452,254 @@ export type CompanyUpdateOneRequiredWithoutAi_usage_dailyNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CompanyUpdateToOneWithWhereWithoutAi_usage_dailyInput, Prisma.CompanyUpdateWithoutAi_usage_dailyInput>, Prisma.CompanyUncheckedUpdateWithoutAi_usage_dailyInput>
 }
 
+export type CompanyCreateWithoutDatabaseInput = {
+  id?: string
+  name: string
+  slug: string
+  is_active?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+  db_quota_mb?: number | null
+  branding?: Prisma.CompanyBrandingCreateNestedOneWithoutCompanyInput
+  users?: Prisma.UserCreateNestedManyWithoutCompanyInput
+  properties?: Prisma.PropertyCreateNestedManyWithoutCompanyInput
+  repairs?: Prisma.RepairCreateNestedManyWithoutCompanyInput
+  repair_media?: Prisma.RepairMediaCreateNestedManyWithoutCompanyInput
+  repair_professionals?: Prisma.RepairProfessionalCreateNestedManyWithoutCompanyInput
+  repair_items?: Prisma.RepairItemCreateNestedManyWithoutCompanyInput
+  property_types?: Prisma.PropertyTypeCreateNestedManyWithoutCompanyInput
+  owners?: Prisma.OwnerCreateNestedManyWithoutCompanyInput
+  agencies?: Prisma.AgencyCreateNestedManyWithoutCompanyInput
+  tenants?: Prisma.TenantCreateNestedManyWithoutCompanyInput
+  suppliers?: Prisma.SupplierCreateNestedManyWithoutCompanyInput
+  leases?: Prisma.LeaseCreateNestedManyWithoutCompanyInput
+  financial_institutions?: Prisma.FinancialInstitutionCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionCreateNestedOneWithoutCompanyInput
+  open_finance_settings?: Prisma.OpenFinanceSettingsCreateNestedOneWithoutCompanyInput
+  open_finance_ignored_movements?: Prisma.OpenFinanceIgnoredMovementCreateNestedManyWithoutCompanyInput
+  cards?: Prisma.CardCreateNestedManyWithoutCompanyInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutCompanyInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutCompanyInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutCompanyInput
+  subcategories?: Prisma.SubcategoryCreateNestedManyWithoutCompanyInput
+  centers?: Prisma.CenterCreateNestedManyWithoutCompanyInput
+  recurring_configs?: Prisma.RecurringConfigCreateNestedManyWithoutCompanyInput
+  plannings?: Prisma.PlanningCreateNestedManyWithoutCompanyInput
+  investments?: Prisma.InvestmentCreateNestedManyWithoutCompanyInput
+  investment_settings?: Prisma.InvestmentSettingsCreateNestedOneWithoutCompanyInput
+  adjustment_indexes?: Prisma.AdjustmentIndexCreateNestedManyWithoutCompanyInput
+  holidays?: Prisma.HolidayCreateNestedManyWithoutCompanyInput
+  lease_expiry_reminders?: Prisma.LeaseExpiryReminderCreateNestedManyWithoutCompanyInput
+  lease_notifications?: Prisma.LeaseNotificationCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutCompanyInput
+  favorites?: Prisma.FavoriteCreateNestedManyWithoutCompanyInput
+  user_column_preferences?: Prisma.UserColumnPreferenceCreateNestedManyWithoutCompanyInput
+  user_dashboard_layouts?: Prisma.UserDashboardLayoutCreateNestedManyWithoutCompanyInput
+  user_groups?: Prisma.UserGroupCreateNestedManyWithoutCompanyInput
+  user_group_permissions?: Prisma.UserGroupPermissionCreateNestedManyWithoutCompanyInput
+  user_access_schedules?: Prisma.UserAccessScheduleCreateNestedManyWithoutCompanyInput
+  iptu_audit_settings?: Prisma.IptuAuditSettingsCreateNestedOneWithoutCompanyInput
+  roi_settings?: Prisma.RoiSettingsCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsCreateNestedOneWithoutCompanyInput
+  ai_model_profiles?: Prisma.AiModelProfileCreateNestedManyWithoutCompanyInput
+  ai_model_preferences?: Prisma.AiModelPreferenceCreateNestedManyWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
+  whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyUncheckedCreateWithoutDatabaseInput = {
+  id?: string
+  name: string
+  slug: string
+  is_active?: boolean
+  created_at?: Date | string
+  updated_at?: Date | string
+  deleted_at?: Date | string | null
+  db_quota_mb?: number | null
+  branding?: Prisma.CompanyBrandingUncheckedCreateNestedOneWithoutCompanyInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutCompanyInput
+  properties?: Prisma.PropertyUncheckedCreateNestedManyWithoutCompanyInput
+  repairs?: Prisma.RepairUncheckedCreateNestedManyWithoutCompanyInput
+  repair_media?: Prisma.RepairMediaUncheckedCreateNestedManyWithoutCompanyInput
+  repair_professionals?: Prisma.RepairProfessionalUncheckedCreateNestedManyWithoutCompanyInput
+  repair_items?: Prisma.RepairItemUncheckedCreateNestedManyWithoutCompanyInput
+  property_types?: Prisma.PropertyTypeUncheckedCreateNestedManyWithoutCompanyInput
+  owners?: Prisma.OwnerUncheckedCreateNestedManyWithoutCompanyInput
+  agencies?: Prisma.AgencyUncheckedCreateNestedManyWithoutCompanyInput
+  tenants?: Prisma.TenantUncheckedCreateNestedManyWithoutCompanyInput
+  suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutCompanyInput
+  leases?: Prisma.LeaseUncheckedCreateNestedManyWithoutCompanyInput
+  financial_institutions?: Prisma.FinancialInstitutionUncheckedCreateNestedManyWithoutCompanyInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedCreateNestedOneWithoutCompanyInput
+  open_finance_settings?: Prisma.OpenFinanceSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  open_finance_ignored_movements?: Prisma.OpenFinanceIgnoredMovementUncheckedCreateNestedManyWithoutCompanyInput
+  cards?: Prisma.CardUncheckedCreateNestedManyWithoutCompanyInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutCompanyInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutCompanyInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutCompanyInput
+  subcategories?: Prisma.SubcategoryUncheckedCreateNestedManyWithoutCompanyInput
+  centers?: Prisma.CenterUncheckedCreateNestedManyWithoutCompanyInput
+  recurring_configs?: Prisma.RecurringConfigUncheckedCreateNestedManyWithoutCompanyInput
+  plannings?: Prisma.PlanningUncheckedCreateNestedManyWithoutCompanyInput
+  investments?: Prisma.InvestmentUncheckedCreateNestedManyWithoutCompanyInput
+  investment_settings?: Prisma.InvestmentSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  adjustment_indexes?: Prisma.AdjustmentIndexUncheckedCreateNestedManyWithoutCompanyInput
+  holidays?: Prisma.HolidayUncheckedCreateNestedManyWithoutCompanyInput
+  lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedCreateNestedManyWithoutCompanyInput
+  lease_notifications?: Prisma.LeaseNotificationUncheckedCreateNestedManyWithoutCompanyInput
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutCompanyInput
+  favorites?: Prisma.FavoriteUncheckedCreateNestedManyWithoutCompanyInput
+  user_column_preferences?: Prisma.UserColumnPreferenceUncheckedCreateNestedManyWithoutCompanyInput
+  user_dashboard_layouts?: Prisma.UserDashboardLayoutUncheckedCreateNestedManyWithoutCompanyInput
+  user_groups?: Prisma.UserGroupUncheckedCreateNestedManyWithoutCompanyInput
+  user_group_permissions?: Prisma.UserGroupPermissionUncheckedCreateNestedManyWithoutCompanyInput
+  user_access_schedules?: Prisma.UserAccessScheduleUncheckedCreateNestedManyWithoutCompanyInput
+  iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  roi_settings?: Prisma.RoiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_settings?: Prisma.AiSettingsUncheckedCreateNestedOneWithoutCompanyInput
+  ai_model_profiles?: Prisma.AiModelProfileUncheckedCreateNestedManyWithoutCompanyInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedCreateNestedManyWithoutCompanyInput
+  ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
+  ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
+  whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+}
+
+export type CompanyCreateOrConnectWithoutDatabaseInput = {
+  where: Prisma.CompanyWhereUniqueInput
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutDatabaseInput, Prisma.CompanyUncheckedCreateWithoutDatabaseInput>
+}
+
+export type CompanyUpsertWithoutDatabaseInput = {
+  update: Prisma.XOR<Prisma.CompanyUpdateWithoutDatabaseInput, Prisma.CompanyUncheckedUpdateWithoutDatabaseInput>
+  create: Prisma.XOR<Prisma.CompanyCreateWithoutDatabaseInput, Prisma.CompanyUncheckedCreateWithoutDatabaseInput>
+  where?: Prisma.CompanyWhereInput
+}
+
+export type CompanyUpdateToOneWithWhereWithoutDatabaseInput = {
+  where?: Prisma.CompanyWhereInput
+  data: Prisma.XOR<Prisma.CompanyUpdateWithoutDatabaseInput, Prisma.CompanyUncheckedUpdateWithoutDatabaseInput>
+}
+
+export type CompanyUpdateWithoutDatabaseInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  db_quota_mb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  branding?: Prisma.CompanyBrandingUpdateOneWithoutCompanyNestedInput
+  users?: Prisma.UserUpdateManyWithoutCompanyNestedInput
+  properties?: Prisma.PropertyUpdateManyWithoutCompanyNestedInput
+  repairs?: Prisma.RepairUpdateManyWithoutCompanyNestedInput
+  repair_media?: Prisma.RepairMediaUpdateManyWithoutCompanyNestedInput
+  repair_professionals?: Prisma.RepairProfessionalUpdateManyWithoutCompanyNestedInput
+  repair_items?: Prisma.RepairItemUpdateManyWithoutCompanyNestedInput
+  property_types?: Prisma.PropertyTypeUpdateManyWithoutCompanyNestedInput
+  owners?: Prisma.OwnerUpdateManyWithoutCompanyNestedInput
+  agencies?: Prisma.AgencyUpdateManyWithoutCompanyNestedInput
+  tenants?: Prisma.TenantUpdateManyWithoutCompanyNestedInput
+  suppliers?: Prisma.SupplierUpdateManyWithoutCompanyNestedInput
+  leases?: Prisma.LeaseUpdateManyWithoutCompanyNestedInput
+  financial_institutions?: Prisma.FinancialInstitutionUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUpdateOneWithoutCompanyNestedInput
+  open_finance_settings?: Prisma.OpenFinanceSettingsUpdateOneWithoutCompanyNestedInput
+  open_finance_ignored_movements?: Prisma.OpenFinanceIgnoredMovementUpdateManyWithoutCompanyNestedInput
+  cards?: Prisma.CardUpdateManyWithoutCompanyNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutCompanyNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutCompanyNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutCompanyNestedInput
+  subcategories?: Prisma.SubcategoryUpdateManyWithoutCompanyNestedInput
+  centers?: Prisma.CenterUpdateManyWithoutCompanyNestedInput
+  recurring_configs?: Prisma.RecurringConfigUpdateManyWithoutCompanyNestedInput
+  plannings?: Prisma.PlanningUpdateManyWithoutCompanyNestedInput
+  investments?: Prisma.InvestmentUpdateManyWithoutCompanyNestedInput
+  investment_settings?: Prisma.InvestmentSettingsUpdateOneWithoutCompanyNestedInput
+  adjustment_indexes?: Prisma.AdjustmentIndexUpdateManyWithoutCompanyNestedInput
+  holidays?: Prisma.HolidayUpdateManyWithoutCompanyNestedInput
+  lease_expiry_reminders?: Prisma.LeaseExpiryReminderUpdateManyWithoutCompanyNestedInput
+  lease_notifications?: Prisma.LeaseNotificationUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutCompanyNestedInput
+  favorites?: Prisma.FavoriteUpdateManyWithoutCompanyNestedInput
+  user_column_preferences?: Prisma.UserColumnPreferenceUpdateManyWithoutCompanyNestedInput
+  user_dashboard_layouts?: Prisma.UserDashboardLayoutUpdateManyWithoutCompanyNestedInput
+  user_groups?: Prisma.UserGroupUpdateManyWithoutCompanyNestedInput
+  user_group_permissions?: Prisma.UserGroupPermissionUpdateManyWithoutCompanyNestedInput
+  user_access_schedules?: Prisma.UserAccessScheduleUpdateManyWithoutCompanyNestedInput
+  iptu_audit_settings?: Prisma.IptuAuditSettingsUpdateOneWithoutCompanyNestedInput
+  roi_settings?: Prisma.RoiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUpdateOneWithoutCompanyNestedInput
+  ai_model_profiles?: Prisma.AiModelProfileUpdateManyWithoutCompanyNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUpdateManyWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
+  whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+}
+
+export type CompanyUncheckedUpdateWithoutDatabaseInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  is_active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deleted_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  db_quota_mb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  branding?: Prisma.CompanyBrandingUncheckedUpdateOneWithoutCompanyNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutCompanyNestedInput
+  properties?: Prisma.PropertyUncheckedUpdateManyWithoutCompanyNestedInput
+  repairs?: Prisma.RepairUncheckedUpdateManyWithoutCompanyNestedInput
+  repair_media?: Prisma.RepairMediaUncheckedUpdateManyWithoutCompanyNestedInput
+  repair_professionals?: Prisma.RepairProfessionalUncheckedUpdateManyWithoutCompanyNestedInput
+  repair_items?: Prisma.RepairItemUncheckedUpdateManyWithoutCompanyNestedInput
+  property_types?: Prisma.PropertyTypeUncheckedUpdateManyWithoutCompanyNestedInput
+  owners?: Prisma.OwnerUncheckedUpdateManyWithoutCompanyNestedInput
+  agencies?: Prisma.AgencyUncheckedUpdateManyWithoutCompanyNestedInput
+  tenants?: Prisma.TenantUncheckedUpdateManyWithoutCompanyNestedInput
+  suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutCompanyNestedInput
+  leases?: Prisma.LeaseUncheckedUpdateManyWithoutCompanyNestedInput
+  financial_institutions?: Prisma.FinancialInstitutionUncheckedUpdateManyWithoutCompanyNestedInput
+  open_finance_connection?: Prisma.OpenFinanceConnectionUncheckedUpdateOneWithoutCompanyNestedInput
+  open_finance_settings?: Prisma.OpenFinanceSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  open_finance_ignored_movements?: Prisma.OpenFinanceIgnoredMovementUncheckedUpdateManyWithoutCompanyNestedInput
+  cards?: Prisma.CardUncheckedUpdateManyWithoutCompanyNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutCompanyNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutCompanyNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutCompanyNestedInput
+  subcategories?: Prisma.SubcategoryUncheckedUpdateManyWithoutCompanyNestedInput
+  centers?: Prisma.CenterUncheckedUpdateManyWithoutCompanyNestedInput
+  recurring_configs?: Prisma.RecurringConfigUncheckedUpdateManyWithoutCompanyNestedInput
+  plannings?: Prisma.PlanningUncheckedUpdateManyWithoutCompanyNestedInput
+  investments?: Prisma.InvestmentUncheckedUpdateManyWithoutCompanyNestedInput
+  investment_settings?: Prisma.InvestmentSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  adjustment_indexes?: Prisma.AdjustmentIndexUncheckedUpdateManyWithoutCompanyNestedInput
+  holidays?: Prisma.HolidayUncheckedUpdateManyWithoutCompanyNestedInput
+  lease_expiry_reminders?: Prisma.LeaseExpiryReminderUncheckedUpdateManyWithoutCompanyNestedInput
+  lease_notifications?: Prisma.LeaseNotificationUncheckedUpdateManyWithoutCompanyNestedInput
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutCompanyNestedInput
+  favorites?: Prisma.FavoriteUncheckedUpdateManyWithoutCompanyNestedInput
+  user_column_preferences?: Prisma.UserColumnPreferenceUncheckedUpdateManyWithoutCompanyNestedInput
+  user_dashboard_layouts?: Prisma.UserDashboardLayoutUncheckedUpdateManyWithoutCompanyNestedInput
+  user_groups?: Prisma.UserGroupUncheckedUpdateManyWithoutCompanyNestedInput
+  user_group_permissions?: Prisma.UserGroupPermissionUncheckedUpdateManyWithoutCompanyNestedInput
+  user_access_schedules?: Prisma.UserAccessScheduleUncheckedUpdateManyWithoutCompanyNestedInput
+  iptu_audit_settings?: Prisma.IptuAuditSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  roi_settings?: Prisma.RoiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_settings?: Prisma.AiSettingsUncheckedUpdateOneWithoutCompanyNestedInput
+  ai_model_profiles?: Prisma.AiModelProfileUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_model_preferences?: Prisma.AiModelPreferenceUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
+  ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
+  whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+}
+
 export type CompanyCreateWithoutBrandingInput = {
   id?: string
   name: string
@@ -1486,6 +1755,7 @@ export type CompanyCreateWithoutBrandingInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutBrandingInput = {
@@ -1543,6 +1813,7 @@ export type CompanyUncheckedCreateWithoutBrandingInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutBrandingInput = {
@@ -1616,6 +1887,7 @@ export type CompanyUpdateWithoutBrandingInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutBrandingInput = {
@@ -1673,6 +1945,7 @@ export type CompanyUncheckedUpdateWithoutBrandingInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutAgenciesInput = {
@@ -1730,6 +2003,7 @@ export type CompanyCreateWithoutAgenciesInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutAgenciesInput = {
@@ -1787,6 +2061,7 @@ export type CompanyUncheckedCreateWithoutAgenciesInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutAgenciesInput = {
@@ -1860,6 +2135,7 @@ export type CompanyUpdateWithoutAgenciesInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutAgenciesInput = {
@@ -1917,6 +2193,7 @@ export type CompanyUncheckedUpdateWithoutAgenciesInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutPropertiesInput = {
@@ -1974,6 +2251,7 @@ export type CompanyCreateWithoutPropertiesInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutPropertiesInput = {
@@ -2031,6 +2309,7 @@ export type CompanyUncheckedCreateWithoutPropertiesInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutPropertiesInput = {
@@ -2104,6 +2383,7 @@ export type CompanyUpdateWithoutPropertiesInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutPropertiesInput = {
@@ -2161,6 +2441,7 @@ export type CompanyUncheckedUpdateWithoutPropertiesInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutRepairsInput = {
@@ -2218,6 +2499,7 @@ export type CompanyCreateWithoutRepairsInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutRepairsInput = {
@@ -2275,6 +2557,7 @@ export type CompanyUncheckedCreateWithoutRepairsInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutRepairsInput = {
@@ -2348,6 +2631,7 @@ export type CompanyUpdateWithoutRepairsInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutRepairsInput = {
@@ -2405,6 +2689,7 @@ export type CompanyUncheckedUpdateWithoutRepairsInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutRepair_professionalsInput = {
@@ -2462,6 +2747,7 @@ export type CompanyCreateWithoutRepair_professionalsInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutRepair_professionalsInput = {
@@ -2519,6 +2805,7 @@ export type CompanyUncheckedCreateWithoutRepair_professionalsInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutRepair_professionalsInput = {
@@ -2592,6 +2879,7 @@ export type CompanyUpdateWithoutRepair_professionalsInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutRepair_professionalsInput = {
@@ -2649,6 +2937,7 @@ export type CompanyUncheckedUpdateWithoutRepair_professionalsInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutRepair_itemsInput = {
@@ -2706,6 +2995,7 @@ export type CompanyCreateWithoutRepair_itemsInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutRepair_itemsInput = {
@@ -2763,6 +3053,7 @@ export type CompanyUncheckedCreateWithoutRepair_itemsInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutRepair_itemsInput = {
@@ -2836,6 +3127,7 @@ export type CompanyUpdateWithoutRepair_itemsInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutRepair_itemsInput = {
@@ -2893,6 +3185,7 @@ export type CompanyUncheckedUpdateWithoutRepair_itemsInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutRepair_mediaInput = {
@@ -2950,6 +3243,7 @@ export type CompanyCreateWithoutRepair_mediaInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutRepair_mediaInput = {
@@ -3007,6 +3301,7 @@ export type CompanyUncheckedCreateWithoutRepair_mediaInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutRepair_mediaInput = {
@@ -3080,6 +3375,7 @@ export type CompanyUpdateWithoutRepair_mediaInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutRepair_mediaInput = {
@@ -3137,6 +3433,7 @@ export type CompanyUncheckedUpdateWithoutRepair_mediaInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutUsersInput = {
@@ -3194,6 +3491,7 @@ export type CompanyCreateWithoutUsersInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutUsersInput = {
@@ -3251,6 +3549,7 @@ export type CompanyUncheckedCreateWithoutUsersInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutUsersInput = {
@@ -3324,6 +3623,7 @@ export type CompanyUpdateWithoutUsersInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutUsersInput = {
@@ -3381,6 +3681,7 @@ export type CompanyUncheckedUpdateWithoutUsersInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutUser_access_schedulesInput = {
@@ -3438,6 +3739,7 @@ export type CompanyCreateWithoutUser_access_schedulesInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutUser_access_schedulesInput = {
@@ -3495,6 +3797,7 @@ export type CompanyUncheckedCreateWithoutUser_access_schedulesInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutUser_access_schedulesInput = {
@@ -3568,6 +3871,7 @@ export type CompanyUpdateWithoutUser_access_schedulesInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutUser_access_schedulesInput = {
@@ -3625,6 +3929,7 @@ export type CompanyUncheckedUpdateWithoutUser_access_schedulesInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutUser_groupsInput = {
@@ -3682,6 +3987,7 @@ export type CompanyCreateWithoutUser_groupsInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutUser_groupsInput = {
@@ -3739,6 +4045,7 @@ export type CompanyUncheckedCreateWithoutUser_groupsInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutUser_groupsInput = {
@@ -3812,6 +4119,7 @@ export type CompanyUpdateWithoutUser_groupsInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutUser_groupsInput = {
@@ -3869,6 +4177,7 @@ export type CompanyUncheckedUpdateWithoutUser_groupsInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutUser_group_permissionsInput = {
@@ -3926,6 +4235,7 @@ export type CompanyCreateWithoutUser_group_permissionsInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutUser_group_permissionsInput = {
@@ -3983,6 +4293,7 @@ export type CompanyUncheckedCreateWithoutUser_group_permissionsInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutUser_group_permissionsInput = {
@@ -4056,6 +4367,7 @@ export type CompanyUpdateWithoutUser_group_permissionsInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutUser_group_permissionsInput = {
@@ -4113,6 +4425,7 @@ export type CompanyUncheckedUpdateWithoutUser_group_permissionsInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutUser_column_preferencesInput = {
@@ -4170,6 +4483,7 @@ export type CompanyCreateWithoutUser_column_preferencesInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutUser_column_preferencesInput = {
@@ -4227,6 +4541,7 @@ export type CompanyUncheckedCreateWithoutUser_column_preferencesInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutUser_column_preferencesInput = {
@@ -4300,6 +4615,7 @@ export type CompanyUpdateWithoutUser_column_preferencesInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutUser_column_preferencesInput = {
@@ -4357,6 +4673,7 @@ export type CompanyUncheckedUpdateWithoutUser_column_preferencesInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutUser_dashboard_layoutsInput = {
@@ -4414,6 +4731,7 @@ export type CompanyCreateWithoutUser_dashboard_layoutsInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutUser_dashboard_layoutsInput = {
@@ -4471,6 +4789,7 @@ export type CompanyUncheckedCreateWithoutUser_dashboard_layoutsInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutUser_dashboard_layoutsInput = {
@@ -4544,6 +4863,7 @@ export type CompanyUpdateWithoutUser_dashboard_layoutsInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutUser_dashboard_layoutsInput = {
@@ -4601,6 +4921,7 @@ export type CompanyUncheckedUpdateWithoutUser_dashboard_layoutsInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutDocumentsInput = {
@@ -4658,6 +4979,7 @@ export type CompanyCreateWithoutDocumentsInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutDocumentsInput = {
@@ -4715,6 +5037,7 @@ export type CompanyUncheckedCreateWithoutDocumentsInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutDocumentsInput = {
@@ -4788,6 +5111,7 @@ export type CompanyUpdateWithoutDocumentsInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutDocumentsInput = {
@@ -4845,6 +5169,7 @@ export type CompanyUncheckedUpdateWithoutDocumentsInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutOwnersInput = {
@@ -4902,6 +5227,7 @@ export type CompanyCreateWithoutOwnersInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutOwnersInput = {
@@ -4959,6 +5285,7 @@ export type CompanyUncheckedCreateWithoutOwnersInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutOwnersInput = {
@@ -5032,6 +5359,7 @@ export type CompanyUpdateWithoutOwnersInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutOwnersInput = {
@@ -5089,6 +5417,7 @@ export type CompanyUncheckedUpdateWithoutOwnersInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutTenantsInput = {
@@ -5146,6 +5475,7 @@ export type CompanyCreateWithoutTenantsInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutTenantsInput = {
@@ -5203,6 +5533,7 @@ export type CompanyUncheckedCreateWithoutTenantsInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutTenantsInput = {
@@ -5276,6 +5607,7 @@ export type CompanyUpdateWithoutTenantsInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutTenantsInput = {
@@ -5333,6 +5665,7 @@ export type CompanyUncheckedUpdateWithoutTenantsInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutLeasesInput = {
@@ -5390,6 +5723,7 @@ export type CompanyCreateWithoutLeasesInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutLeasesInput = {
@@ -5447,6 +5781,7 @@ export type CompanyUncheckedCreateWithoutLeasesInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutLeasesInput = {
@@ -5520,6 +5855,7 @@ export type CompanyUpdateWithoutLeasesInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutLeasesInput = {
@@ -5577,6 +5913,7 @@ export type CompanyUncheckedUpdateWithoutLeasesInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutProperty_typesInput = {
@@ -5634,6 +5971,7 @@ export type CompanyCreateWithoutProperty_typesInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutProperty_typesInput = {
@@ -5691,6 +6029,7 @@ export type CompanyUncheckedCreateWithoutProperty_typesInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutProperty_typesInput = {
@@ -5764,6 +6103,7 @@ export type CompanyUpdateWithoutProperty_typesInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutProperty_typesInput = {
@@ -5821,6 +6161,7 @@ export type CompanyUncheckedUpdateWithoutProperty_typesInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutFavoritesInput = {
@@ -5878,6 +6219,7 @@ export type CompanyCreateWithoutFavoritesInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutFavoritesInput = {
@@ -5935,6 +6277,7 @@ export type CompanyUncheckedCreateWithoutFavoritesInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutFavoritesInput = {
@@ -6008,6 +6351,7 @@ export type CompanyUpdateWithoutFavoritesInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutFavoritesInput = {
@@ -6065,6 +6409,7 @@ export type CompanyUncheckedUpdateWithoutFavoritesInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutFinancial_institutionsInput = {
@@ -6122,6 +6467,7 @@ export type CompanyCreateWithoutFinancial_institutionsInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutFinancial_institutionsInput = {
@@ -6179,6 +6525,7 @@ export type CompanyUncheckedCreateWithoutFinancial_institutionsInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutFinancial_institutionsInput = {
@@ -6252,6 +6599,7 @@ export type CompanyUpdateWithoutFinancial_institutionsInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutFinancial_institutionsInput = {
@@ -6309,6 +6657,7 @@ export type CompanyUncheckedUpdateWithoutFinancial_institutionsInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutOpen_finance_connectionInput = {
@@ -6366,6 +6715,7 @@ export type CompanyCreateWithoutOpen_finance_connectionInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutOpen_finance_connectionInput = {
@@ -6423,6 +6773,7 @@ export type CompanyUncheckedCreateWithoutOpen_finance_connectionInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutOpen_finance_connectionInput = {
@@ -6496,6 +6847,7 @@ export type CompanyUpdateWithoutOpen_finance_connectionInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutOpen_finance_connectionInput = {
@@ -6553,6 +6905,7 @@ export type CompanyUncheckedUpdateWithoutOpen_finance_connectionInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutOpen_finance_settingsInput = {
@@ -6610,6 +6963,7 @@ export type CompanyCreateWithoutOpen_finance_settingsInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutOpen_finance_settingsInput = {
@@ -6667,6 +7021,7 @@ export type CompanyUncheckedCreateWithoutOpen_finance_settingsInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutOpen_finance_settingsInput = {
@@ -6740,6 +7095,7 @@ export type CompanyUpdateWithoutOpen_finance_settingsInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutOpen_finance_settingsInput = {
@@ -6797,6 +7153,7 @@ export type CompanyUncheckedUpdateWithoutOpen_finance_settingsInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutOpen_finance_ignored_movementsInput = {
@@ -6854,6 +7211,7 @@ export type CompanyCreateWithoutOpen_finance_ignored_movementsInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutOpen_finance_ignored_movementsInput = {
@@ -6911,6 +7269,7 @@ export type CompanyUncheckedCreateWithoutOpen_finance_ignored_movementsInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutOpen_finance_ignored_movementsInput = {
@@ -6984,6 +7343,7 @@ export type CompanyUpdateWithoutOpen_finance_ignored_movementsInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutOpen_finance_ignored_movementsInput = {
@@ -7041,6 +7401,7 @@ export type CompanyUncheckedUpdateWithoutOpen_finance_ignored_movementsInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutCategoriesInput = {
@@ -7098,6 +7459,7 @@ export type CompanyCreateWithoutCategoriesInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutCategoriesInput = {
@@ -7155,6 +7517,7 @@ export type CompanyUncheckedCreateWithoutCategoriesInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutCategoriesInput = {
@@ -7228,6 +7591,7 @@ export type CompanyUpdateWithoutCategoriesInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutCategoriesInput = {
@@ -7285,6 +7649,7 @@ export type CompanyUncheckedUpdateWithoutCategoriesInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutSubcategoriesInput = {
@@ -7342,6 +7707,7 @@ export type CompanyCreateWithoutSubcategoriesInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutSubcategoriesInput = {
@@ -7399,6 +7765,7 @@ export type CompanyUncheckedCreateWithoutSubcategoriesInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutSubcategoriesInput = {
@@ -7472,6 +7839,7 @@ export type CompanyUpdateWithoutSubcategoriesInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutSubcategoriesInput = {
@@ -7529,6 +7897,7 @@ export type CompanyUncheckedUpdateWithoutSubcategoriesInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutIptu_audit_settingsInput = {
@@ -7586,6 +7955,7 @@ export type CompanyCreateWithoutIptu_audit_settingsInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutIptu_audit_settingsInput = {
@@ -7643,6 +8013,7 @@ export type CompanyUncheckedCreateWithoutIptu_audit_settingsInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutIptu_audit_settingsInput = {
@@ -7716,6 +8087,7 @@ export type CompanyUpdateWithoutIptu_audit_settingsInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutIptu_audit_settingsInput = {
@@ -7773,6 +8145,7 @@ export type CompanyUncheckedUpdateWithoutIptu_audit_settingsInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutRoi_settingsInput = {
@@ -7830,6 +8203,7 @@ export type CompanyCreateWithoutRoi_settingsInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutRoi_settingsInput = {
@@ -7887,6 +8261,7 @@ export type CompanyUncheckedCreateWithoutRoi_settingsInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutRoi_settingsInput = {
@@ -7960,6 +8335,7 @@ export type CompanyUpdateWithoutRoi_settingsInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutRoi_settingsInput = {
@@ -8017,6 +8393,7 @@ export type CompanyUncheckedUpdateWithoutRoi_settingsInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutCardsInput = {
@@ -8074,6 +8451,7 @@ export type CompanyCreateWithoutCardsInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutCardsInput = {
@@ -8131,6 +8509,7 @@ export type CompanyUncheckedCreateWithoutCardsInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutCardsInput = {
@@ -8204,6 +8583,7 @@ export type CompanyUpdateWithoutCardsInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutCardsInput = {
@@ -8261,6 +8641,7 @@ export type CompanyUncheckedUpdateWithoutCardsInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutCentersInput = {
@@ -8318,6 +8699,7 @@ export type CompanyCreateWithoutCentersInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutCentersInput = {
@@ -8375,6 +8757,7 @@ export type CompanyUncheckedCreateWithoutCentersInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutCentersInput = {
@@ -8448,6 +8831,7 @@ export type CompanyUpdateWithoutCentersInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutCentersInput = {
@@ -8505,6 +8889,7 @@ export type CompanyUncheckedUpdateWithoutCentersInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutSuppliersInput = {
@@ -8562,6 +8947,7 @@ export type CompanyCreateWithoutSuppliersInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutSuppliersInput = {
@@ -8619,6 +9005,7 @@ export type CompanyUncheckedCreateWithoutSuppliersInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutSuppliersInput = {
@@ -8692,6 +9079,7 @@ export type CompanyUpdateWithoutSuppliersInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutSuppliersInput = {
@@ -8749,6 +9137,7 @@ export type CompanyUncheckedUpdateWithoutSuppliersInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutTransactionsInput = {
@@ -8806,6 +9195,7 @@ export type CompanyCreateWithoutTransactionsInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutTransactionsInput = {
@@ -8863,6 +9253,7 @@ export type CompanyUncheckedCreateWithoutTransactionsInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutTransactionsInput = {
@@ -8936,6 +9327,7 @@ export type CompanyUpdateWithoutTransactionsInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutTransactionsInput = {
@@ -8993,6 +9385,7 @@ export type CompanyUncheckedUpdateWithoutTransactionsInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutInvoicesInput = {
@@ -9050,6 +9443,7 @@ export type CompanyCreateWithoutInvoicesInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutInvoicesInput = {
@@ -9107,6 +9501,7 @@ export type CompanyUncheckedCreateWithoutInvoicesInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutInvoicesInput = {
@@ -9180,6 +9575,7 @@ export type CompanyUpdateWithoutInvoicesInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutInvoicesInput = {
@@ -9237,6 +9633,7 @@ export type CompanyUncheckedUpdateWithoutInvoicesInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutRecurring_configsInput = {
@@ -9294,6 +9691,7 @@ export type CompanyCreateWithoutRecurring_configsInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutRecurring_configsInput = {
@@ -9351,6 +9749,7 @@ export type CompanyUncheckedCreateWithoutRecurring_configsInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutRecurring_configsInput = {
@@ -9424,6 +9823,7 @@ export type CompanyUpdateWithoutRecurring_configsInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutRecurring_configsInput = {
@@ -9481,6 +9881,7 @@ export type CompanyUncheckedUpdateWithoutRecurring_configsInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutPlanningsInput = {
@@ -9538,6 +9939,7 @@ export type CompanyCreateWithoutPlanningsInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutPlanningsInput = {
@@ -9595,6 +9997,7 @@ export type CompanyUncheckedCreateWithoutPlanningsInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutPlanningsInput = {
@@ -9668,6 +10071,7 @@ export type CompanyUpdateWithoutPlanningsInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutPlanningsInput = {
@@ -9725,6 +10129,7 @@ export type CompanyUncheckedUpdateWithoutPlanningsInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutInvestmentsInput = {
@@ -9782,6 +10187,7 @@ export type CompanyCreateWithoutInvestmentsInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutInvestmentsInput = {
@@ -9839,6 +10245,7 @@ export type CompanyUncheckedCreateWithoutInvestmentsInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutInvestmentsInput = {
@@ -9912,6 +10319,7 @@ export type CompanyUpdateWithoutInvestmentsInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutInvestmentsInput = {
@@ -9969,6 +10377,7 @@ export type CompanyUncheckedUpdateWithoutInvestmentsInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutInvestment_settingsInput = {
@@ -10026,6 +10435,7 @@ export type CompanyCreateWithoutInvestment_settingsInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutInvestment_settingsInput = {
@@ -10083,6 +10493,7 @@ export type CompanyUncheckedCreateWithoutInvestment_settingsInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutInvestment_settingsInput = {
@@ -10156,6 +10567,7 @@ export type CompanyUpdateWithoutInvestment_settingsInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutInvestment_settingsInput = {
@@ -10213,6 +10625,7 @@ export type CompanyUncheckedUpdateWithoutInvestment_settingsInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutAdjustment_indexesInput = {
@@ -10270,6 +10683,7 @@ export type CompanyCreateWithoutAdjustment_indexesInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutAdjustment_indexesInput = {
@@ -10327,6 +10741,7 @@ export type CompanyUncheckedCreateWithoutAdjustment_indexesInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutAdjustment_indexesInput = {
@@ -10400,6 +10815,7 @@ export type CompanyUpdateWithoutAdjustment_indexesInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutAdjustment_indexesInput = {
@@ -10457,6 +10873,7 @@ export type CompanyUncheckedUpdateWithoutAdjustment_indexesInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutHolidaysInput = {
@@ -10514,6 +10931,7 @@ export type CompanyCreateWithoutHolidaysInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutHolidaysInput = {
@@ -10571,6 +10989,7 @@ export type CompanyUncheckedCreateWithoutHolidaysInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutHolidaysInput = {
@@ -10644,6 +11063,7 @@ export type CompanyUpdateWithoutHolidaysInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutHolidaysInput = {
@@ -10701,6 +11121,7 @@ export type CompanyUncheckedUpdateWithoutHolidaysInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutLease_notificationsInput = {
@@ -10758,6 +11179,7 @@ export type CompanyCreateWithoutLease_notificationsInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutLease_notificationsInput = {
@@ -10815,6 +11237,7 @@ export type CompanyUncheckedCreateWithoutLease_notificationsInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutLease_notificationsInput = {
@@ -10888,6 +11311,7 @@ export type CompanyUpdateWithoutLease_notificationsInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutLease_notificationsInput = {
@@ -10945,6 +11369,7 @@ export type CompanyUncheckedUpdateWithoutLease_notificationsInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutLease_expiry_remindersInput = {
@@ -11002,6 +11427,7 @@ export type CompanyCreateWithoutLease_expiry_remindersInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutLease_expiry_remindersInput = {
@@ -11059,6 +11485,7 @@ export type CompanyUncheckedCreateWithoutLease_expiry_remindersInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutLease_expiry_remindersInput = {
@@ -11132,6 +11559,7 @@ export type CompanyUpdateWithoutLease_expiry_remindersInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutLease_expiry_remindersInput = {
@@ -11189,6 +11617,7 @@ export type CompanyUncheckedUpdateWithoutLease_expiry_remindersInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutAi_settingsInput = {
@@ -11246,6 +11675,7 @@ export type CompanyCreateWithoutAi_settingsInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutAi_settingsInput = {
@@ -11303,6 +11733,7 @@ export type CompanyUncheckedCreateWithoutAi_settingsInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutAi_settingsInput = {
@@ -11376,6 +11807,7 @@ export type CompanyUpdateWithoutAi_settingsInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutAi_settingsInput = {
@@ -11433,6 +11865,7 @@ export type CompanyUncheckedUpdateWithoutAi_settingsInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutAi_model_profilesInput = {
@@ -11490,6 +11923,7 @@ export type CompanyCreateWithoutAi_model_profilesInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutAi_model_profilesInput = {
@@ -11547,6 +11981,7 @@ export type CompanyUncheckedCreateWithoutAi_model_profilesInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutAi_model_profilesInput = {
@@ -11620,6 +12055,7 @@ export type CompanyUpdateWithoutAi_model_profilesInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutAi_model_profilesInput = {
@@ -11677,6 +12113,7 @@ export type CompanyUncheckedUpdateWithoutAi_model_profilesInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutAi_model_preferencesInput = {
@@ -11734,6 +12171,7 @@ export type CompanyCreateWithoutAi_model_preferencesInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutAi_model_preferencesInput = {
@@ -11791,6 +12229,7 @@ export type CompanyUncheckedCreateWithoutAi_model_preferencesInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutAi_model_preferencesInput = {
@@ -11864,6 +12303,7 @@ export type CompanyUpdateWithoutAi_model_preferencesInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutAi_model_preferencesInput = {
@@ -11921,6 +12361,7 @@ export type CompanyUncheckedUpdateWithoutAi_model_preferencesInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutWhatsapp_connectionsInput = {
@@ -11978,6 +12419,7 @@ export type CompanyCreateWithoutWhatsapp_connectionsInput = {
   ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutWhatsapp_connectionsInput = {
@@ -12035,6 +12477,7 @@ export type CompanyUncheckedCreateWithoutWhatsapp_connectionsInput = {
   ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutWhatsapp_connectionsInput = {
@@ -12108,6 +12551,7 @@ export type CompanyUpdateWithoutWhatsapp_connectionsInput = {
   ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutWhatsapp_connectionsInput = {
@@ -12165,6 +12609,7 @@ export type CompanyUncheckedUpdateWithoutWhatsapp_connectionsInput = {
   ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutAi_conversationsInput = {
@@ -12222,6 +12667,7 @@ export type CompanyCreateWithoutAi_conversationsInput = {
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutAi_conversationsInput = {
@@ -12279,6 +12725,7 @@ export type CompanyUncheckedCreateWithoutAi_conversationsInput = {
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutAi_conversationsInput = {
@@ -12352,6 +12799,7 @@ export type CompanyUpdateWithoutAi_conversationsInput = {
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutAi_conversationsInput = {
@@ -12409,6 +12857,7 @@ export type CompanyUncheckedUpdateWithoutAi_conversationsInput = {
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutAi_messagesInput = {
@@ -12466,6 +12915,7 @@ export type CompanyCreateWithoutAi_messagesInput = {
   ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutAi_messagesInput = {
@@ -12523,6 +12973,7 @@ export type CompanyUncheckedCreateWithoutAi_messagesInput = {
   ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutAi_messagesInput = {
@@ -12596,6 +13047,7 @@ export type CompanyUpdateWithoutAi_messagesInput = {
   ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutAi_messagesInput = {
@@ -12653,6 +13105,7 @@ export type CompanyUncheckedUpdateWithoutAi_messagesInput = {
   ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
   ai_usage_daily?: Prisma.AiUsageDailyUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyCreateWithoutAi_usage_dailyInput = {
@@ -12710,6 +13163,7 @@ export type CompanyCreateWithoutAi_usage_dailyInput = {
   ai_conversations?: Prisma.AiConversationCreateNestedManyWithoutCompanyInput
   ai_messages?: Prisma.AiMessageCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyUncheckedCreateWithoutAi_usage_dailyInput = {
@@ -12767,6 +13221,7 @@ export type CompanyUncheckedCreateWithoutAi_usage_dailyInput = {
   ai_conversations?: Prisma.AiConversationUncheckedCreateNestedManyWithoutCompanyInput
   ai_messages?: Prisma.AiMessageUncheckedCreateNestedManyWithoutCompanyInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedCreateNestedManyWithoutCompanyInput
+  database?: Prisma.CompanyDatabaseUncheckedCreateNestedOneWithoutCompanyInput
 }
 
 export type CompanyCreateOrConnectWithoutAi_usage_dailyInput = {
@@ -12840,6 +13295,7 @@ export type CompanyUpdateWithoutAi_usage_dailyInput = {
   ai_conversations?: Prisma.AiConversationUpdateManyWithoutCompanyNestedInput
   ai_messages?: Prisma.AiMessageUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUpdateOneWithoutCompanyNestedInput
 }
 
 export type CompanyUncheckedUpdateWithoutAi_usage_dailyInput = {
@@ -12897,6 +13353,7 @@ export type CompanyUncheckedUpdateWithoutAi_usage_dailyInput = {
   ai_conversations?: Prisma.AiConversationUncheckedUpdateManyWithoutCompanyNestedInput
   ai_messages?: Prisma.AiMessageUncheckedUpdateManyWithoutCompanyNestedInput
   whatsapp_connections?: Prisma.WhatsappConnectionUncheckedUpdateManyWithoutCompanyNestedInput
+  database?: Prisma.CompanyDatabaseUncheckedUpdateOneWithoutCompanyNestedInput
 }
 
 
@@ -13337,6 +13794,7 @@ export type CompanySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   ai_messages?: boolean | Prisma.Company$ai_messagesArgs<ExtArgs>
   ai_usage_daily?: boolean | Prisma.Company$ai_usage_dailyArgs<ExtArgs>
   whatsapp_connections?: boolean | Prisma.Company$whatsapp_connectionsArgs<ExtArgs>
+  database?: boolean | Prisma.Company$databaseArgs<ExtArgs>
   _count?: boolean | Prisma.CompanyCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["company"]>
 
@@ -13422,6 +13880,7 @@ export type CompanyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   ai_messages?: boolean | Prisma.Company$ai_messagesArgs<ExtArgs>
   ai_usage_daily?: boolean | Prisma.Company$ai_usage_dailyArgs<ExtArgs>
   whatsapp_connections?: boolean | Prisma.Company$whatsapp_connectionsArgs<ExtArgs>
+  database?: boolean | Prisma.Company$databaseArgs<ExtArgs>
   _count?: boolean | Prisma.CompanyCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CompanyIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -13477,6 +13936,7 @@ export type $CompanyPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     ai_messages: Prisma.$AiMessagePayload<ExtArgs>[]
     ai_usage_daily: Prisma.$AiUsageDailyPayload<ExtArgs>[]
     whatsapp_connections: Prisma.$WhatsappConnectionPayload<ExtArgs>[]
+    database: Prisma.$CompanyDatabasePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -13931,6 +14391,7 @@ export interface Prisma__CompanyClient<T, Null = never, ExtArgs extends runtime.
   ai_messages<T extends Prisma.Company$ai_messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$ai_messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ai_usage_daily<T extends Prisma.Company$ai_usage_dailyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$ai_usage_dailyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AiUsageDailyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   whatsapp_connections<T extends Prisma.Company$whatsapp_connectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$whatsapp_connectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WhatsappConnectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  database<T extends Prisma.Company$databaseArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Company$databaseArgs<ExtArgs>>): Prisma.Prisma__CompanyDatabaseClient<runtime.Types.Result.GetResult<Prisma.$CompanyDatabasePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -15451,6 +15912,25 @@ export type Company$whatsapp_connectionsArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   distinct?: Prisma.WhatsappConnectionScalarFieldEnum | Prisma.WhatsappConnectionScalarFieldEnum[]
+}
+
+/**
+ * Company.database
+ */
+export type Company$databaseArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CompanyDatabase
+   */
+  select?: Prisma.CompanyDatabaseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CompanyDatabase
+   */
+  omit?: Prisma.CompanyDatabaseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CompanyDatabaseInclude<ExtArgs> | null
+  where?: Prisma.CompanyDatabaseWhereInput
 }
 
 /**

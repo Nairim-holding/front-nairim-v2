@@ -398,6 +398,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   Company: 'Company',
+  CompanyDatabase: 'CompanyDatabase',
   CompanyBranding: 'CompanyBranding',
   Agency: 'Agency',
   Property: 'Property',
@@ -476,7 +477,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "company" | "companyBranding" | "agency" | "property" | "repair" | "repairProfessional" | "repairItem" | "repairMedia" | "propertyIptu" | "user" | "userAccessSchedule" | "userGroup" | "userGroupPermission" | "auditLogOutbox" | "userColumnPreference" | "userDashboardLayout" | "document" | "owner" | "tenant" | "lease" | "propertyValue" | "propertyType" | "address" | "contact" | "favorite" | "agencyAddress" | "propertyAddress" | "ownerAddress" | "tenantAddress" | "financialInstitution" | "openFinanceConnection" | "openFinanceSettings" | "openFinanceIgnoredMovement" | "category" | "subcategory" | "iptuAuditSettings" | "roiSettings" | "card" | "center" | "supplier" | "supplierAddress" | "transaction" | "invoice" | "recurringConfig" | "planning" | "planningMonth" | "investment" | "investmentTransaction" | "investmentMonthBalance" | "investmentSettings" | "contactChannel" | "adjustmentIndex" | "adjustmentIndexValue" | "holiday" | "leaseNotification" | "leaseExpiryReminder" | "aiSettings" | "aiModelProfile" | "aiModelPreference" | "whatsappConnection" | "aiConversation" | "aiMessage" | "aiEntityRef" | "aiUsageDaily"
+    modelProps: "company" | "companyDatabase" | "companyBranding" | "agency" | "property" | "repair" | "repairProfessional" | "repairItem" | "repairMedia" | "propertyIptu" | "user" | "userAccessSchedule" | "userGroup" | "userGroupPermission" | "auditLogOutbox" | "userColumnPreference" | "userDashboardLayout" | "document" | "owner" | "tenant" | "lease" | "propertyValue" | "propertyType" | "address" | "contact" | "favorite" | "agencyAddress" | "propertyAddress" | "ownerAddress" | "tenantAddress" | "financialInstitution" | "openFinanceConnection" | "openFinanceSettings" | "openFinanceIgnoredMovement" | "category" | "subcategory" | "iptuAuditSettings" | "roiSettings" | "card" | "center" | "supplier" | "supplierAddress" | "transaction" | "invoice" | "recurringConfig" | "planning" | "planningMonth" | "investment" | "investmentTransaction" | "investmentMonthBalance" | "investmentSettings" | "contactChannel" | "adjustmentIndex" | "adjustmentIndexValue" | "holiday" | "leaseNotification" | "leaseExpiryReminder" | "aiSettings" | "aiModelProfile" | "aiModelPreference" | "whatsappConnection" | "aiConversation" | "aiMessage" | "aiEntityRef" | "aiUsageDaily"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -551,6 +552,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.CompanyCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.CompanyCountAggregateOutputType> | number
+        }
+      }
+    }
+    CompanyDatabase: {
+      payload: Prisma.$CompanyDatabasePayload<ExtArgs>
+      fields: Prisma.CompanyDatabaseFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CompanyDatabaseFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDatabasePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CompanyDatabaseFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDatabasePayload>
+        }
+        findFirst: {
+          args: Prisma.CompanyDatabaseFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDatabasePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CompanyDatabaseFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDatabasePayload>
+        }
+        findMany: {
+          args: Prisma.CompanyDatabaseFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDatabasePayload>[]
+        }
+        create: {
+          args: Prisma.CompanyDatabaseCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDatabasePayload>
+        }
+        createMany: {
+          args: Prisma.CompanyDatabaseCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CompanyDatabaseCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDatabasePayload>[]
+        }
+        delete: {
+          args: Prisma.CompanyDatabaseDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDatabasePayload>
+        }
+        update: {
+          args: Prisma.CompanyDatabaseUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDatabasePayload>
+        }
+        deleteMany: {
+          args: Prisma.CompanyDatabaseDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CompanyDatabaseUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CompanyDatabaseUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDatabasePayload>[]
+        }
+        upsert: {
+          args: Prisma.CompanyDatabaseUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CompanyDatabasePayload>
+        }
+        aggregate: {
+          args: Prisma.CompanyDatabaseAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCompanyDatabase>
+        }
+        groupBy: {
+          args: Prisma.CompanyDatabaseGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CompanyDatabaseGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CompanyDatabaseCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CompanyDatabaseCountAggregateOutputType> | number
         }
       }
     }
@@ -5269,6 +5344,17 @@ export const CompanyScalarFieldEnum = {
 export type CompanyScalarFieldEnum = (typeof CompanyScalarFieldEnum)[keyof typeof CompanyScalarFieldEnum]
 
 
+export const CompanyDatabaseScalarFieldEnum = {
+  company_id: 'company_id',
+  database_name: 'database_name',
+  status: 'status',
+  created_at: 'created_at',
+  activated_at: 'activated_at'
+} as const
+
+export type CompanyDatabaseScalarFieldEnum = (typeof CompanyDatabaseScalarFieldEnum)[keyof typeof CompanyDatabaseScalarFieldEnum]
+
+
 export const CompanyBrandingScalarFieldEnum = {
   id: 'id',
   company_id: 'company_id',
@@ -7026,6 +7112,7 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
   company?: Prisma.CompanyOmit
+  companyDatabase?: Prisma.CompanyDatabaseOmit
   companyBranding?: Prisma.CompanyBrandingOmit
   agency?: Prisma.AgencyOmit
   property?: Prisma.PropertyOmit

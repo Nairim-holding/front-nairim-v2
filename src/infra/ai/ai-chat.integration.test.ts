@@ -180,6 +180,8 @@ beforeAll(async () => {
     .map((statement) => statement.trim())
     .filter((statement) => /^GRANT (USAGE|SELECT)/.test(statement));
   await db.exec(['CREATE ROLE nairim_ai_ro NOLOGIN', ...grants].join(';\n'));
+  // Só aqui: o PGlite tem uma sessão, então o app lê o registro de bancos com este role. Em produção usa o próprio.
+  await db.exec('GRANT SELECT ON "CompanyDatabase" TO nairim_ai_ro');
 
   await server.start();
   state.url = `postgresql://postgres@${server.getServerConn()}/postgres?sslmode=disable`;

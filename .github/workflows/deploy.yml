@@ -116,3 +116,16 @@ jobs:
             export FRONT_NAIRIM_HOMOLOG_IMAGE="$HOMOLOG_IMAGE"
             docker compose --profile homolog pull front-nairim-homolog
             docker compose --profile homolog up -d --no-build --force-recreate front-nairim-homolog
+
+            # Bancos por empresa: prepara o banco central e atualiza a estrutura dos bancos já
+            # criados. Se falhar, os sistemas acima continuam no ar com os dados onde estão.
+            for container in front-nairim-app front-nairim-app-test front-nairim-app-homolog; do
+              docker exec "$container" node scripts/company-databases.mjs migrate
+            done
+
+            # A transferência de logs visita o banco de cada empresa: atualiza as que estão em uso.
+            for service in logs-worker logs-worker-test logs-worker-homolog; do
+              if [ -n "$(docker compose --profile test --profile homolog ps -q "$service")" ]; then
+                docker compose --profile test --profile homolog up -d --build --no-deps "$service"
+              fi
+            done

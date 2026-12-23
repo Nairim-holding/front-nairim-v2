@@ -12,11 +12,12 @@ Arquivo: `src/app/dashboard/empresas/editar/[id]/page.tsx` (320 linhas)
 
 ## `/dashboard/empresas`
 Arquivo: `src/app/dashboard/empresas/page.tsx` (34 linhas)
-- Colunas da lista: Nome, Slug, Ativo, Criado em
+- Colunas da lista: Nome, Slug, Ativo, Banco próprio, Criado em
 - Componentes: `layout/PageSection`, `table/DataTable`, `table/TableSkeleton`, `protections/SuperAdminOnly`
 
 ## `/dashboard/empresas/visualizar/[id]` — Identificação
 Arquivo: `src/app/dashboard/empresas/visualizar/[id]/page.tsx` (180 linhas)
 - Campos do formulário: Nome interno, Slug (URL: /slug/login), Empresa ativa
 - Outros rótulos: Endereço
+- Cartão **Banco de Dados** (`CompanyDatabaseCard.tsx`): diz onde estão os dados e, em empresa antiga, traz o botão **Criar banco próprio**, com confirmação
 - Componentes: `form/DynamicForm`, `protections/SuperAdminOnly`, `admin/WhiteLabel/BrandingPreview`

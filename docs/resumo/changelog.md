@@ -2,6 +2,11 @@
 
 Atualize aqui a cada alteração no Resumo. Mais recente primeiro.
 
+### 2026-12-22 — Resumo com bancos por empresa
+- **Arquivos** `src/server/queries/dashboard-usage.ts` e `src/infra/repositories/consolidated-financial-aggregates.ts`.
+- **Razão** O consolidado pode reunir empresas de bancos diferentes, e o consumo precisa ser medido onde os dados estão.
+- **Impacto** Os valores são os mesmos. O consumo de banco soma a parte da empresa e a que fica no banco central.
+
 ### 2026-12-04 — Altura do gráfico por centro (correções 57)
 - **Arquivos** `CenterIncomeExpenseChart/index.tsx` e `scripts/test-center-income-expense-ui.mjs`.
 - **Razão** O gráfico mostrava até 12 centros mesmo quando havia espaço para mais.

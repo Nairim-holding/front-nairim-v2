@@ -15,6 +15,13 @@ test('workflow aplica e verifica a migração antes do primeiro restart', () => 
   assert.ok(script.includes('bash scripts/migrate-statement-order.sh'));
   assert.ok(script.indexOf('bash scripts/migrate-statement-order.sh') < script.indexOf('docker compose up'));
 });
+test('workflow prepara os bancos por empresa só depois de subir todos os sistemas', () => {
+  const script = workflow.jobs.deploy.steps[0].with.script;
+  const prepare = script.indexOf('node scripts/company-databases.mjs migrate');
+  assert.ok(prepare > script.lastIndexOf('--force-recreate'));
+  for (const container of ['front-nairim-app', 'front-nairim-app-test', 'front-nairim-app-homolog']) assert.match(script, new RegExp(`for container in [^;]*\\b${container}\\b`));
+  assert.ok(script.indexOf('logs-worker-homolog') > prepare);
+});
 for (const failure of ['', 'missing', 'migrate', 'check']) test(`orquestração sem Docker real: ${failure || 'sucesso'}`, () => {
   const folder = mkdtempSync(join(tmpdir(),'nairim-migration-'));
   try {

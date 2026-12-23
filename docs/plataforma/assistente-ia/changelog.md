@@ -1,5 +1,12 @@
 # Histórico
 
+### 2026-12-22 — Consultas no banco de cada empresa
+**Arquivos** `src/infra/ai/ai-readonly-prisma.ts`, `scripts/ai-readonly-role.sql`.
+
+**Razão** A empresa pode ter um [banco próprio](../bancos-por-empresa/_index.md).
+
+**Impacto** O assistente lê a empresa no banco dela, com o mesmo usuário somente leitura. O limite de conexões desse usuário passou de 5 para 20 e é ajustado sozinho ao criar ou atualizar um banco de empresa.
+
 ### 2026-12-22 — Agente no WhatsApp (somente leitura)
 **Arquivos** `src/core/whatsapp/`, `src/infra/whatsapp/evolution-client.ts`, `src/infra/repositories/prisma-whatsapp-repository.ts`, `src/server/services/whatsapp-agent.ts`, `src/server/actions/whatsapp-agent.ts`, `src/app/api/whatsapp/webhook/[instance]/route.ts`, `src/components/whatsapp/` (novos); `src/infra/factories/ai-chat-factory.ts` (`openChatTurn`), `src/app/api/ai/chat/route.ts`, `src/shared/data/ai-chat-terms.ts`, `docker-compose.evolution.yml` (volta ao repositório) e `docker/evolution/` (imagem com ajustes).
 

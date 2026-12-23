@@ -11,6 +11,7 @@ const COLUMNS: ColumnDef[] = [
   { field: 'name',       label: 'Nome',       sortParam: 'name',       type: 'text' },
   { field: 'slug',       label: 'Slug',       sortParam: 'slug',       type: 'text' },
   { field: 'is_active',  label: 'Ativo',      sortParam: 'is_active',  type: 'boolean', formatter: 'boolean' },
+  { field: 'has_own_database', label: 'Banco próprio', type: 'boolean', formatter: 'boolean' },
   { field: 'created_at', label: 'Criado em',  sortParam: 'created_at', type: 'date',    formatter: 'date' },
 ];
 

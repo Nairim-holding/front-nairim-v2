@@ -13,6 +13,8 @@ O deploy **não roda** migrations nem SQL de banco. Aplique em produção **ante
 psql "$URL_DE_ADMIN" -v ON_ERROR_STOP=1 -f scripts/ai-readonly-grants.sql
 ```
 
+Isso vale para o banco central. Os [bancos por empresa](../bancos-por-empresa/_index.md) recebem o arquivo sozinhos, no deploy e no primeiro uso.
+
 ## Ativação (nesta ordem)
 1. Backup e `prisma migrate diff` somente leitura contra o banco do ambiente.
 2. Aplicar a migration: `npx prisma migrate deploy` (o deploy **não** roda migrations).

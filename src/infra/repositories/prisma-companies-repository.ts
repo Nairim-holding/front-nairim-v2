@@ -1,4 +1,5 @@
 import prisma from '@/infra/database/prisma';
+import { invalidateRegistry } from '@/infra/company-databases/registry';
 import type { CompaniesRepository } from '@/core/repositories/companies-repository';
 import type {
   BrandingAssetField,
@@ -157,20 +158,23 @@ export class PrismaCompaniesRepository implements CompaniesRepository {
     return company as unknown as CompanyWithBranding | null;
   }
 
-  async create(data: { name: string; slug: string; db_quota_mb?: number | null } & BrandingData): Promise<CompanyWithBranding> {
-    const { name, slug, db_quota_mb, ...branding } = data;
+  async create(data: { id: string; name: string; slug: string; db_quota_mb?: number | null; database_name: string | null } & BrandingData): Promise<CompanyWithBranding> {
+    const { id, name, slug, db_quota_mb, database_name, ...branding } = data;
     const hasBranding = Object.values(branding).some((v) => v !== undefined);
 
     const company = await prisma.company.create({
       data: {
+        id,
         name,
         slug,
         is_active: true,
         ...(db_quota_mb !== undefined ? { db_quota_mb } : {}),
         ...(hasBranding ? { branding: { create: { ...(branding as any) } } } : {}),
+        ...(database_name ? { database: { create: { database_name, status: 'ACTIVE', activated_at: new Date() } } } : {}),
       },
       include: { branding: true },
     });
+    invalidateRegistry();
     return company as unknown as CompanyWithBranding;
   }
 

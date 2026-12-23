@@ -47,6 +47,13 @@ export { Prisma }
  */
 export type Company = Prisma.CompanyModel
 /**
+ * Model CompanyDatabase
+ * Registro dos bancos próprios (docs/plataforma/bancos-por-empresa).
+ * Uma linha = os dados de negócio da empresa ficam em `database_name`; sem
+ * linha = ficam no banco central. Nos bancos das empresas fica vazia.
+ */
+export type CompanyDatabase = Prisma.CompanyDatabaseModel
+/**
  * Model CompanyBranding
  * 
  */

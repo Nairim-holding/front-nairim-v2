@@ -52,6 +52,7 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   Company: 'Company',
+  CompanyDatabase: 'CompanyDatabase',
   CompanyBranding: 'CompanyBranding',
   Agency: 'Agency',
   Property: 'Property',
@@ -145,6 +146,17 @@ export const CompanyScalarFieldEnum = {
 } as const
 
 export type CompanyScalarFieldEnum = (typeof CompanyScalarFieldEnum)[keyof typeof CompanyScalarFieldEnum]
+
+
+export const CompanyDatabaseScalarFieldEnum = {
+  company_id: 'company_id',
+  database_name: 'database_name',
+  status: 'status',
+  created_at: 'created_at',
+  activated_at: 'activated_at'
+} as const
+
+export type CompanyDatabaseScalarFieldEnum = (typeof CompanyDatabaseScalarFieldEnum)[keyof typeof CompanyDatabaseScalarFieldEnum]
 
 
 export const CompanyBrandingScalarFieldEnum = {

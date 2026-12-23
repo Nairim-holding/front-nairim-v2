@@ -10,7 +10,7 @@ Referência das variáveis usadas pelo `front-nairim-v2`. O modelo sem segredos 
 
 | Variável | Uso |
 |---|---|
-| `DATABASE_URL` | Conexão PostgreSQL do Prisma (`prisma.config.ts` e `@prisma/adapter-pg`). |
+| `DATABASE_URL` | Conexão PostgreSQL do Prisma (`prisma.config.ts` e `@prisma/adapter-pg`). Aponta para o banco central; os [bancos das empresas](docs/plataforma/bancos-por-empresa/_index.md) usam o mesmo servidor, usuário e senha. O usuário precisa poder criar bancos. |
 | `JWT_SECRET` | Assinatura e verificação dos tokens de sessão. |
 
 ## Servidor (nunca expor no cliente)
@@ -19,6 +19,8 @@ Referência das variáveis usadas pelo `front-nairim-v2`. O modelo sem segredos 
 |---|---|---|---|
 | `JWT_EXPIRES_IN` | `8h` | Expiração absoluta do token de sessão (a inatividade é tratada no front). | `infra/config/env.ts`, `jwt-service.ts`, `server/actions/auth.ts` |
 | `NODE_ENV` | `development` | Modo da aplicação. | `env.ts`, Dockerfile |
+| `COMPANY_DATABASES_ENABLED` | `true` | Empresa nova ganha banco próprio. `false` cria no banco central; as que já têm banco próprio continuam nele. | `infra/company-databases/company-databases.ts` |
+| `COMPANY_DATABASE_POOL_MAX` | `5` | Conexões simultâneas por banco de empresa, em cada processo. | `infra/database/prisma.ts` |
 | `MINIO_ENDPOINT` | — | Endpoint S3 do MinIO (uploads de documentos, imagens, backups). | `infra/storage/minio-storage.ts` |
 | `MINIO_PUBLIC_URL` | — | URL pública usada nos links salvos no banco. | idem |
 | `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` | — | Credenciais do MinIO. | idem |
@@ -96,7 +98,7 @@ Usadas por `docker-compose.yml`, `docker-compose.logs.yml` e `worker/logs`. Ver 
 
 ## Scripts e testes de interface (opcionais)
 
-Lidas só por `scripts/*.mjs`: `SEED_COMPANY_SLUG`, `SEED_ADMIN_PASSWORD`, `SEED_YEAR` (seeds), `NAIRIM_STATEMENT_ORDER_SQL`, `NAIRIM_VALIDATION_BACKUP`, `CENTER_IMPORT_REFERENCE` e variáveis `*_SCREENSHOT` (caminho de captura dos testes `test:*-ui`). Os scripts de manutenção de banco (`audit:lease-cancellations`, `logs:*`) usam `node --env-file=.env`.
+Lidas só por `scripts/*.mjs`: `SEED_COMPANY_SLUG`, `SEED_ADMIN_PASSWORD`, `SEED_YEAR` (seeds), `NAIRIM_STATEMENT_ORDER_SQL`, `NAIRIM_VALIDATION_BACKUP`, `CENTER_IMPORT_REFERENCE`, `COMPANY_DATABASE_TEST_URL` (PostgreSQL descartável dos testes de banco por empresa) e variáveis `*_SCREENSHOT` (caminho de captura dos testes `test:*-ui`). Os scripts de manutenção de banco (`audit:lease-cancellations`, `logs:*`) usam `node --env-file=.env`.
 
 ## Declaradas mas sem efeito hoje
 
@@ -113,7 +115,7 @@ Confirmado por busca no código; não removi nada, são candidatas a limpeza.
 
 - O `Dockerfile` recebe `DATABASE_URL` e `JWT_SECRET` apenas como **placeholders** no estágio de build (o Next importa o Prisma ao coletar rotas); os segredos reais entram em runtime pelo `.env`. O argumento `ENV_FILE` permite copiar outro arquivo (ex.: `.env.test`) para o build.
 - `.github/workflows/validation.yml` usa valores falsos (`postgresql://build:build@127.0.0.1:5432/build`, `ci-placeholder-without-production-access`); não são segredos.
-- `deploy.yml` repassa as `NEXT_PUBLIC_*` como build args. Push em `main` publica produção **sem** rodar migrations.
+- `deploy.yml` repassa as `NEXT_PUBLIC_*` como build args. Push em `main` publica produção **sem** rodar as migrations do banco central; só os bancos por empresa são preparados e atualizados.
 
 ## Notas por runtime
 

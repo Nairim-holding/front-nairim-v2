@@ -1,5 +1,6 @@
 import { textCondition } from '@/infra/repositories/table-conditions';
 import prisma from '@/infra/database/prisma';
+import { runOnCentralDatabase } from '@/infra/database/central-context';
 import { getCurrentCompanyId } from '@/infra/database/tenant-context';
 import type { UsersRepository } from '@/core/repositories/users-repository';
 import type {
@@ -505,7 +506,7 @@ export class PrismaUsersRepository implements UsersRepository {
     // Troca atômica. deleteMany leva company_id explícito porque a extensão
     // do Prisma não intercepta deleteMany (só findMany/findFirst/count/
     // aggregate/groupBy/create/createMany — ver infra/database/prisma.ts).
-    await prisma.$transaction(async (tx) => {
+    await runOnCentralDatabase(() => prisma.$transaction(async (tx) => {
       await tx.userAccessSchedule.deleteMany({ where: { user_id: userId, company_id: companyId } });
       if (rows.length > 0) {
         await tx.userAccessSchedule.createMany({
@@ -518,7 +519,7 @@ export class PrismaUsersRepository implements UsersRepository {
           })),
         });
       }
-    });
+    }));
 
     return this.getSchedule(userId);
   }

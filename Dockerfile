@@ -55,6 +55,9 @@ COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/scripts/audit-lease-cancellations.mjs ./scripts/audit-lease-cancellations.mjs
+# Bancos por empresa pelo terminal. A estrutura (prisma/) já vem no standalone, por outputFileTracingIncludes.
+COPY --from=builder --chown=nextjs:nodejs /app/scripts/company-databases.mjs ./scripts/company-databases.mjs
+COPY --from=builder --chown=nextjs:nodejs /app/src/infra/company-databases/engine ./src/infra/company-databases/engine
 
 USER nextjs
 

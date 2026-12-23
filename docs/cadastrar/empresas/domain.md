@@ -11,6 +11,9 @@
 - Relações: company → Company
 - Padrão: id, company_id, created_at, updated_at
 
+### CompanyDatabase
+- Banco próprio da empresa: company_id (chave), database_name (único), status (`MIGRATING` ou `ACTIVE`), created_at, activated_at. Regras em [Bancos por empresa](../../plataforma/bancos-por-empresa/domain.md).
+
 ## Entidades e tipos (`src/core/entities`)
 `BRANDING_FIELDS`, `BrandingField`, `BrandingData`, `BrandingAssetField`, `Company`, `CompanyBranding`, `CompanyWithBranding`, `PublicBranding`, `CompanyListResult`, `CompanyAccess`, `canAccessCompany`
 
@@ -25,6 +28,7 @@
 - Tema: cada cor, nos modos claro e escuro, tem botão **Desfazer**; campo originalmente vazio volta a herdar o padrão; só aplica ao salvar. Se só há cores claras, os escuros são derivados (`lib/colorUtils.ts`).
 - `db_quota_mb` define a cota de banco mostrada no dashboard; nulo = sem limite.
 - Exclusão é lógica (`deleted_at`); restaurar só funciona em registro excluído.
+- Criar empresa cria antes o banco dela (`core/use-cases/company/crud.ts`): se um dos dois falhar, não sobra nem empresa sem banco, nem banco sem empresa. `has_own_database` acompanha a lista e o detalhe.
 
 ## Erros lançados nos use-cases
 | Classe | Mensagem | Arquivo |
@@ -40,3 +44,4 @@
 | ValidationError | "slug" é obrigatório | switch-company.ts |
 | NotFoundError | Empresa não encontrada ou inativa | switch-company.ts |
 | ForbiddenError | Você não tem acesso a esta empresa. | switch-company.ts |
+| UnavailableError | Não foi possível criar o banco de dados da empresa. Nada foi cadastrado. Tente de novo em instantes. | infra/company-databases/company-databases.ts |

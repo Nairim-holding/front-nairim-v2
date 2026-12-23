@@ -10,6 +10,7 @@ import { ValidationError } from '@/core/errors/domain-errors';
 import type { UploadInput } from '@/core/storage/storage';
 import type { BrandingAssetField, CompanyBranding, CompanyWithBranding } from '@/core/entities/company';
 import type { SwitchCompanyOutput } from '@/core/use-cases/company/switch-company';
+import type { CompanyDatabaseMove } from '@/core/repositories/company-databases-repository';
 import { listCompaniesData, getCompanyFiltersData } from '@/server/queries/company';
 import type { CompanyListResult } from '@/core/entities/company';
 
@@ -174,6 +175,18 @@ export async function restoreCompanyAction(id: string): Promise<ActionResult<Com
     const session = await requireSession();
     assertSuperAdmin(session);
     return companyUseCases.restore.execute(id);
+  });
+}
+
+/**
+ * Leva os dados de uma empresa antiga do banco central para um banco só dela.
+ * Empresa nova já nasce com banco próprio.
+ */
+export async function moveCompanyDatabaseAction(id: string): Promise<ActionResult<CompanyDatabaseMove>> {
+  return runAction(async () => {
+    const session = await requireSession();
+    assertSuperAdmin(session);
+    return companyUseCases.moveToOwnDatabase(id);
   });
 }
 

@@ -77,6 +77,11 @@ export class ConflictError extends DomainError {
   }
 }
 
+/** 503 — recurso temporariamente indisponível; tentar de novo pode resolver. */
+export class UnavailableError extends DomainError {
+  readonly statusCode = 503;
+}
+
 /** 429 — excesso de requisições (ex: rate limit de login). */
 export class TooManyRequestsError extends DomainError {
   readonly statusCode = 429;

@@ -1,4 +1,6 @@
+import { randomUUID } from 'node:crypto';
 import type { CompaniesRepository } from '@/core/repositories/companies-repository';
+import type { CompanyDatabasesRepository } from '@/core/repositories/company-databases-repository';
 import type { BrandingData, CompanyListResult, CompanyWithBranding } from '@/core/entities/company';
 import { ValidationError, NotFoundError, ConflictError } from '@/core/errors/domain-errors';
 
@@ -21,7 +23,10 @@ export class CheckSlugAvailabilityUseCase {
 
 /** Lista empresas paginadas. Origem: listCompanies. */
 export class ListCompaniesUseCase {
-  constructor(private readonly companies: CompaniesRepository) {}
+  constructor(
+    private readonly companies: CompaniesRepository,
+    private readonly databases: CompanyDatabasesRepository,
+  ) {}
   async execute(params: {
     page?: number;
     limit?: number;
@@ -31,7 +36,7 @@ export class ListCompaniesUseCase {
     slug?: string;
     is_active?: boolean;
   }): Promise<CompanyListResult> {
-    return this.companies.list({
+    const result = await this.companies.list({
       page: params.page ?? 1,
       limit: params.limit ?? 150,
       search: params.search ?? '',
@@ -40,22 +45,36 @@ export class ListCompaniesUseCase {
       slug: params.slug,
       is_active: params.is_active,
     });
+    const data = await Promise.all(result.data.map(async (company) =>
+      ({ ...company, has_own_database: await this.databases.hasOwn(company.id) })));
+    return { ...result, data };
   }
 }
 
 /** Busca empresa por ID (com branding). Origem: getCompanyById. */
 export class GetCompanyByIdUseCase {
-  constructor(private readonly companies: CompaniesRepository) {}
+  constructor(
+    private readonly companies: CompaniesRepository,
+    private readonly databases: CompanyDatabasesRepository,
+  ) {}
   async execute(id: string): Promise<CompanyWithBranding> {
     const company = await this.companies.findByIdWithBranding(id);
     if (!company) throw new NotFoundError('Empresa não encontrada');
-    return company;
+    return { ...company, has_own_database: await this.databases.hasOwn(id) };
   }
 }
 
-/** Cria empresa. Origem: createCompany. */
+/**
+ * Cria empresa, já com o banco de dados próprio. Origem: createCompany.
+ *
+ * O banco vem antes do cadastro: se um dos dois falhar, não sobra nem empresa
+ * sem banco, nem banco sem empresa.
+ */
 export class CreateCompanyUseCase {
-  constructor(private readonly companies: CompaniesRepository) {}
+  constructor(
+    private readonly companies: CompaniesRepository,
+    private readonly databases: CompanyDatabasesRepository,
+  ) {}
   async execute(data: { name?: string; slug?: string; db_quota_mb?: number | null } & BrandingData): Promise<CompanyWithBranding> {
     const { name, slug: slugRaw, db_quota_mb, ...branding } = data;
     if (!name || !slugRaw) throw new ValidationError('name e slug são obrigatórios');
@@ -64,7 +83,14 @@ export class CreateCompanyUseCase {
     if (await this.companies.checkSlugExists(slug)) {
       throw new ConflictError('Já existe uma empresa com este slug');
     }
-    return this.companies.create({ name, slug, db_quota_mb, ...branding });
+    const id = randomUUID();
+    const database_name = await this.databases.create({ id, slug });
+    try {
+      return await this.companies.create({ id, name, slug, db_quota_mb, database_name, ...branding });
+    } catch (error) {
+      if (database_name) await this.databases.discard(database_name);
+      throw error;
+    }
   }
 }
 

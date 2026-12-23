@@ -1,5 +1,8 @@
 import { createHash } from 'node:crypto';
 import prisma from '@/infra/database/prisma';
+import { CENTRAL_MODELS, runOnCentralDatabase } from '@/infra/database/central-context';
+import { companyDatabases } from '@/infra/company-databases/company-databases';
+import { invalidateRegistry } from '@/infra/company-databases/registry';
 import { writeTransferAuditEvent } from '@/infra/database/audit-events';
 import { Prisma } from '@/generated/prisma/client';
 import { ForbiddenError, ValidationError } from '@/core/errors/domain-errors';
@@ -90,9 +93,27 @@ async function remapCompanyCopy(tx: object, data: TransferRows, companyId: strin
     }
   }
 }
+// Empresas, usuários e grupos ficam no banco central; os outros cadastros, no banco da empresa.
+const inOwnDatabase = <T>(table: TransferTable, fn: () => Promise<T>) => CENTRAL_MODELS.has(table.model) ? runOnCentralDatabase(fn) : fn();
+
+// Empresa nova no arquivo nasce com banco próprio, como na tela de cadastro.
+async function createCompanyDatabases(rows: Row[]): Promise<Map<string, string>> {
+  const databases = new Map<string, string>();
+  const existing = new Set((await prisma.company.findMany({ where: { id: { in: ids(rows) } }, select: { id: true } })).map(company => company.id));
+  try {
+    for (const row of rows) {
+      const id = String(row.id);
+      const name = existing.has(id) ? null : await companyDatabases.create({ id, slug: String(row.slug) });
+      if (name) databases.set(id, name);
+    }
+    return databases;
+  } catch (error) { await discardDatabases(databases); throw error; }
+}
+const discardDatabases = async (databases: Map<string, string>) => { for (const name of databases.values()) await companyDatabases.discard(name); };
+
 export class PrismaTableTransferRepository {
   async export(table: TransferTable, companyId: string, audit = true): Promise<TableTransferPayload> {
-    return prisma.$transaction(async tx => {
+    return inOwnDatabase(table, () => prisma.$transaction(async tx => {
       const data: TransferRows = {};
       const readLimit = audit ? {} : { take: 100001 };
       const checkReadLimit = () => { if (!audit && Object.values(data).reduce((sum, rows) => sum + rows.length, 0) > 100000) throw new ValidationError('O arquivo conjunto excede 100.000 registros. Exporte as empresas individualmente.'); };
@@ -115,7 +136,7 @@ export class PrismaTableTransferRepository {
         recordCount: Object.values(counts).reduce((sum, count) => sum + count, 0),
       });
       return { meta: { app: 'nairim', formatVersion: TABLE_TRANSFER_FORMAT_VERSION, table: table.key, company_id: companyId, exportedAt: new Date().toISOString(), counts, dependencies: dependencies(table) }, data };
-    }, { isolationLevel: 'RepeatableRead', timeout: 60000 });
+    }, { isolationLevel: 'RepeatableRead', timeout: 60000 }));
   }
 
   async import(table: TransferTable, payload: TableTransferPayload, companyId: string, actorId: string, superAdmin: boolean) {
@@ -146,7 +167,8 @@ export class PrismaTableTransferRepository {
         row.allowed_company_ids = [];
       }
     }
-    return prisma.$transaction(async tx => {
+    const databases = table.model === 'Company' ? await createCompanyDatabases(data.Company ?? []) : new Map<string, string>();
+    return inOwnDatabase(table, () => prisma.$transaction(async tx => {
       if (copyingCompany) await remapCompanyCopy(tx, data, companyId);
       const existing: Record<string, Set<string>> = {};
       // Check ownership before writes. Explicit scopes also protect child tables.
@@ -211,6 +233,7 @@ export class PrismaTableTransferRepository {
           } else { await delegate(tx, model).create({ data: record }); created++; }
         }
       }
+      for (const [company_id, database_name] of databases) await tx.companyDatabase.create({ data: { company_id, database_name, status: 'ACTIVE', activated_at: new Date() } });
       for (const ref of deferred) await delegate(tx, ref.model).update({ where: { id: ref.id, ...(table.global ? {} : scope(ref.model, companyId)) }, data: { [ref.field]: ref.value } });
       await writeTransferAuditEvent(tx, {
         action: 'IMPORT', tableName: table.model, companyId,
@@ -219,7 +242,11 @@ export class PrismaTableTransferRepository {
         recordCount: created + updated,
       });
       return { created, updated };
-    }, { timeout: 120000, isolationLevel: 'Serializable' }).catch(error => {
+    }, { timeout: 120000, isolationLevel: 'Serializable' })).then(result => {
+      if (databases.size) invalidateRegistry();
+      return result;
+    }, async error => {
+      await discardDatabases(databases);
       if (error instanceof Prisma.PrismaClientKnownRequestError && ['P2002', 'P2003', 'P2025'].includes(error.code))
         throw new ValidationError('Importação cancelada: há IDs ou chaves únicas em conflito, ou vínculos indisponíveis no destino. Nenhum registro foi gravado.');
       throw error;

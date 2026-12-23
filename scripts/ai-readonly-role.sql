@@ -13,7 +13,7 @@
 -- Em bancos que já têm o usuário, rode só aquele arquivo.
 
 CREATE ROLE nairim_ai_ro LOGIN PASSWORD :'ai_ro_password'
-  NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS CONNECTION LIMIT 5;
+  NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS CONNECTION LIMIT 20;
 ALTER ROLE nairim_ai_ro SET default_transaction_read_only = on;
 ALTER ROLE nairim_ai_ro SET statement_timeout = '3s';
 ALTER ROLE nairim_ai_ro SET lock_timeout = '1s';

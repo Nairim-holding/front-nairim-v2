@@ -16,6 +16,11 @@ const withPWA = withPWAInit({
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // Lidos em runtime para criar e atualizar o banco de cada empresa
+  // (src/infra/company-databases/structure-files.ts).
+  outputFileTracingIncludes: {
+    '/*': ['./prisma/company-database.sql', './prisma/migrations/**/migration.sql', './scripts/ai-readonly-grants.sql'],
+  },
   async rewrites() {
     return [
       // /:slug/dashboard e /:slug/dashboard/* mapeiam internamente para /dashboard/*

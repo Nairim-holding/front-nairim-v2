@@ -1,5 +1,6 @@
 import { textCondition } from '@/infra/repositories/table-conditions';
 import prisma from '@/infra/database/prisma';
+import { runOnCentralDatabase } from '@/infra/database/central-context';
 import type { UserGroupsRepository } from '@/core/repositories/user-groups-repository';
 import type {
   CloneUserGroupResult,
@@ -297,7 +298,7 @@ export class PrismaUserGroupsRepository implements UserGroupsRepository {
       },
     });
 
-    const group = await prisma.$transaction(async (tx) => {
+    const group = await runOnCentralDatabase(() => prisma.$transaction(async (tx) => {
       const created = await tx.userGroup.create({
         data: {
           description: data.description,
@@ -315,7 +316,7 @@ export class PrismaUserGroupsRepository implements UserGroupsRepository {
       }
 
       return created;
-    });
+    }));
 
     return { group, clonedPermissions: sourcePermissions.length };
   }

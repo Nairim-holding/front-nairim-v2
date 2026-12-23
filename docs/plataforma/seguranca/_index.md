@@ -12,6 +12,7 @@ A revisão guiada por agente usa `.agents/skills/nairim-security-review/SKILL.md
 | Sessão JWT (HS256), validação de conta, grupo e horário a cada requisição | `src/infra/auth/session.ts`, `live-session.ts`, `access-schedule.ts` |
 | Permissão por recurso/ação no servidor (`withPermission`); só `SUPER_ADMIN` tem bypass | `src/infra/auth/session.ts`, `src/shared/utils/menu-resources.ts` |
 | Isolamento por empresa em toda leitura/escrita (`TENANT_MODELS`) e relatórios consolidados só leitura | `src/infra/database/prisma.ts`, `tenant-context.ts`, `reporting-context.ts` |
+| Dados de negócio em um banco por empresa; o banco central recusa escrita nos dados de quem já mudou | `src/infra/company-databases/`, [bancos por empresa](../bancos-por-empresa/_index.md) |
 | Referências entre registros validadas contra a empresa | `src/infra/auth/tenant-references.ts` |
 | Limitador de login: 5 falhas por conta | `src/infra/security/login-rate-limiter.ts` |
 | Escape de HTML dos tooltips ECharts e validação de cores | `src/utils/echartsTooltip.ts`, `src/shared/validators/branding-color.ts` |
@@ -19,6 +20,8 @@ A revisão guiada por agente usa `.agents/skills/nairim-security-review/SKILL.md
 | Auditoria transacional sem credenciais nos snapshots | triggers do Postgres, `docs/auditoria/logs/` |
 
 ## Riscos residuais conhecidos
+- Os bancos das empresas usam o mesmo servidor e o mesmo usuário do PostgreSQL: a separação protege contra erro de consulta, não contra quem tiver a `DATABASE_URL`.
+- Empresas que ainda estão no banco central veem, nas sugestões de contato e nos filtros de endereço, valores de outras empresas do mesmo banco (`getAvailableContacts` e filtros de endereço em `infra/repositories`). Quem tem banco próprio não é afetado.
 - Cookie `authToken` legível por JavaScript (coexistência com o backend legado); HttpOnly exige migrar os consumidores.
 - Limitador de login em memória do processo; várias réplicas exigem armazenamento compartilhado.
 - `next.config.ts` aceita imagens HTTPS de qualquer host; restringir exige inventariar origens.
@@ -26,6 +29,9 @@ A revisão guiada por agente usa `.agents/skills/nairim-security-review/SKILL.md
 - Configuração real da VPS (portas, TLS de PostgreSQL/MinIO/Mongo, rotação de segredos, restauração de backups) precisa de evidência do ambiente.
 
 ## Histórico
+### 2026-12-22 — Bancos por empresa
+Os dados de negócio de cada empresa passaram a poder ficar em um banco só dela. Empresa nova já nasce assim.
+
 ### 2026-10-25 — Revisão 51
 Escape de HTML em tooltips, Next.js 16.4.3, Sharp 0.35.5, DOMPurify 3.4.17, ECharts 6.1.0, remoção de `@types/next-pwa`, testes de sessão/permissão/empresa e skill de revisão criada.
 

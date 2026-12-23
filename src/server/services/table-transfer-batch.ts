@@ -1,4 +1,5 @@
 import prisma from '@/infra/database/prisma';
+import { runOnCentralDatabase } from '@/infra/database/central-context';
 import { assertSuperAdmin } from '@/infra/auth/session';
 import { getAuditActor, runWithAuditActor } from '@/infra/database/audit-context';
 import { runWithTenant } from '@/infra/database/tenant-context';
@@ -56,13 +57,14 @@ export async function exportAllTableData(table: TransferTable, session: DecodedS
   const bundle: TableTransferBundle = { meta: { app: 'nairim', formatVersion: 2, table: table.key, scope: 'all', exportedAt: new Date().toISOString(), companyCount: entries.length, recordCount }, companies: entries };
   const json = JSON.stringify(bundle, (_key, value) => typeof value === 'bigint' ? value.toString() : value, 2);
   if (recordCount > 100000 || Buffer.byteLength(json, 'utf8') > TABLE_TRANSFER_MAX_BYTES) throw new ValidationError('O arquivo conjunto excede 40 MB ou 100.000 registros. Exporte as empresas individualmente.');
-  // Only publish audit events after the complete file has been prepared.
-  await prisma.$transaction(async tx => {
+  // Only publish audit events after the complete file has been prepared. All of them
+  // go to the central queue, in one transaction, wherever each company's data lives.
+  await runOnCentralDatabase(() => prisma.$transaction(async tx => {
     for (const { company, payload } of entries) await inCompany(company, session, () => writeTransferAuditEvent(tx, {
       action: 'EXPORT', tableName: table.model, companyId: company.id, description: `Exportação conjunta de ${table.label}`, format: 'JSON',
       counts: payload.meta.counts, recordCount: Object.values(payload.meta.counts).reduce((sum, count) => sum + count, 0),
     }));
-  }, { timeout: 60000 });
+  }, { timeout: 60000 }));
   return json;
 }
 async function importJobs(table: TransferTable, raw: unknown, mode: TableTransferImportMode): Promise<ImportJob[]> {

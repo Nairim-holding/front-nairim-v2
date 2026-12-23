@@ -4,6 +4,13 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { getCurrentCompanyId } from './tenant-context';
 import { withAuditContext } from './audit-context';
 import { injectReportingRead } from './reporting-context';
+import { createCompanyClients, type CompanyClients } from '@/infra/company-databases/clients';
+import { databaseUrl } from '@/infra/company-databases/engine/connection.mjs';
+import { ensureIdentity, markIdentityChanged } from '@/infra/company-databases/identity-sync';
+import { recoverInBackground } from '@/infra/company-databases/recovery';
+import { configureRegistry } from '@/infra/company-databases/registry';
+import { createRoutedPrisma } from '@/infra/company-databases/routed-prisma';
+import { prepareCompanyDatabase } from '@/infra/company-databases/structure-files';
 
 /**
  * Client Prisma com extensão MULTI-TENANT.
@@ -12,6 +19,9 @@ import { injectReportingRead } from './reporting-context';
  * empresa, lendo o valor do contexto de tenant (AsyncLocalStorage). Isso
  * preserva o comportamento do backend Express, onde os Services não passam
  * `company_id` manualmente — a extensão cuida disso.
+ *
+ * O client exportado também escolhe o BANCO: cada empresa pode ter o seu. Ver
+ * `@/infra/company-databases/routed-prisma`.
  *
  * Origem: api-nairim-v2/src/lib/prisma.ts
  */
@@ -172,11 +182,29 @@ export function createTenantPrismaClient(poolConfig: ConstructorParameters<typeo
 
 export type ExtendedPrisma = ReturnType<typeof createTenantPrismaClient>;
 
-// Singleton global — evita esgotar o pool de conexões no hot reload do dev.
-const globalForPrisma = globalThis as unknown as { prisma?: ExtendedPrisma };
+// Singletons globais — evitam esgotar o pool de conexões no hot reload do dev.
+const globalForPrisma = globalThis as unknown as { prisma?: ExtendedPrisma; companyPrismaClients?: CompanyClients };
 
-const prisma: ExtendedPrisma = globalForPrisma.prisma ?? createTenantPrismaClient({ connectionString: env.DATABASE_URL });
+const centralClient: ExtendedPrisma = globalForPrisma.prisma ?? createTenantPrismaClient({ connectionString: env.DATABASE_URL });
+const companyClients: CompanyClients = globalForPrisma.companyPrismaClients ?? createCompanyClients({
+  prepare: prepareCompanyDatabase,
+  create: (databaseName) => withAuditContext(createTenantPrismaClient({
+    connectionString: databaseUrl(env.DATABASE_URL, databaseName),
+    max: env.COMPANY_DATABASE_POOL_MAX,
+    idleTimeoutMillis: 5_000,
+  })),
+});
 
-if (env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
+if (env.NODE_ENV !== 'production') Object.assign(globalForPrisma, { prisma: centralClient, companyPrismaClients: companyClients });
 
-export default withAuditContext(prisma);
+configureRegistry(() => centralClient.companyDatabase.findMany({ select: { company_id: true, database_name: true, status: true } }));
+
+const prisma: ExtendedPrisma = createRoutedPrisma({
+  central: withAuditContext(centralClient),
+  clients: companyClients,
+  beforeWrite: ensureIdentity,
+  onIdentityChange: markIdentityChanged,
+  onMisplacedWrite: recoverInBackground,
+});
+
+export default prisma;

@@ -6,6 +6,7 @@ import { Loader2, Building2, Globe, ToggleLeft } from 'lucide-react';
 import DynamicFormManager from '@/components/form/DynamicForm';
 import SuperAdminOnly from '@/components/protections/SuperAdminOnly';
 import BrandingPreview from '@/components/admin/WhiteLabel/BrandingPreview';
+import CompanyDatabaseCard from './CompanyDatabaseCard';
 import type { FormStep } from '@/types/types';
 import type { CompanyBranding } from '@/types/branding';
 import { getCompanyByIdAction } from '@/server/actions/company';
@@ -22,6 +23,7 @@ export default function VisualizarEmpresaPage() {
 
   const [branding, setBranding] = useState<CompanyBranding | null>(null);
   const [companyName, setCompanyName] = useState('');
+  const [hasOwnDatabase, setHasOwnDatabase] = useState<boolean | null>(null);
   const [loadingBranding, setLoadingBranding] = useState(true);
 
   useEffect(() => {
@@ -34,6 +36,7 @@ export default function VisualizarEmpresaPage() {
         if (!cancelled) {
           setBranding((result.data?.branding as CompanyBranding | null) ?? null);
           setCompanyName(result.data?.name ?? '');
+          setHasOwnDatabase(result.data?.has_own_database ?? null);
         }
       } catch {
         // Silencioso — a seção de Identificação abaixo já trata erros de carregamento.
@@ -152,6 +155,15 @@ export default function VisualizarEmpresaPage() {
             </p>
           )}
         </div>
+
+        {hasOwnDatabase !== null && (
+          <CompanyDatabaseCard
+            companyId={id}
+            companyName={companyName}
+            hasOwnDatabase={hasOwnDatabase}
+            onMoved={() => setHasOwnDatabase(true)}
+          />
+        )}
 
         <div className="bg-surface border border-ui-border rounded-xl p-5 flex flex-col gap-4">
           <div>

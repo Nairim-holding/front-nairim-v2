@@ -1,6 +1,7 @@
 import prisma from '@/infra/database/prisma';
 import { Prisma } from '@/generated/prisma/client';
 import { getReportingCompanyIds } from '@/infra/database/reporting-context';
+import { forEachReportingDatabase } from '@/infra/company-databases/registry';
 import { financialDateField } from '@/core/entities/financial-report';
 import type { TransactionEntityFilters, MonthlySummaryMultiResult, ExpenseByCategoryResult, SubcategoryBreakdownResult } from '@/core/entities/financial-transaction';
 import { reportingIdentity } from '@/shared/utils/reporting-identity';
@@ -21,12 +22,14 @@ function baseWhere(filters: TransactionEntityFilters, start?: Date, end?: Date) 
 }
 
 export async function consolidatedMonthlySummary(years: number[], filters: TransactionEntityFilters): Promise<MonthlySummaryMultiResult> {
-  const { date, where } = baseWhere(filters, new Date(Date.UTC(years[0], 0, 1)), new Date(Date.UTC(years[years.length - 1], 11, 31)));
-  const rows = await prisma.$queryRaw<{ year: number; month: number; type: string; amount: unknown }[]>(Prisma.sql`
+  const rows = await forEachReportingDatabase(() => {
+    const { date, where } = baseWhere(filters, new Date(Date.UTC(years[0], 0, 1)), new Date(Date.UTC(years[years.length - 1], 11, 31)));
+    return prisma.$queryRaw<{ year: number; month: number; type: string; amount: unknown }[]>(Prisma.sql`
     SELECT EXTRACT(YEAR FROM ${date})::int AS year, EXTRACT(MONTH FROM ${date})::int AS month,
       c.type::text AS type, SUM(t.amount) AS amount
     FROM "Transaction" t JOIN "Category" c ON c.id = t.category_id
     WHERE ${where} GROUP BY year, month, c.type`);
+  });
   const result = years.map(year => ({ year, months: Array.from({ length: 12 }, (_, i) => ({ month: i + 1, income: 0, expense: 0 })) }));
   const byYear = new Map(result.map(r => [r.year, r.months]));
   for (const row of rows) {
@@ -39,20 +42,21 @@ export async function consolidatedMonthlySummary(years: number[], filters: Trans
 }
 
 export async function consolidatedAvailableYears() {
-  const { where } = baseWhere({});
-  const rows = await prisma.$queryRaw<{ year: number }[]>(Prisma.sql`
+  const rows = await forEachReportingDatabase(() => prisma.$queryRaw<{ year: number }[]>(Prisma.sql`
     SELECT DISTINCT EXTRACT(YEAR FROM d.date)::int AS year FROM "Transaction" t
     CROSS JOIN LATERAL (VALUES(t.event_date), (t.effective_date)) AS d(date)
-    WHERE ${where} ORDER BY year DESC`);
-  return { years: rows.map(r => r.year) };
+    WHERE ${baseWhere({}).where}`));
+  return { years: [...new Set(rows.map(r => r.year))].sort((a, b) => b - a) };
 }
 
 export async function consolidatedExpenseCategories(start: Date, end: Date, filters: TransactionEntityFilters): Promise<ExpenseByCategoryResult> {
-  const { date, where } = baseWhere(filters, start, end);
-  const rows = await prisma.$queryRaw<{ id: string; name: string; type: string; year: number; amount: unknown }[]>(Prisma.sql`
+  const rows = await forEachReportingDatabase(() => {
+    const { date, where } = baseWhere(filters, start, end);
+    return prisma.$queryRaw<{ id: string; name: string; type: string; year: number; amount: unknown }[]>(Prisma.sql`
     SELECT c.id, c.name, c.type::text AS type, EXTRACT(YEAR FROM ${date})::int AS year, SUM(t.amount) AS amount
     FROM "Transaction" t JOIN "Category" c ON c.id = t.category_id
     WHERE ${where} GROUP BY c.id, c.name, c.type, year`);
+  });
   let totalIncome = 0;
   const groups = new Map<string, { categoryId: string; name: string; value: number; years: Map<number, number> }>();
   for (const row of rows) {
@@ -71,11 +75,13 @@ export async function consolidatedSubcategories(categoryId: string, start: Date,
   if (!category) throw new Error('Categoria não encontrada');
   const candidates = await prisma.category.findMany({ where: { deleted_at: null, type: category.type }, select: { id: true, name: true } });
   const equivalentIds = candidates.filter(c => reportingIdentity(c.name) === reportingIdentity(category.name)).map(c => c.id);
-  const { date, where } = baseWhere({ ...filters, category_id: equivalentIds }, start, end);
-  const rows = await prisma.$queryRaw<{ id: string | null; name: string | null; year: number; amount: unknown }[]>(Prisma.sql`
+  const rows = await forEachReportingDatabase(() => {
+    const { date, where } = baseWhere({ ...filters, category_id: equivalentIds }, start, end);
+    return prisma.$queryRaw<{ id: string | null; name: string | null; year: number; amount: unknown }[]>(Prisma.sql`
     SELECT s.id, s.name, EXTRACT(YEAR FROM ${date})::int AS year, SUM(t.amount) AS amount
     FROM "Transaction" t LEFT JOIN "Subcategory" s ON s.id = t.subcategory_id
     WHERE ${where} GROUP BY s.id, s.name, year`);
+  });
   const groups = new Map<string, { subcategoryId: string | null; name: string; value: number; years: Map<number, number> }>();
   for (const row of rows) {
     const key = row.id ? reportingIdentity(category.type, category.name, row.name) : 'none';
