@@ -30,15 +30,6 @@ export class GetPublicCompanyBySlugUseCase {
   }
 }
 
-/** GET /public/:slug/properties/available */
-export class GetAvailablePropertiesUseCase {
-  constructor(private readonly repo: PublicRepository) {}
-
-  execute(params: PublicListParams): Promise<PublicPaginated<PublicProperty>> {
-    return this.repo.getProperties({ ...params, onlyAvailable: true });
-  }
-}
-
 /** GET /public/:slug/properties */
 export class GetPublicPropertiesUseCase {
   constructor(private readonly repo: PublicRepository) {}

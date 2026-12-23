@@ -23,7 +23,7 @@ import type {
  *  - Seleção mínima `PUBLIC_PROPERTY_SELECT` (imagens apenas, endereços compactos,
  *    valor mais recente).
  *  - `paginate` clampea limit em [1, 100] e meta `totalPages` com mínimo 1.
- *  - `onlyAvailable` adiciona `values.some({status:'AVAILABLE', deleted_at:null})`.
+ *  - Só imóveis disponíveis: vale o status do valor MAIS RECENTE; o histórico não conta.
  *  - Search OR em título/cidade/bairro (case-insensitive).
  *  - Ordenações: property.created_at desc; owner/type/agency por nome asc.
  *
@@ -34,7 +34,6 @@ import type {
 const PUBLIC_PROPERTY_SELECT = {
   id: true,
   title: true,
-  registration_number: true,
   bedrooms: true,
   bathrooms: true,
   half_bathrooms: true,
@@ -44,7 +43,6 @@ const PUBLIC_PROPERTY_SELECT = {
   frontage: true,
   furnished: true,
   floor_number: true,
-  notes: true,
   created_at: true,
   type: { select: { id: true, description: true } },
   agency: { select: { id: true, trade_name: true } },
@@ -91,14 +89,14 @@ export class PrismaPublicRepository implements PublicRepository {
   }
 
   async getProperties(
-    params: { limit?: number; page?: number; search?: string; onlyAvailable?: boolean } = {},
+    params: { limit?: number; page?: number; search?: string } = {},
   ): Promise<PublicPaginated<PublicProperty>> {
-    const { limit = 12, page = 1, search = '', onlyAvailable = false } = params;
+    const { limit = 12, page = 1, search = '' } = params;
     const { take, skip } = paginatePublic(limit, page);
 
     const where: Prisma.PropertyWhereInput = {
       deleted_at: null,
-      ...(onlyAvailable ? { values: { some: { status: 'AVAILABLE', deleted_at: null } } } : {}),
+      id: { in: await this.availableIds() },
       ...(search.trim()
         ? {
             OR: [
@@ -127,11 +125,20 @@ export class PrismaPublicRepository implements PublicRepository {
     };
   }
 
+  private async availableIds(): Promise<string[]> {
+    const candidates = await prisma.property.findMany({
+      where: { deleted_at: null, values: { some: { status: 'AVAILABLE', deleted_at: null } } },
+      select: { id: true, values: PUBLIC_PROPERTY_SELECT.values },
+    });
+    return candidates.filter(({ values }) => values[0]?.status === 'AVAILABLE').map(({ id }) => id);
+  }
+
   async getPropertyById(id: string): Promise<PublicProperty | null> {
-    return prisma.property.findFirst({
+    const property = await prisma.property.findFirst({
       where: { id, deleted_at: null },
       select: PUBLIC_PROPERTY_SELECT,
-    }) as unknown as Promise<PublicProperty | null>;
+    });
+    return property?.values[0]?.status === 'AVAILABLE' ? property as unknown as PublicProperty : null;
   }
 
   async getOwners(params: { limit?: number; page?: number; search?: string } = {}): Promise<PublicPaginated<PublicOwner>> {

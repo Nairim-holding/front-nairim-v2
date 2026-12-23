@@ -416,21 +416,6 @@ export default function PropertyDetailPage() {
               </div>
             )}
 
-            {/* Descrição */}
-            {(property.description || property.notes) && (
-              <div>
-                <h2 className="text-base font-bold text-[var(--color-text-primary)] mb-3 flex items-center gap-2">
-                  <Icon icon="mingcute:file-text-line" className="w-5 h-5 text-purple-600" />
-                  Descrição
-                </h2>
-                <div className="prose prose-sm max-w-none text-[var(--color-text-secondary)] leading-relaxed space-y-2">
-                  {(property.description ?? property.notes ?? "").split("\n").map((p: string, i: number) => (
-                    <p key={i}>{p}</p>
-                  ))}
-                </div>
-              </div>
-            )}
-
             {/* Informações adicionais */}
             <div>
               <h2 className="text-base font-bold text-[var(--color-text-primary)] mb-4 flex items-center gap-2">

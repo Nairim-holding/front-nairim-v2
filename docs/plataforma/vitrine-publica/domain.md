@@ -15,5 +15,6 @@
 ## Regras de negócio
 - Rotas públicas (sem login): `/casas/[id]`, `/imoveis/[id]` e os prefixos `/apartamentos/` e `/comerciais/` (lista `PUBLIC_PREFIXES` em `src/middleware.ts`).
 - Paginação pública em `core/utils/public-pagination.ts`; parâmetros validados em `shared/validators/public.ts`.
+- A empresa vem do servidor (`server/queries/public-site.ts`), **nunca do navegador**, e só saem imóveis cujo valor mais recente está `AVAILABLE`. Observações e número de registro são internos.
 - A vitrine expõe **apenas campos de vitrine**: endereço parcial (rua, número, bairro, cidade, estado, país), documentos só do tipo `IMAGE` e o valor mais recente do imóvel (`core/entities/public-property.ts`). Mantenha assim ao alterar a seleção.
 - O formulário de contato chega em `POST /api/lead`, que repassa para `NEXT_PUBLIC_URL_API`.

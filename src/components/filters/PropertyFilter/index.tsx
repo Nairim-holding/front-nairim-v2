@@ -51,11 +51,9 @@ export default function PropertyFilter() {
 
   // Busca todos os tipos cadastrados no endpoint /property-types
   useEffect(() => {
-    const slug = 'nairim';
-
     const deriveFromProperties = async () => {
       try {
-        const result = await getPublicPropertiesAction(slug, { limit: 100 });
+        const result = await getPublicPropertiesAction({ limit: 100 });
         if (!result.ok || !Array.isArray(result.data?.items)) throw new Error("empty");
         const seen = new Set<string>();
         const types: PropertyTypeOption[] = [];
@@ -75,7 +73,7 @@ export default function PropertyFilter() {
       }
     };
 
-    getPublicPropertyTypesAction(slug)
+    getPublicPropertyTypesAction()
       .then((result) => {
         if (!result.ok) throw new Error("empty");
         const raw = result.data?.items ?? [];

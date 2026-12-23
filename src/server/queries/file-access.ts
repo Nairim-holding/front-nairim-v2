@@ -3,6 +3,7 @@ import prisma from '@/infra/database/prisma';
 import { runWithTenant, tenantStorage } from '@/infra/database/tenant-context';
 import { getServerSession, resolveViewAccess, withTenant } from '@/infra/auth/session';
 import { storedFormsOf } from '@/infra/storage/file-url';
+import { getPublicSiteCompanySlug } from './public-site';
 
 /**
  * Quem pode abrir um arquivo enviado. Só abre o que um registro ATIVO aponta:
@@ -13,8 +14,6 @@ import { storedFormsOf } from '@/infra/storage/file-url';
  * Camada: server.
  */
 export type FileAccess = 'public' | 'private' | 'unauthenticated' | 'denied';
-
-const VITRINE_SLUG = 'nairim';
 
 export async function resolveFileAccess(key: string): Promise<FileAccess> {
   const stored = { in: storedFormsOf(key) };
@@ -57,12 +56,17 @@ async function isBranding(key: string, stored: { in: string[] }): Promise<boolea
   }));
 }
 
-/** Mesmo recorte de `PrismaPublicRepository`: imagens ativas de imóveis ativos da empresa da vitrine. */
+/** Mesmo recorte de `PrismaPublicRepository`: imagens ativas dos imóveis disponíveis da empresa do site. */
 async function isVitrinePhoto(stored: { in: string[] }): Promise<boolean> {
-  const company = await prisma.company.findFirst({ where: { slug: VITRINE_SLUG, is_active: true, deleted_at: null }, select: { id: true } });
+  const slug = await getPublicSiteCompanySlug().catch(() => null);
+  if (!slug) return false;
+  const company = await prisma.company.findFirst({ where: { slug, is_active: true, deleted_at: null }, select: { id: true } });
   if (!company) return false;
-  return runWithTenant(company.id, async () => Boolean(await prisma.document.findFirst({
-    where: { file_path: stored, type: 'IMAGE', deleted_at: null, property: { deleted_at: null } },
-    select: { id: true },
-  })));
+  return runWithTenant(company.id, async () => {
+    const photos = await prisma.document.findMany({
+      where: { file_path: stored, type: 'IMAGE', deleted_at: null, property: { deleted_at: null } },
+      select: { property: { select: { values: { where: { deleted_at: null }, orderBy: { created_at: 'desc' }, take: 1, select: { status: true } } } } },
+    });
+    return photos.some(({ property }) => property?.values[0]?.status === 'AVAILABLE');
+  });
 }

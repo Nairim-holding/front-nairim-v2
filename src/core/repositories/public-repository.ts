@@ -23,10 +23,10 @@ export interface PublicRepository {
   /** Empresa ativa (não excluída) pelo slug, ou `null`. (resolveCompanyBySlug) */
   getCompanyBySlug(slug: string): Promise<PublicCompany | null>;
 
-  /** Lista imóveis públicos. `onlyAvailable` filtra por value.status='AVAILABLE'. */
-  getProperties(params: PublicListParams & { onlyAvailable?: boolean }): Promise<PublicPaginated<PublicProperty>>;
+  /** Lista os imóveis disponíveis. */
+  getProperties(params: PublicListParams): Promise<PublicPaginated<PublicProperty>>;
 
-  /** Imóvel público por ID (do tenant em contexto), ou `null`. */
+  /** Imóvel disponível por ID (do tenant em contexto), ou `null`. */
   getPropertyById(id: string): Promise<PublicProperty | null>;
 
   /** Lista proprietários públicos. */

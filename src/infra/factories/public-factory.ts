@@ -1,6 +1,5 @@
 import { PrismaPublicRepository } from '@/infra/repositories/prisma-public-repository';
 import {
-  GetAvailablePropertiesUseCase,
   GetPublicAgenciesUseCase,
   GetPublicCompanyBySlugUseCase,
   GetPublicOwnersUseCase,
@@ -14,7 +13,6 @@ const publicRepo = new PrismaPublicRepository();
 
 export const publicUseCases = {
   getCompanyBySlug: new GetPublicCompanyBySlugUseCase(publicRepo),
-  getAvailableProperties: new GetAvailablePropertiesUseCase(publicRepo),
   getProperties: new GetPublicPropertiesUseCase(publicRepo),
   getPropertyById: new GetPublicPropertyByIdUseCase(publicRepo),
   getOwners: new GetPublicOwnersUseCase(publicRepo),

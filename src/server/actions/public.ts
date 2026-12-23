@@ -15,29 +15,25 @@ import type {
 /**
  * Server Actions da vitrine PÚBLICA (para Client Components).
  * Substituem o `fetch` ao `/public/:companySlug/*` do Express — sem token,
- * sem CORS: o tenant vem do slug resolvido no servidor.
+ * sem CORS: a empresa é definida no servidor. Tudo aqui é chamável por qualquer visitante.
  *
  * Camada: server. Origem: PublicController.
  */
 
 export async function getPublicPropertiesAction(
-  slug: string,
   raw?: Record<string, unknown>,
-  opts?: { availableOnly?: boolean },
 ): Promise<ActionResult<PublicPaginated<PublicProperty>>> {
-  return runAction(() => getPublicPropertiesData(slug, raw ?? {}, opts));
+  return runAction(() => getPublicPropertiesData(raw ?? {}));
 }
 
 export async function getPublicPropertyByIdAction(
-  slug: string,
   id: string,
 ): Promise<ActionResult<PublicProperty | null>> {
-  return runAction(() => getPublicPropertyByIdData(slug, id));
+  return runAction(() => getPublicPropertyByIdData(id));
 }
 
 export async function getPublicPropertyTypesAction(
-  slug: string,
   raw?: Record<string, unknown>,
 ): Promise<ActionResult<PublicPaginated<PublicPropertyType>>> {
-  return runAction(() => getPublicPropertyTypesData(slug, raw ?? {}));
+  return runAction(() => getPublicPropertyTypesData(raw ?? {}));
 }

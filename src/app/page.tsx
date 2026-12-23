@@ -6,17 +6,15 @@ import CarrosselDinamico from "@/components/layout/HeroImage";
 import { getPublicPropertiesData } from "@/server/queries/public";
 import type { PublicProperty } from "@/core/entities/public-property";
 
-const SLUG = 'nairim';
-
 // Equivalente ao `next: { revalidate: 300 }` que o fetch antigo usava (ISR).
 export const revalidate = 300;
 
 async function getImoveisDestaque() {
   try {
-    const result = await getPublicPropertiesData(SLUG, { limit: 20 });
+    const result = await getPublicPropertiesData({ limit: 20 });
     const rawList: PublicProperty[] = result.items ?? [];
 
-    const toSlide = (imovel: PublicProperty, disponivel: boolean) => {
+    const toSlide = (imovel: PublicProperty) => {
       const destaque =
         imovel.documents?.find((doc) => doc.is_featured && doc.file_path) ||
         imovel.documents?.find((doc) => doc.file_path);
@@ -33,25 +31,12 @@ async function getImoveisDestaque() {
         nome: imovel.title,
         imagem: destaque.file_path,
         tipo,
-        disponivel,
+        disponivel: true,
       };
     };
 
-    const isAvailable = (i: PublicProperty) => {
-      const valStatus = (i.values?.[0]?.status ?? "").toUpperCase();
-      return valStatus === "AVAILABLE";
-    };
-
-    const disponiveis = rawList
-      .filter(isAvailable)
-      .map((i) => toSlide(i, true))
-      .filter((i): i is NonNullable<typeof i> => i !== null);
-
-    if (disponiveis.length > 0) return disponiveis;
-
-    // Fallback: mostra indisponíveis com badge
     return rawList
-      .map((i) => toSlide(i, false))
+      .map(toSlide)
       .filter((i): i is NonNullable<typeof i> => i !== null);
 
   } catch (error) {
@@ -71,8 +56,8 @@ export default async function Home() {
         {imoveis.length > 0 ? (
           <CarrosselDinamico imoveis={imoveis} />
         ) : (
-          <div className="relative w-full h-[50vh] bg-slate-100 flex items-center justify-center font-medium text-slate-400 animate-pulse">
-            Buscando destaques...
+          <div className="relative w-full h-[50vh] bg-slate-100 flex items-center justify-center font-medium text-slate-400">
+            Nenhum destaque disponível
           </div>
         )}
       </div>
