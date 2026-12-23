@@ -23,9 +23,12 @@ const singleNumber = (param: unknown, fallback: number): number => {
 
 /** Espelha `PublicController.listParams(req)` do backend. */
 export function parsePublicListParams(raw: Record<string, unknown>, defaultLimit = 12): PublicListParams {
+  const transaction = singleString(raw.transaction_type);
   return {
     limit: singleNumber(raw.limit, defaultLimit),
     page: singleNumber(raw.page, 1),
     search: singleString(raw.search) || '',
+    transaction: transaction === 'rent' || transaction === 'sale' ? transaction : undefined,
+    typeId: singleString(raw.type_id) || undefined,
   };
 }

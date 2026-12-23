@@ -5,6 +5,7 @@ import { paginatePublic, publicMeta } from '@/core/utils/public-pagination';
 import type {
   PublicAgency,
   PublicCompany,
+  PublicListParams,
   PublicOwner,
   PublicPaginated,
   PublicProperty,
@@ -24,6 +25,7 @@ import type {
  *    valor mais recente).
  *  - `paginate` clampea limit em [1, 100] e meta `totalPages` com mínimo 1.
  *  - Só imóveis disponíveis: vale o status do valor MAIS RECENTE; o histórico não conta.
+ *  - Em Alugar e Comprar, imóvel sem o valor correspondente não aparece.
  *  - Search OR em título/cidade/bairro (case-insensitive).
  *  - Ordenações: property.created_at desc; owner/type/agency por nome asc.
  *
@@ -89,14 +91,15 @@ export class PrismaPublicRepository implements PublicRepository {
   }
 
   async getProperties(
-    params: { limit?: number; page?: number; search?: string } = {},
+    params: PublicListParams = {},
   ): Promise<PublicPaginated<PublicProperty>> {
-    const { limit = 12, page = 1, search = '' } = params;
+    const { limit = 12, page = 1, search = '', transaction, typeId } = params;
     const { take, skip } = paginatePublic(limit, page);
 
     const where: Prisma.PropertyWhereInput = {
       deleted_at: null,
-      id: { in: await this.availableIds() },
+      id: { in: await this.availableIds(transaction) },
+      ...(typeId ? { type_id: typeId } : {}),
       ...(search.trim()
         ? {
             OR: [
@@ -125,12 +128,16 @@ export class PrismaPublicRepository implements PublicRepository {
     };
   }
 
-  private async availableIds(): Promise<string[]> {
+  private async availableIds(transaction?: PublicListParams['transaction']): Promise<string[]> {
     const candidates = await prisma.property.findMany({
       where: { deleted_at: null, values: { some: { status: 'AVAILABLE', deleted_at: null } } },
       select: { id: true, values: PUBLIC_PROPERTY_SELECT.values },
     });
-    return candidates.filter(({ values }) => values[0]?.status === 'AVAILABLE').map(({ id }) => id);
+    return candidates.filter(({ values: [value] }) => {
+      if (value?.status !== 'AVAILABLE') return false;
+      if (!transaction) return true;
+      return Number(transaction === 'rent' ? value.rental_value : value.sale_value) > 0;
+    }).map(({ id }) => id);
   }
 
   async getPropertyById(id: string): Promise<PublicProperty | null> {

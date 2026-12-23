@@ -106,6 +106,11 @@ describe('parsePublicListParams (fidelidade ao PublicController.listParams)', ()
     });
   });
 
+  it('aceita a aba e o tipo do imóvel; aba desconhecida é ignorada', () => {
+    expect(parsePublicListParams({ transaction_type: 'rent', type_id: 't1' })).toMatchObject({ transaction: 'rent', typeId: 't1' });
+    expect(parsePublicListParams({ transaction_type: 'x' }).transaction).toBeUndefined();
+  });
+
   it('usa default em valores não numéricos', () => {
     expect(parsePublicListParams({ limit: 'abc', page: 'x' })).toEqual({ limit: 12, page: 1, search: '' });
   });

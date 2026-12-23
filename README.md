@@ -7,6 +7,17 @@ na mesma VPS, com front, PostgreSQL, MongoDB de auditoria, MinIO, agendador,
 backups e dominio/HTTPS. Use `docker-compose.iholding.yml` e `.env.iholding`,
 separados da configuracao da Nairim.
 
+## Site público
+
+A página inicial mostra os imóveis de uma única empresa, definida no servidor. Um imóvel aparece quando:
+
+- está **Disponível** no cadastro; e
+- tem valor de aluguel, na aba **Alugar**, ou valor de venda, na aba **Comprar**.
+
+Sem o valor, ele sai da aba e volta sozinho quando o valor for preenchido. O destaque do topo mostra os disponíveis que têm foto. Observações, número de registro e documentos nunca aparecem no site.
+
+Detalhes: [vitrine pública](docs/plataforma/vitrine-publica/_index.md), [acesso aos arquivos](docs/plataforma/arquivos/_index.md), [backup automático](docs/plataforma/backups/_index.md) e [demais guias](docs/README.md).
+
 ## Getting Started
 
 First, run the development server:

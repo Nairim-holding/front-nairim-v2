@@ -14,6 +14,9 @@ export interface PublicListParams {
   limit?: number;
   page?: number;
   search?: string;
+  /** Aba do site: só imóveis com valor de aluguel (`rent`) ou de venda (`sale`). */
+  transaction?: 'rent' | 'sale';
+  typeId?: string;
 }
 
 /** Paginação das listas públicas (`{ items, meta }` — envelope do backend). */
