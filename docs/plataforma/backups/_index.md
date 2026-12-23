@@ -25,6 +25,32 @@ journalctl -u nairim-backup -n 50         # detalhes da última execução
 systemctl list-timers nairim-backup.timer # próxima execução
 ```
 
+## Cópia externa (Bunny Storage)
+Quando o backup termina bem, `scripts/backup/externo.sh` envia a cópia do dia para o Bunny, em dois arquivos criptografados: `backups/<data>-nairim.tar.gpg` e `backups/<data>-iholding.tar.gpg`. A cópia da VPS continua igual. O envio confere tamanho e SHA-256, e a validade é a mesma: 14 dias e 6 meses.
+
+**A chave:** `scripts/backup/chave-publica.asc` só tranca. A que abre fica com o responsável, fora da VPS, do Bunny e deste repositório. **Sem ela, as cópias externas não abrem.** Para trocar, gere outro par e substitua a pública; guarde a antiga enquanto houver cópias feitas com ela.
+
+**Configuração:** `/etc/nairim-backup/bunny.env`, só do `root` (`chmod 600`). Sem o arquivo, o envio não acontece e o backup local segue normal.
+
+| Variável | Valor |
+|---|---|
+| `BUNNY_ENDPOINT` | Endereço da região da zona, com `https://` |
+| `BUNNY_ZONE` | Nome da Storage Zone |
+| `BUNNY_PASSWORD` | Senha de escrita da zona (não é a chave da conta) |
+
+```bash
+bash scripts/backup/externo.sh status     # último envio e o que está no Bunny
+systemctl start nairim-backup-externo     # enviar agora a última cópia
+journalctl -u nairim-backup-externo -n 50
+```
+
+Abrir uma cópia externa, em um computador com a chave privada:
+```bash
+gpg --import chave-privada-backup.asc
+gpg --decrypt DATA-nairim.tar.gpg | tar -xf -
+```
+A pasta tem a mesma estrutura da cópia local e serve no `restore` abaixo.
+
 ## Recuperar uma empresa
 1. Restaure em um banco **novo**. Os que estão em uso não são tocados:
    ```bash
@@ -38,15 +64,18 @@ As outras empresas seguem funcionando durante todo o processo.
 
 ## Instalação do agendamento
 ```bash
-cp scripts/backup/nairim-backup.{service,timer} /etc/systemd/system/
+cp scripts/backup/nairim-backup{.service,.timer,-externo.service} /etc/systemd/system/
 systemctl daemon-reload && systemctl enable --now nairim-backup.timer
 ```
 
 ## Limites
-- As cópias ficam **na mesma VPS**. Perder o servidor perde as duas coisas; até existir uma cópia externa, a proteção para esse caso é o backup semanal da hospedagem.
-- Não há aviso automático de falha: confira com `status`.
+- Quem invadir a VPS não lê as cópias do Bunny, mas consegue apagá-las: a senha de escrita também exclui.
+- Não há aviso automático de falha: confira com `status` dos dois scripts.
 - O que for gravado depois das 03:30 só entra na cópia do dia seguinte.
 
 ## Histórico
+### 2026-12-23 — Cópia externa
+Perder a VPS perdia também os backups. Pedido do cliente: manter a cópia local e enviar outra, criptografada, para o Bunny.
+
 ### 2026-12-23 — Criação
 Pedido do cliente: com um banco por empresa, o backup precisava ser automático e cobrir todos os bancos.

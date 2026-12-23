@@ -2,6 +2,8 @@
 Description=Backup diario do Nairim e da iHolding
 After=docker.service
 Requires=docker.service
+# So envia para fora depois de um backup que passou no teste de restauracao.
+OnSuccess=nairim-backup-externo.service
 
 [Service]
 Type=oneshot
