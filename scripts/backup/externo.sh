@@ -49,9 +49,9 @@ bunny() {
     --retry 3 --retry-delay 5 --connect-timeout 20 "$@" "$BUNNY_ENDPOINT/$BUNNY_ZONE/$path"
 }
 
-# Uma linha por arquivo: nome, tamanho e SHA-256 calculado pelo Bunny.
+# Cada sistema tem sua pasta na zona. Uma linha por arquivo: nome, tamanho e SHA-256 calculado pelo Bunny.
 remote_files() {
-  bunny 'backups/' --header 'Accept: application/json' | python3 -c '
+  bunny "$1/" --header 'Accept: application/json' | python3 -c '
 import json, re, sys
 for f in json.load(sys.stdin):
     if not f["IsDirectory"] and re.fullmatch(r"\d{8}-\d{6}-[a-z]+\.tar\.gpg", f["ObjectName"]):
@@ -69,23 +69,23 @@ send() {
   checksum="$(sha256sum "$file" | cut -d' ' -f1 | tr '[:lower:]' '[:upper:]')"
   size="$(stat -c %s "$file")"
   # O Bunny recusa o arquivo se ele chegar diferente do checksum.
-  bunny "backups/$name" --output /dev/null --upload-file "$file" --max-time 3000 \
+  bunny "$system/$name" --output /dev/null --upload-file "$file" --max-time 3000 \
     --header "Checksum: $checksum" --header 'Content-Type: application/octet-stream'
-  remote_files | grep -qix "$name $size $checksum" || fail "$name não foi confirmado no Bunny"
+  remote_files "$system" | grep -qix "$name $size $checksum" || fail "$name não foi confirmado no Bunny"
   rm -f -- "$file"
   log "$system: enviado e conferido ($((size / 1048576)) MB)"
 }
 
 # Mesma regra da cópia local: 14 dias mais recentes e a primeira de cada um dos 6 últimos meses.
 remove_expired() {
-  local all stamps keep name
-  all="$(remote_files | cut -d' ' -f1)"
+  local system="$1" all stamps keep name
+  all="$(remote_files "$system" | cut -d' ' -f1)"
   stamps="$(cut -c1-15 <<< "$all" | sort -u)"
   keep="$(cut -c1-8 <<< "$stamps" | sort -u | tail -n "$KEEP_DAYS" | while read -r day; do grep "^$day" <<< "$stamps"; done
     awk '!seen[substr($0,1,6)]++' <<< "$stamps" | tail -n "$KEEP_MONTHS")"
   while read -r name; do
     [[ -n "$name" ]] || continue
-    grep -qx "${name:0:15}" <<< "$keep" || { bunny "backups/$name" --request DELETE --output /dev/null; log "cópia vencida removida do Bunny: $name"; }
+    grep -qx "${name:0:15}" <<< "$keep" || { bunny "$system/$name" --request DELETE --output /dev/null; log "cópia vencida removida do Bunny: $system/$name"; }
   done <<< "$all"
 }
 
@@ -99,15 +99,18 @@ run() {
   work="$ROOT/.envio-$$"
   mkdir -p "$work/gpg"
   for system in "${SYSTEMS[@]}"; do send "$system" "$copy"; done
-  remove_expired
+  for system in "${SYSTEMS[@]}"; do remove_expired "$system"; done
   printf 'OK %s %s\n' "$(date '+%F %T')" "$(basename "$copy")" > "$RESULT"
   log "Cópia externa concluída: $(basename "$copy")"
 }
 
 status() {
+  local system
   cat "$RESULT" 2>/dev/null || echo 'Nenhum envio externo feito ainda.'
   load_config
-  remote_files | awk '{ printf "%s  %d MB\n", $1, $2 / 1048576 }'
+  for system in "${SYSTEMS[@]}"; do
+    remote_files "$system" | awk -v folder="$system" '{ printf "%s/%s  %d MB\n", folder, $1, $2 / 1048576 }'
+  done
 }
 
 case "${1:-}" in

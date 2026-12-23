@@ -26,7 +26,7 @@ systemctl list-timers nairim-backup.timer # próxima execução
 ```
 
 ## Cópia externa (Bunny Storage)
-Quando o backup termina bem, `scripts/backup/externo.sh` envia a cópia do dia para o Bunny, em dois arquivos criptografados: `backups/<data>-nairim.tar.gpg` e `backups/<data>-iholding.tar.gpg`. A cópia da VPS continua igual. O envio confere tamanho e SHA-256, e a validade é a mesma: 14 dias e 6 meses.
+Quando o backup termina bem, `scripts/backup/externo.sh` envia a cópia do dia para o Bunny, criptografada, com uma pasta para cada sistema: `nairim/<data>-nairim.tar.gpg` e `iholding/<data>-iholding.tar.gpg`. A cópia da VPS continua igual. O envio confere tamanho e SHA-256, e a validade é a mesma: 14 dias e 6 meses.
 
 **A chave:** `scripts/backup/chave-publica.asc` só tranca. A que abre fica com o responsável, fora da VPS, do Bunny e deste repositório. **Sem ela, as cópias externas não abrem.** Para trocar, gere outro par e substitua a pública; guarde a antiga enquanto houver cópias feitas com ela.
 
