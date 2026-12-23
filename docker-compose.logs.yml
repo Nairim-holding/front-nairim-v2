@@ -1,6 +1,6 @@
 services:
   # Produção tem instância, volume e credencial exclusivos: backup, restore,
-  # queda ou reset de teste/homologação nunca alcançam o histórico real.
+  # queda ou reset do teste nunca alcançam o histórico real.
   mongodb-logs-prod:
     image: mongo:8.0
     container_name: nairim-mongodb-logs-prod
@@ -18,10 +18,9 @@ services:
       timeout: 5s
       retries: 12
 
-  # Instância compartilhada por teste e homologação, separados por database.
-  # Só sobe com --profile test ou --profile homolog.
+  # Instância do ambiente de teste. Só sobe com --profile test.
   mongodb-logs-staging:
-    profiles: ["test", "homolog"]
+    profiles: ["test"]
     image: mongo:8.0
     container_name: nairim-mongodb-logs-staging
     restart: unless-stopped
@@ -76,23 +75,6 @@ services:
       mongodb-logs-staging:
         condition: service_healthy
 
-  logs-worker-homolog:
-    profiles: ["homolog"]
-    build:
-      context: .
-      dockerfile: worker/logs/Dockerfile
-    container_name: nairim-logs-worker-homolog
-    restart: unless-stopped
-    env_file:
-      - path: .env.homolog
-        required: false
-    environment:
-      DATABASE_URL: ${LOGS_WORKER_HOMOLOG_DATABASE_URL:-}
-      MONGODB_LOGS_URI: mongodb://${MONGODB_LOGS_STAGING_USER:-nairim_logs}:${MONGODB_LOGS_STAGING_PASSWORD}@mongodb-logs-staging:27017/?authSource=admin
-      MONGODB_LOGS_DATABASE: ${MONGODB_LOGS_HOMOLOG_DATABASE:-nairim_logs_homolog}
-    depends_on:
-      mongodb-logs-staging:
-        condition: service_healthy
 volumes:
   # Mantém o nome do volume já existente na VPS: renomear o serviço não move
   # dados, e o histórico de produção já migrado continua onde está.

@@ -6,7 +6,7 @@ Os comandos usam a `DATABASE_URL` do ambiente. Na VPS, dentro do container do si
 docker exec front-nairim-app node scripts/company-databases.mjs status
 ```
 
-Teste e homologação: troque o container por `front-nairim-app-test` ou `front-nairim-app-homolog`. Local: `node --env-file=.env scripts/company-databases.mjs status`.
+Teste: troque o container por `front-nairim-app-test`. Local: `node --env-file=.env scripts/company-databases.mjs status`.
 
 | Comando | O que faz |
 |---|---|
@@ -35,7 +35,7 @@ O botão **Criar banco próprio**, em Cadastrar > Empresa > Visualizar, faz o me
 `return <slug>` traz os dados atuais de volta para o banco central, com a mesma conferência, inclusive depois do `purge`. O banco da empresa fica travado, como cópia de segurança, até um `drop`.
 
 ## Deploy
-O passo final de `.github/workflows/deploy.yml` roda `migrate` nos três ambientes. Na primeira vez ele aplica no banco central a migration `20261223000000_company_databases`, que só cria a tabela do registro e as travas. Repetir não tem efeito.
+O passo final de `.github/workflows/deploy.yml` roda `migrate` nos dois ambientes. Na primeira vez ele aplica no banco central a migration `20261223000000_company_databases`, que só cria a tabela do registro e as travas. Repetir não tem efeito.
 
 Demais migrations: aplique no banco central antes do push, como sempre. Os bancos das empresas recebem sozinhos.
 

@@ -2,7 +2,7 @@
 
 Referência das variáveis usadas pelo `front-nairim-v2`. O modelo sem segredos é o `.env.example`; o `.env` real **não é versionado** (está no `.gitignore`). Conferido contra o código em 30/10/2026: se mudar uma variável, atualize este arquivo, `.env.example` e `src/infra/config/env.ts`.
 
-> **Segurança:** nunca comite valores reais. Use senhas aleatórias e distintas por ambiente (produção, homologação, teste). `JWT_SECRET`, `DATABASE_URL`, credenciais do MinIO e do MongoDB devem vir de um gestor de segredos ou do `.env` do servidor. Nunca importe `src/infra/config/env.ts` em Client Components.
+> **Segurança:** nunca comite valores reais. Use senhas aleatórias e distintas por ambiente (produção, teste). `JWT_SECRET`, `DATABASE_URL`, credenciais do MinIO e do MongoDB devem vir de um gestor de segredos ou do `.env` do servidor. Nunca importe `src/infra/config/env.ts` em Client Components.
 
 ## Obrigatórias (a aplicação não sobe sem elas)
 
@@ -87,13 +87,13 @@ Usadas por `docker-compose.yml`, `docker-compose.logs.yml` e `worker/logs`. Ver 
 
 | Variável | Uso |
 |---|---|
-| `POSTGRES_PASSWORD_PROD`, `POSTGRES_PASSWORD_TEST2`, `POSTGRES_PASSWORD_HOMOLOG` | Senha de criação do PostgreSQL de cada ambiente (só vale ao criar o volume; padrão `nairim`, **apenas para desenvolvimento**). A senha em uso é a das `DATABASE_URL`: ao trocá-la, rode `ALTER USER nairim PASSWORD ...` no banco e recrie os serviços que o usam. As portas do Postgres (5432, 5434, 5436) são publicadas só em `127.0.0.1`. |
+| `POSTGRES_PASSWORD_PROD`, `POSTGRES_PASSWORD_TEST2` | Senha de criação do PostgreSQL de cada ambiente (só vale ao criar o volume; padrão `nairim`, **apenas para desenvolvimento**). A senha em uso é a das `DATABASE_URL`: ao trocá-la, rode `ALTER USER nairim PASSWORD ...` no banco e recrie os serviços que o usam. As portas do Postgres (5432, 5434) são publicadas só em `127.0.0.1`. |
 | `MONGODB_LOGS_USER`, `MONGODB_LOGS_PASSWORD`, `MONGODB_LOGS_PORT` | Credenciais e porta do MongoDB de **produção** (`mongodb-logs-prod`). |
 | `LOGS_WORKER_DATABASE_URL` | PostgreSQL de onde o worker lê a fila `AuditLogOutbox` (mesmo banco do `DATABASE_URL`; no Docker local use `host.docker.internal`). |
-| `MONGODB_LOGS_STAGING_USER`, `MONGODB_LOGS_STAGING_PASSWORD`, `MONGODB_LOGS_STAGING_PORT` | MongoDB de teste/homologação. A senha **deve ser diferente** da de produção. |
-| `MONGODB_LOGS_TEST_DATABASE`, `MONGODB_LOGS_HOMOLOG_DATABASE` | Databases de logs de teste e homologação. |
-| `LOGS_WORKER_TEST_DATABASE_URL`, `LOGS_WORKER_HOMOLOG_DATABASE_URL` | PostgreSQL de cada ambiente (um worker por banco). |
-| `FRONT_NAIRIM_IMAGE`, `FRONT_NAIRIM_TEST_IMAGE`, `FRONT_NAIRIM_HOMOLOG_IMAGE` | Imagens Docker de cada ambiente. |
+| `MONGODB_LOGS_STAGING_USER`, `MONGODB_LOGS_STAGING_PASSWORD`, `MONGODB_LOGS_STAGING_PORT` | MongoDB do ambiente de teste. A senha **deve ser diferente** da de produção. |
+| `MONGODB_LOGS_TEST_DATABASE` | Database de logs do teste. |
+| `LOGS_WORKER_TEST_DATABASE_URL` | PostgreSQL do teste (um worker por banco). |
+| `FRONT_NAIRIM_IMAGE`, `FRONT_NAIRIM_TEST_IMAGE` | Imagens Docker de cada ambiente. |
 | `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD` | Administrador do serviço MinIO do compose (distintas das chaves de acesso da aplicação). |
 
 ## Scripts e testes de interface (opcionais)

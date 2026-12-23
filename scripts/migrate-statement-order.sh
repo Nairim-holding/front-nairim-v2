@@ -4,14 +4,14 @@ cd "$(dirname "$0")/.."
 
 # The connection comes from each currently running app. No host credentials required.
 services=("$@")
-if [[ ${#services[@]} -eq 0 ]]; then services=(front-nairim front-nairim-test front-nairim-homolog); fi
+if [[ ${#services[@]} -eq 0 ]]; then services=(front-nairim front-nairim-test); fi
 containers=()
 for service in "${services[@]}"; do
   case "$service" in
-    front-nairim|front-nairim-test|front-nairim-homolog) ;;
+    front-nairim|front-nairim-test) ;;
     *) echo "Servico nao permitido: $service" >&2; exit 1 ;;
   esac
-  container=$(docker compose --profile test --profile homolog ps -q "$service")
+  container=$(docker compose --profile test ps -q "$service")
   if [[ -z "$container" ]]; then echo "Container de $service indisponivel; nenhum container sera substituido." >&2; exit 1; fi
   containers+=("$container")
 done

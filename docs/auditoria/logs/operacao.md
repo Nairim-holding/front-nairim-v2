@@ -18,7 +18,7 @@ MongoDB: `nairim-mongodb-logs`, porta local `127.0.0.1:27018`, volume persistent
 
 ### Transferir e remover a tabela antiga em um comando
 
-Execute `npm run logs:export-and-drop` na raiz do projeto. O comando usa `DATABASE_URL`, `MONGODB_LOGS_URI` e `MONGODB_LOGS_DATABASE` do `.env`. Para escolher outro ambiente, execute `node --env-file=.env.homolog scripts/export-and-drop-legacy-logs.mjs`.
+Execute `npm run logs:export-and-drop` na raiz do projeto. O comando usa `DATABASE_URL`, `MONGODB_LOGS_URI` e `MONGODB_LOGS_DATABASE` do `.env`. Para escolher outro ambiente, execute `node --env-file=.env.test scripts/export-and-drop-legacy-logs.mjs`.
 
 Antes de executar, interrompa as versões antigas da aplicação que ainda gravam em `AuditLog`. O script migra **todas as empresas**, em lotes de 500, confirma a escrita durável e compara cada campo original no MongoDB. Ele mantém a tabela antiga bloqueada durante a conferência, redireciona os gatilhos para a fila de entrega e executa `DROP TABLE "AuditLog" RESTRICT` somente depois da verificação. Qualquer cópia ausente, divergência ou dependência inesperada interrompe a operação e reverte as alterações no PostgreSQL. As cópias já confirmadas no MongoDB permitem repetir a execução sem duplicação.
 
@@ -34,7 +34,7 @@ O backup principal não inclui os logs. A exportação JSON separada permite gua
 
 ## Produção e ambientes
 
-O compose principal inclui os serviços de logs e configura o endereço interno no frontend de produção. Defina `LOGS_WORKER_DATABASE_URL` com o endereço do PostgreSQL acessível ao serviço e `MONGODB_LOGS_DATABASE` exclusivo por ambiente. Teste e homologação precisam de conexões próprias e um serviço de transferência para cada PostgreSQL; não devem compartilhar a coleção de produção. Não execute a migração com instâncias antigas do aplicativo ainda gravando em `AuditLog`: interrompa as instâncias antigas e publique o novo cliente junto com a migração.
+O compose principal inclui os serviços de logs e configura o endereço interno no frontend de produção. Defina `LOGS_WORKER_DATABASE_URL` com o endereço do PostgreSQL acessível ao serviço e `MONGODB_LOGS_DATABASE` exclusivo por ambiente. O teste precisa de conexão própria e um serviço de transferência para o seu PostgreSQL; não deve compartilhar a coleção de produção. Não execute a migração com instâncias antigas do aplicativo ainda gravando em `AuditLog`: interrompa as instâncias antigas e publique o novo cliente junto com a migração.
 
 Verifique `docker logs --tail 20 nairim-logs-worker` e a quantidade pendente em Configurações. Se o MongoDB ficar indisponível, a fila cresce até a reconexão; monitore espaço em disco. Não descarte a fila manualmente.
 

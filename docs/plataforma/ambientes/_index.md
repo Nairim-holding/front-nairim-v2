@@ -7,13 +7,12 @@ Como o sistema é publicado e validado. Variáveis de ambiente estão em `ENV.md
 |---|---|---|
 | Produção | `front-nairim-app` (serviço `front-nairim`) | `nairim-postgres` |
 | Teste | `front-nairim-app-test` (perfil `test`) | `nairim-postgres-test-2` (`nairim_test2_db`) |
-| Homologação | `front-nairim-app-homolog` (perfil `homolog`) | `nairim-postgres-homolog` |
 
 Cada ambiente usa **sua própria imagem Docker**, porque as variáveis `NEXT_PUBLIC_*` são resolvidas no build. Serviços de apoio: `nairim-minio` (arquivos), MongoDB de logs por ambiente e o worker de logs (`worker/logs`, ver `docs/auditoria/logs/operacao.md`).
 
 ## Deploy (`.github/workflows/deploy.yml`)
 1. Push em `main` dispara a validação reutilizável (`validation.yml`).
-2. Se passar, constrói uma imagem por ambiente (produção, teste, homologação) e publica no registry.
+2. Se passar, constrói uma imagem por ambiente (produção e teste) e publica no registry.
 3. Conecta na VPS por SSH, faz `docker compose pull` e `up -d --force-recreate` de cada ambiente.
 4. Roda `node scripts/company-databases.mjs migrate` em cada container: prepara o banco central para bancos por empresa e atualiza a estrutura dos bancos das empresas ([detalhes](../bancos-por-empresa/operacao.md#deploy)). Depois atualiza os serviços de logs em uso.
 5. **Não roda as demais migrations do banco central.** Aplique `prisma migrate deploy` antes de publicar uma versão que dependa delas. A imagem final não contém a CLI do Prisma; use o checkout/contêiner de migração.

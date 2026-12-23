@@ -166,69 +166,6 @@ services:
       - default
       - nairim-internal
 
-  # ==========================================
-  # FRONTEND - HOMOLOGAÇÃO (TERCEIRO AMBIENTE)
-  # ==========================================
-  front-nairim-homolog:
-    profiles: ["homolog"]
-    container_name: front-nairim-app-homolog
-    image: ${FRONT_NAIRIM_HOMOLOG_IMAGE:-front-nairim-app:homolog}
-    build:
-      context: .
-      dockerfile: Dockerfile
-      args:
-        - NEXT_PUBLIC_URL_API=https://nairim.com.br/backend-homolog
-        - NEXT_PUBLIC_COMPANY_SLUG=nairim
-        - NEXT_PUBLIC_COMPANY_NAME=Nairim Holding
-        - NEXT_PUBLIC_CARTO_API_KEY
-        - ENV_FILE=.env.homolog
-    environment:
-      - HOSTNAME=0.0.0.0
-      - PORT=3000
-      - MONGODB_LOGS_URI=mongodb://${MONGODB_LOGS_STAGING_USER:-nairim_logs}:${MONGODB_LOGS_STAGING_PASSWORD}@mongodb-logs-staging:27017/?authSource=admin
-      - MONGODB_LOGS_DATABASE=${MONGODB_LOGS_HOMOLOG_DATABASE:-nairim_logs_homolog}
-    env_file:
-      - path: .env.homolog
-        required: false
-    depends_on:
-      - postgres-homolog
-      - minio
-      - mongodb-logs-staging
-    labels:
-      - "traefik.enable=true"
-      - "traefik.docker.network=traefik-public"
-      # Subdomínios exclusivos para este ambiente
-      - "traefik.http.routers.front-nairim-homolog.rule=Host(`homolog.nairim.com.br`) || Host(`homolog.nairim.adm.br`)"
-      - "traefik.http.routers.front-nairim-homolog.entrypoints=websecure"
-      - "traefik.http.routers.front-nairim-homolog.tls.certresolver=myresolver"
-      - "traefik.http.services.front-nairim-homolog.loadbalancer.server.port=3000"
-      - "traefik.http.services.front-nairim-homolog.loadbalancer.server.scheme=http"
-    restart: always
-    volumes:
-      - ./.env.homolog:/app/.env
-    networks:
-      - default
-      - traefik-public
-
-  # ==========================================
-  # POSTGRES - Banco de homologação (migrado de api-nairim-v2)
-  # ==========================================
-  postgres-homolog:
-    image: postgres:16-alpine
-    container_name: nairim-postgres-homolog
-    restart: always
-    environment:
-      POSTGRES_USER: nairim
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD_HOMOLOG:-nairim}
-      POSTGRES_DB: nairim_homolog_db
-    ports:
-      - "127.0.0.1:5436:5432"
-    volumes:
-      - postgres_homolog_data:/var/lib/postgresql/data
-    networks:
-      - default
-      - nairim-internal
-
 networks:
   default:
   traefik-public:
@@ -247,6 +184,3 @@ volumes:
   postgres_test2_data:
     external: true
     name: api-nairim-v2_postgres_test2_data
-  postgres_homolog_data:
-    external: true
-    name: api-nairim-v2_postgres_homolog_data

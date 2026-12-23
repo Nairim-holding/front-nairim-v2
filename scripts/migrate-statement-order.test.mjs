@@ -19,8 +19,8 @@ test('workflow prepara os bancos por empresa só depois de subir todos os sistem
   const script = workflow.jobs.deploy.steps[0].with.script;
   const prepare = script.indexOf('node scripts/company-databases.mjs migrate');
   assert.ok(prepare > script.lastIndexOf('--force-recreate'));
-  for (const container of ['front-nairim-app', 'front-nairim-app-test', 'front-nairim-app-homolog']) assert.match(script, new RegExp(`for container in [^;]*\\b${container}\\b`));
-  assert.ok(script.indexOf('logs-worker-homolog') > prepare);
+  for (const container of ['front-nairim-app', 'front-nairim-app-test']) assert.match(script, new RegExp(`for container in [^;]*\\b${container}\\b`));
+  assert.ok(script.indexOf('logs-worker-test') > prepare);
 });
 for (const failure of ['', 'missing', 'migrate', 'check']) test(`orquestração sem Docker real: ${failure || 'sucesso'}`, () => {
   const folder = mkdtempSync(join(tmpdir(),'nairim-migration-'));
@@ -33,7 +33,7 @@ for (const failure of ['', 'missing', 'migrate', 'check']) test(`orquestração 
       docker() {
         if [[ "$1" == compose ]]; then
           echo "resolve \${@: -1}" >> "$TEST_TRACE"
-          if [[ "$TEST_FAILURE" == missing && "\${@: -1}" == front-nairim-homolog ]]; then return 0; fi
+          if [[ "$TEST_FAILURE" == missing && "\${@: -1}" == front-nairim-test ]]; then return 0; fi
           echo "container-\${@: -1}"
         else
           payload=$(cat)
@@ -53,8 +53,8 @@ for (const failure of ['', 'missing', 'migrate', 'check']) test(`orquestração 
     const result=spawnSync(bash,['-c',command],{cwd:folder,encoding:'utf8',env:{...process.env,TEST_FAILURE:failure,TEST_TRACE:shellPath(trace)}});
     assert.equal(result.status,failure==='missing'?1:failure==='migrate'?9:failure==='check'?8:0,result.stderr);
     const calls=readFileSync(trace,'utf8').trim().split(/\r?\n/);
-    assert.deepEqual(calls.slice(0,3),['resolve front-nairim','resolve front-nairim-test','resolve front-nairim-homolog']);
-    assert.deepEqual(calls.slice(3),failure==='missing'?[]:failure==='migrate'?['migrate']:failure==='check'?['migrate','check']:['migrate','check','migrate','check','migrate','check']);
+    assert.deepEqual(calls.slice(0,2),['resolve front-nairim','resolve front-nairim-test']);
+    assert.deepEqual(calls.slice(2),failure==='missing'?[]:failure==='migrate'?['migrate']:failure==='check'?['migrate','check']:['migrate','check','migrate','check']);
   } finally {
     assert.ok(resolve(folder).startsWith(resolve(tmpdir())));
     rmSync(folder,{recursive:true,force:true});
