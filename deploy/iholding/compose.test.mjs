@@ -73,7 +73,9 @@ test('Compose resolve isolamento, conexoes internas, rotas e volumes sem motor D
     assert.equal(worker.environment.DATABASE_URL, front.environment.DATABASE_URL);
     assert.equal(worker.environment.MONGODB_LOGS_URI, front.environment.MONGODB_LOGS_URI);
     assert.equal(worker.environment.MONGODB_LOGS_DATABASE, 'iholding_logs');
-    assert.equal(config.services['iholding-minio'].labels['traefik.http.routers.iholding-cdn.rule'], 'Host(`cdn.iholding.com.br`)');
+    // O armazenamento nao tem rota na internet: os arquivos abrem por /api/files.
+    const minio = config.services['iholding-minio'];
+    assert.deepEqual([minio.labels, minio.ports?.length ?? 0], [{ 'traefik.enable': 'false' }, 0]);
     assert.equal(config.services['iholding-postgres'].networks['traefik-public'], undefined);
     assert.equal(config.services['iholding-mongodb'].networks['traefik-public'], undefined);
     assert.equal(config.services['iholding-storage-init'].image, 'iholding-mc:2025-08-13');

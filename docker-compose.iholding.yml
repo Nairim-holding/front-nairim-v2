@@ -135,19 +135,9 @@ services:
     volumes:
       - minio_data:/data
     labels:
-      traefik.enable: "true"
-      traefik.docker.network: ${TRAEFIK_NETWORK:-traefik-public}
-      traefik.http.routers.iholding-cdn.rule: Host(`${CDN_DOMAIN:-cdn.iholding.com.br}`)
-      traefik.http.routers.iholding-cdn.entrypoints: websecure
-      traefik.http.routers.iholding-cdn.tls.certresolver: ${TRAEFIK_CERTRESOLVER:-myresolver}
-      traefik.http.routers.iholding-cdn.service: iholding-cdn
-      traefik.http.services.iholding-cdn.loadbalancer.server.port: "9000"
-      traefik.http.routers.iholding-cdn-http.rule: Host(`${CDN_DOMAIN:-cdn.iholding.com.br}`)
-      traefik.http.routers.iholding-cdn-http.entrypoints: web
-      traefik.http.routers.iholding-cdn-http.middlewares: iholding-cdn-https
-      traefik.http.routers.iholding-cdn-http.service: iholding-cdn
-      traefik.http.middlewares.iholding-cdn-https.redirectscheme.scheme: https
-      traefik.http.middlewares.iholding-cdn-https.redirectscheme.permanent: "true"
+      # Sem rota na internet: nem a API S3 (9000) nem o painel (9001). O navegador abre
+      # os arquivos por /api/files, no front, que alcanca o MinIO pela rede interna.
+      traefik.enable: "false"
     restart: unless-stopped
     logging: *logging
     networks: [default, traefik-public]

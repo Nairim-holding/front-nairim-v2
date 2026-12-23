@@ -12,14 +12,13 @@ O nome de exibicao inicial e `I Holding`, editavel no arquivo de configuracao.
 | Banco principal PostgreSQL 16 | `iholding-postgres`, volume `iholding_postgres_data` | Rede interna, database `iholding_db` |
 | Auditoria MongoDB 8 | `iholding-mongodb`, volume `iholding_mongodb_data` | Rede interna, database `iholding_logs` |
 | Transferencia da fila de auditoria | `iholding-logs-worker` | PostgreSQL → MongoDB da iholding |
-| Arquivos S3 e origem da CDN | `iholding-minio`, volume `iholding_minio_data` | `https://cdn.iholding.com.br` |
+| Arquivos enviados (S3) | `iholding-minio`, volume `iholding_minio_data` | Rede interna; abrem por `/api/files` no front |
 | Backups JSON produzidos pela interface | Volume `iholding_app_backups` | `/app/backup` no front |
 | Agendador de indices de reajuste | `iholding-scheduler`, volume `iholding_scheduler_state` | Dia 5 a partir das 09h, America/Sao_Paulo |
 | Dominio, HTTPS e redirecionamento HTTP | Traefik ja existente | Rede `traefik-public`, resolver `myresolver` |
 
-O MinIO e a origem dos arquivos; distribuicao por pontos de presenca/cache de
-CDN externa depende de um provedor, caso seja usado em producao. Bancos nao
-publicam portas. O console MinIO nao tem rota publica nesta configuracao.
+Bancos nao publicam portas. O MinIO nao tem rota publica, nem a API nem o
+console: o front confere a permissao e entrega cada arquivo.
 Os volumes sao novos, gerenciados pelo projeto Compose `iholding`.
 
 Antes de publicar, conferir na VPS: capacidade livre de RAM/disco/CPU, versoes
@@ -72,7 +71,7 @@ Esse cadastro recebe `SUPER_ADMIN` somente no ambiente da iholding.
 | `BOOTSTRAP_ADMIN_NAME`, `BOOTSTRAP_ADMIN_EMAIL` | Nome e e-mail do responsavel pelo primeiro acesso |
 | `BOOTSTRAP_ADMIN_BIRTH_DATE`, `BOOTSTRAP_ADMIN_GENDER` | Data `AAAA-MM-DD`; genero `MALE`, `FEMALE` ou `OTHER` |
 | Sete senhas/segredos | Gerados automaticamente; mantenha-os diferentes dos da Nairim |
-| `APP_DOMAIN`, `CDN_DOMAIN` | Ja definidos como `iholding.com.br` e `cdn.iholding.com.br` |
+| `APP_DOMAIN`, `CDN_DOMAIN` | Ja definidos. `CDN_DOMAIN` e so o prefixo gravado no banco: nao abre na internet e nao deve mudar |
 | `NEXT_PUBLIC_COMPANY_SLUG`, `NEXT_PUBLIC_COMPANY_NAME` | Padroes `iholding` e `I Holding`; personalize o nome se necessario |
 | `TRAEFIK_NETWORK`, `TRAEFIK_CERTRESOLVER` | Confirme os padroes `traefik-public` e `myresolver` na VPS |
 | `NEXT_PUBLIC_CARTO_API_KEY`, `GEOAPIFY_API_KEY` | Opcionais; necessarios para as integracoes correspondentes |
@@ -142,11 +141,10 @@ Configure no provedor DNS:
 | Registro | Tipo | Destino |
 | --- | --- | --- |
 | `iholding.com.br` (`@`) | A | IPv4 publico da VPS atual |
-| `cdn.iholding.com.br` (`cdn`) | A | Mesmo IPv4 publico |
 
 Se houver registros AAAA, eles devem chegar ao mesmo proxy por IPv6. Ajuste
 eventuais registros CAA para permitir a autoridade usada pelo resolver. As
-regras do Compose atendem os dois nomes acima; `www` nao foi configurado.
+regras do Compose atendem o nome acima; `www` nao foi configurado.
 Com CDN/proxy DNS externo, validar o desafio ACME e a conexao TLS com a origem.
 Nao aplicar cache compartilhado ao dashboard, API ou respostas autenticadas.
 
@@ -223,7 +221,6 @@ docker compose --env-file .env.iholding -f docker-compose.iholding.yml up -d --n
 ```bash
 curl -I https://iholding.com.br/login
 curl -I http://iholding.com.br/login
-curl -f https://cdn.iholding.com.br/minio/health/live
 dc logs --tail 50 iholding-migrate iholding-storage-init iholding-logs-worker iholding-scheduler
 ```
 
