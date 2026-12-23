@@ -2,6 +2,9 @@
 
 Atualize aqui a cada alteração no módulo. Mais recente primeiro.
 
+### 2026-12-23 — Sem imóveis fictícios
+- **Arquivos:** `PropertyList`. **Razão:** se a busca falhasse, o visitante via imóveis inventados com preço. Agora aparece um aviso com "Tentar novamente".
+
 ### 2026-12-23 — Alugar exige valor de aluguel
 - **Arquivos:** `infra/repositories/prisma-public-repository.ts`, `shared/validators/public.ts`, `PropertyList`. **Razão:** imóvel sem valor aparecia como R$ 0/mês. O servidor filtra situação, valor e tipo antes de paginar: filtrar na tela escondia disponíveis fora da primeira página.
 
